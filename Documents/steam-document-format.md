@@ -1083,7 +1083,7 @@ untrusted.
   document's folder.
 - **Link targets** are opaque text. A reader MUST NOT act on a target
   without the user's action, and the application, not the file, decides
-  what a target means. In particular it SHOULD NOT run programs or commands
+  what a target means. In particular it MUST NOT run programs or commands
   named by a target without confirmation.
 - **Resource use.** Nothing in the format bounds a file: a paragraph can be
   enormous, a table can announce millions of cells, a picture's data can
