@@ -829,6 +829,30 @@ Dear ￼ Smith,
 The third paragraph shows an object of the original description's kind,
 whose type the application defines.
 
+#### Type `CheckBox`
+
+A check box in the line: a control that is either checked or not, such as
+the one a task list item begins with.
+
+- **Checked** (boolean): whether the box is checked; `False` if the key is
+  left out. A writer always writes it, so that the state is plain to read.
+- **Width**, **Height** (lengths): the size the box is laid out at. By
+  default it is the application's own check box.
+- **VerticalAlign** (enumeration): as for an image, but `Middle` is the
+  default, which sits the box in the middle of the lowercase letters.
+- **ToolTip** (text): shown when the pointer rests on the box.
+
+The state belongs to the document: an application that lets the reader
+click a box treats that as an edit of the document, and writes the new
+state the next time it writes the file.
+
+```steam
+.Object Offset=0, Type=CheckBox, Checked=True
+￼ Write the specification
+.Object Offset=0, Type=CheckBox, Checked=False
+￼ Read it again
+```
+
 ### 5.8 `.Image` and `.End`
 
 Defines a picture, with its data inside the file, so that the file is
@@ -962,8 +986,10 @@ the application's.
 **Styles live in the file.** A file carries the definitions of the styles
 it uses. A writer SHOULD write the definition of every style the document
 refers to (in `.Style`, `.Table`, `CharStyle` and `Style`, and through
-`BasedOn` and `Next`), even one identical to the application's. A style the
-file does not define comes from the application's stylesheet, so a file
+`BasedOn` and `Next`), even one identical to the application's. It SHOULD
+also write the styles the user made or changed that nothing refers to: they
+are part of the document, and a writer that drops them loses work. A style
+the file does not define comes from the application's stylesheet, so a file
 that defines no styles still opens. When the file and the application both
 define a style, the file's is used for that document. Names are compared
 without regard to case. The three kinds of style (paragraph, character,
@@ -1246,7 +1272,11 @@ provider does.
   name, parent, next style and optional properties).
 - **Objects.** An image is an embedded-element run: its display size,
   `EmbeddedSizing`, `EmbeddedAlignment`, alternate text and tooltip are
-  `Width` and `Height`, `Sizing`, `VerticalAlign`, `Alt` and `ToolTip`.
+  `Width` and `Height`, `Sizing`, `VerticalAlign`, `Alt` and `ToolTip`. A
+  check box is an embedded-element run too, whose state is kept in the
+  run's `Tag` (not in the control, which the editor makes again when the box
+  scrolls back into view): it is `Type=CheckBox` with `Checked`. A click on
+  the box is one undo step and a change to the document.
 - **Tables.** A `VirtualTable` (columns, rows, header rows, style ids,
   column alignments and widths) and one paragraph per cell, each carrying
   its cell address, are `.Table` and the paragraphs after it. Table styles
