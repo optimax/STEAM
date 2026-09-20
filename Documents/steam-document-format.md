@@ -599,9 +599,9 @@ each program that has written it leaves one.
 - **Name** (text, required): the program's name, with its maker:
   `Optimax MaxWrite`. It identifies the producer: entries with the same
   name (compared without regard to case) are the same producer.
-- **Version** (text): the program's version, such as `1.0`. It is kept
-  apart from the name so that a new version of a program updates its own
-  entry instead of adding another.
+- **Version** (text, required): the program's version, such as `1.0`. It
+  is kept apart from the name so that a new version of a program updates
+  its own entry instead of adding another.
 - **Time** (timestamp, required): when the producer last wrote the file, in
   UTC (3.2).
 
@@ -1039,7 +1039,9 @@ what it cannot use. In particular:
   and the first line's `.SteamDoc`, if there is one, remains the file's
   version. **A missing `.SteamDoc`** is not a defect (5.1).
 - **A `.Producer` with no Name** is ignored and kept. One whose Time is
-  missing or is not a timestamp counts as the oldest.
+  missing or is not a timestamp counts as the oldest. One with no Version
+  is used as any other is, and is kept as it is; a program that writes an
+  entry always gives it a Version.
 - **A range** that reaches past the end of its paragraph is cut off there;
   one that starts past the end is ignored.
 - **An `.Object` whose position holds no placeholder** is bound to the
@@ -1257,6 +1259,9 @@ provider does.
 - **Not stored.** The gutters (`DocumentStyle`) are a view setting, not
   document content, and are not in the file.
 - **Header.** MaxWrite writes `.SteamDoc v2.0` and a `.Producer` entry with
-  `Name=Optimax MaxWrite`, its own version and the time in UTC. Because a
+  `Name=Optimax MaxWrite`, its own version and the time in UTC. The name and
+  the version are the application's, taken from the properties of its
+  assembly and handed to the STEAM provider; a provider given none writes
+  its own (`Optimax STEAM Provider` and the library's version). Because a
   file that has not been edited must stay byte for byte as it was, it
   updates its entry only when it has changed the document.
