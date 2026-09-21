@@ -1010,6 +1010,18 @@ define a style, the file's is used for that document. Names are compared
 without regard to case. The three kinds of style (paragraph, character,
 table) have separate name spaces.
 
+**The application's stylesheet.** What the application's styles are is for
+the application to say: the styles it starts every document from, and what
+a file gets for a style it does not define. An application MAY let its user
+change them with a **stylesheet file**, an ordinary file of this format that
+defines styles and has no paragraphs (by convention its name ends in
+`.styles.steam`). The application lays the definitions of that file over its
+built-in styles before it reads any document, so a document's own
+definitions still come last. What a writer leaves out of a file (the default
+style unless the document changes it, and a style that nothing refers to
+unless the document changes it) it decides against the application's
+stylesheet so laid, not against the built-in styles alone.
+
 ### 5.11 `.CharStyleDef`
 
 Defines a character style.
@@ -1310,3 +1322,15 @@ provider does.
   its own (`Optimax STEAM Provider` and the library's version). Because a
   file that has not been edited must stay byte for byte as it was, it
   updates its entry only when it has changed the document.
+- **The default stylesheet.** MaxWrite keeps a stylesheet file (5.10),
+  `default.styles.steam`, in its settings folder, beside `settings.json`.
+  When the program starts it reads it and lays it over its built-in styles;
+  those, so changed, are the application's stylesheet: what a new document
+  and a document of any other kind of file starts with, what a STEAM file's
+  definitions are laid over, and what a writer compares a document with.
+  If the file is not there the program writes it, with the definition of
+  every built-in style (the default style, `Normal`, among them, so that
+  there is a place to change it); it never writes it again, and a file that
+  cannot be read leaves the built-in styles in use, unchanged, with a
+  message. A style the file defines that the program does not have is one
+  of the application's, like a built-in one: a document cannot delete it.
