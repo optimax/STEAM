@@ -389,7 +389,7 @@ Directives come in four kinds.
 
 ```steam
 .Style Heading 1
-.StyleDef Name=Heading 1, BasedOn=Normal, FontSize=20, FontStyle=B
+.StyleDef Name=Heading 1, FontSize=20, FontStyle=B
 Quarterly report
 An ordinary paragraph.
 ```
@@ -656,10 +656,10 @@ Sets the paragraph style of the next paragraph.
   `.StyleDef` (5.10) or by the application. Names are compared without
   regard to case.
 
-A paragraph with no `.Style` has the style `Normal`. If the name is not
-defined by the file or the application, the paragraph looks like `Normal`
-and a reader SHOULD keep the name. In a table cell without a `.Style`, see
-5.9.
+A paragraph with no `.Style` has the document's default style (5.10). If the
+name is not defined by the file or the application, the paragraph looks like
+the default style and a reader SHOULD keep the name. In a table cell without
+a `.Style`, see 5.9.
 
 ```steam
 .Style Heading 1
@@ -923,7 +923,7 @@ the first row left to right, then the second, and so on.
 - **Style** (name): the table style (5.12). By default, the application's.
 - **HeaderCellStyle**, **CellStyle** (names): the paragraph style of a cell
   in a header row, and in a body row, when the cell has no `.Style` of its
-  own. By default `Normal`.
+  own. By default, the default style (5.10).
 - **ColumnAlignments** (list of `Left`, `Center`, `Right`, `Justify`): one
   per column, from the left. A missing one is `Left`. A column's alignment
   replaces the `Align` of the paragraphs in it.
@@ -965,8 +965,10 @@ Defines a paragraph style.
 - **Name** (name, required): what `.Style` calls it. Unique among paragraph
   styles; if it appears twice, the first is used.
 - **BasedOn** (name): the style this one inherits from. A style that does
-  not say inherits from nothing but the application's defaults. A parent
-  that is not defined, or that would make a cycle, is ignored.
+  not say is based on the default style. A parent that is not defined, or
+  that would make a cycle, is ignored (the style is then based on the
+  default style). The default style itself is based on nothing but the
+  application's defaults, whatever it says.
 - **Next** (name): the style of the paragraph that Enter makes at the end
   of a paragraph in this style (a heading typically continues as `Normal`).
   By default, the same style.
@@ -974,19 +976,32 @@ Defines a paragraph style.
   `CharStyle`: the paragraph's look. A key that is left out is inherited
   from the parent style.
 
-The style named `Normal` always exists: a file that does not define it gets
-the application's.
+**The default style.** A document has one default style: the style of a
+paragraph that has no `.Style`, and the style that every other style is based
+on unless it says otherwise. The host application defines it, both what it is
+called and how it looks (`Normal` in MaxWrite, `Paragraph` in MaxPad). It
+always exists, and a file need not define it: a file that does not gets the
+application's. A file defines it (a `.StyleDef` with the host's name for it)
+only to change it, and then the file's is used for that document, like any
+other style's.
 
 ```steam
 .StyleDef Name=Normal, FontName=Segoe UI, FontSize=11
-.StyleDef Name=Heading 1, BasedOn=Normal, Next=Normal, FontSize=20, FontStyle=B, OutlineLevel=1
-.StyleDef Name=Quote, BasedOn=Normal, Margin=24 4 24 4, BorderThickness=3 0 0 0, BorderColor=#B0B7C3, FontStyle=I
+.StyleDef Name=Heading 1, Next=Normal, FontSize=20, FontStyle=B, OutlineLevel=1
+.StyleDef Name=Quote, Margin=24 4 24 4, BorderThickness=3 0 0 0, BorderColor=#B0B7C3, FontStyle=I
+.StyleDef Name=Note, BasedOn=Quote, FontSize=10
 ```
+
+(Here `Normal` is written because this document changes it, and `Heading 1` and
+`Quote` are based on it without saying so. `Note` says what it is based on.)
 
 **Styles live in the file.** A file carries the definitions of the styles
 it uses. A writer SHOULD write the definition of every style the document
 refers to (in `.Style`, `.Table`, `CharStyle` and `Style`, and through
-`BasedOn` and `Next`), even one identical to the application's. It SHOULD
+`BasedOn` and `Next`), even one identical to the application's. **The default
+style is the exception**: a writer writes its definition only if the document
+changes it from the application's (a paragraph in it needs no `.Style`, and a
+style based on it needs no `BasedOn`). It SHOULD
 also write the styles the user made or changed that nothing refers to: they
 are part of the document, and a writer that drops them loses work. A style
 the file does not define comes from the application's stylesheet, so a file
@@ -1207,8 +1222,8 @@ definitions, and the picture at the end.
 .SteamDoc v2.0
 .Producer Name=Optimax MaxWrite, Version=1.0, Time=2026-09-18T22:34:09Z
 .StyleDef Name=Normal, FontName=Segoe UI, FontSize=11
-.StyleDef Name=Heading 1, BasedOn=Normal, Next=Normal, FontSize=20, FontStyle=B, OutlineLevel=1
-.StyleDef Name=Table Header, BasedOn=Normal, FontStyle=B, BackColor=#F0F2F5
+.StyleDef Name=Heading 1, Next=Normal, FontSize=20, FontStyle=B, OutlineLevel=1
+.StyleDef Name=Table Header, FontStyle=B, BackColor=#F0F2F5
 .CharStyleDef Name=Hyperlink, FontColor=#0563C1, FontStyle=U
 .CharStyleDef Name=Emphasis, FontStyle=I
 .TableStyleDef Name=Plain, Margin=0 4 0 4, OuterBorder=1, InnerVerticalLines=1, InnerHorizontalLines=1, BorderColor=#D9DCE1, CellPadding=3 1 3 1
