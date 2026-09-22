@@ -15,7 +15,7 @@ their own. This document specifies the format completely.
 4. Properties
 5. Directive reference: `.SteamDoc`, `.Producer`, `.Style`, `.Paragraph`,
    `.Attribute`, `.Link`, `.Object`, `.Image` and `.End`, `.Table`,
-   `.StyleDef`, `.CharStyleDef`, `.TableStyleDef`
+   `.StyleDef`, `.CharStyleDef`, `.TableStyleDef`, `.Title` and `.Comment`
 6. Reading defensively
 7. Security considerations
 8. Compatibility with version 1.0, the original description
@@ -427,7 +427,7 @@ deleted, the directive SHOULD stay where it was, in front of the paragraph
 that now follows.
 
 ```steam
-.Comment Reviewed by Ann on 2026-09-01
+.Note Reviewed by Ann on 2026-09-01
 .Style Heading 1
 Introduction
 ```
@@ -624,9 +624,10 @@ that it does not know. A program that saves a file without having changed
 it SHOULD leave the file exactly as it was, and so leaves the producers
 alone.
 
-The entries follow `.SteamDoc` directly. A reader accepts them anywhere
-between paragraphs (like a definition, they belong to the document, not to
-a paragraph), and a writer that updates them gathers them there.
+The entries follow `.SteamDoc`, and the document's `.Title` and `.Comment`
+lines if it has any (5.13). A reader accepts them anywhere between
+paragraphs (like a definition, they belong to the document, not to a
+paragraph), and a writer that updates them gathers them there.
 
 ```steam
 .SteamDoc v2.0
@@ -1081,6 +1082,41 @@ A key that is left out takes the application's default.
 .TableStyleDef Name=Plain, Margin=0 4 0 4, OuterBorder=1, InnerVerticalLines=1, InnerHorizontalLines=1, BorderColor=#D9DCE1, CellPadding=3 1 3 1
 ```
 
+### 5.13 `.Title` and `.Comment`
+
+The document's title, and remarks about it.
+
+```text
+.Title text
+.Comment text
+```
+
+The **text** is everything after the name and the one space or tab that
+separates it (an equals sign, as in 3.1, is accepted too), up to the end
+of the line: any characters at all but a line ending, commas and quotes
+included. It is **inert**: a reader never splits, unquotes, parses or acts
+on it. An application may only show it (in a document's properties, say),
+and keeps it as it is. A writer writes it after the name and a space, as it
+stands; a line ending in it cannot be written, and becomes a space.
+
+- **`.Title`**: the title of the document. A document has **one**: a
+  reader takes the first `.Title` as the title, and keeps any other as an
+  unknown directive (3.4), where it stands.
+- **`.Comment`**: a remark about the document. A document may have **any
+  number**, and their order is kept.
+
+Both belong to the document, not to a paragraph. A writer puts them after
+`.SteamDoc` and before the `.Producer` entries (5.2), the title first; a
+reader accepts them anywhere between paragraphs.
+
+```steam
+.SteamDoc v2.0
+.Title Quarterly report, second draft
+.Comment Figures from the September export; "final" numbers due Friday.
+.Comment Style names follow the house template.
+.Producer Name=Optimax MaxWrite, Version=1.0, Time=2026-09-22T18:00:00Z
+```
+
 ---
 
 ## 6. Reading defensively
@@ -1218,7 +1254,8 @@ data-line       = "." *CHAR                                        ; only inside
 
 name            = ALPHA *( ALPHA / DIGIT )
 separator       = *WSP "=" *WSP / 1*WSP
-parameters      = positional / keyed
+parameters      = inert / positional / keyed
+inert           = *CHAR                                            ; .Title and .Comment only: as it stands
 positional      = value                                            ; .SteamDoc, .Style and .End only
 keyed           = parameter *( *WSP "," *WSP parameter )
 parameter       = key *WSP "=" *WSP value / quoted                 ; a bare quoted string is Key=Value
@@ -1278,7 +1315,7 @@ Pears
 2
 0.95
 The total is on the next line.
-.Comment A directive this specification does not define, kept in place.
+.Note A directive this specification does not define, kept in place.
 The last paragraph.
 .Image ID=swatch, Type=png, Name=swatch.png
 .iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAAXNSR0IArs4c6QAAAARnQU1BAACx
