@@ -67,9 +67,8 @@ The words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as in
 RFC 2119. A *reader* is a program that reads STEAM files and a *writer* one
 that writes them; most programs are both. The *application* is the program
 that reads or writes a file, as distinct from the file itself. Examples are
-shown in `steam` code blocks. In the examples the character U+FFFC (OBJECT
-REPLACEMENT CHARACTER), which marks where an object sits in a line of text,
-is present but usually invisible.
+shown in `steam` code blocks. In the examples an object sits in a line of
+text where a period is, the character a writer puts there (5.7).
 
 ---
 
@@ -205,8 +204,8 @@ break.
 
 A **position** is one Unicode code point of the decoded text. A character
 outside the Basic Multilingual Plane counts as one position, not two. A
-line break (U+2028) is one position, and so is an object placeholder
-(U+FFFC). Positions are numbered from 0, and every `Offset` in this
+line break (U+2028) is one position, and so is an object, whose place is
+held by one character (5.7). Positions are numbered from 0, and every `Offset` in this
 specification is a position in the decoded text of the paragraph it applies
 to. A range is an `Offset` and a `Length` (a number of positions).
 
@@ -226,8 +225,8 @@ together (a letter and its combining accent).
 To get the plain text of a document: skip every directive line and every
 data line; in each remaining text line remove the leading period of a `..`,
 resolve the trailing backslashes, and join continued lines with a line
-break; write one paragraph per line. Object placeholders (U+FFFC) may be
-dropped or kept, as suits.
+break; write one paragraph per line. The characters that hold objects'
+places (5.7) may be dropped or kept, as suits.
 
 ---
 
@@ -752,12 +751,13 @@ See the example site.
 ```
 
 A picture can be a link, because an object is one position like any
-character (5.7):
+character (5.7). (The text line is the object's placeholder, a period,
+doubled because the line begins with one: 2.5.1.)
 
 ```steam
 .Object Offset=0, Type=Image, ID=logo
 .Link Offset=0, Length=1, Target=https://www.optimax.com, Title=Optimax
-￼
+..
 ```
 
 ### 5.7 `.Object`
@@ -770,12 +770,18 @@ Places an object in the next paragraph.
 
 An **object** is something in the middle of a line of text that is not
 text: a picture, a mail-merge field. It occupies **exactly one position**
-in the paragraph's decoded text, and that position holds a **placeholder**:
-the character **U+FFFC** (OBJECT REPLACEMENT CHARACTER). A writer writes
-U+FFFC. A reader also accepts **ESC (U+001B)**, which the original files
-use. Because an object is a position like any character, every range
-directive (a link, a style, a colour) covers it with no extra syntax, and
-it counts in every `Offset`.
+in the paragraph's decoded text, and the character at that position is its
+**placeholder**. **A writer writes a period (`.`)** there: a character
+anyone can type, so that an object can be placed, or put back, in a file
+written by hand in a plain text editor. **A reader takes the character at
+an `.Object`'s Offset** as that object's placeholder, in the order section
+6 gives; the character itself means nothing. Besides, **U+FFFC** (OBJECT REPLACEMENT
+CHARACTER) and **ESC (U+001B)**, which the original files use, are
+placeholders wherever they are, with a directive or without one. A writer
+writes U+FFFC for an object it has no directive for (an object of unknown
+type that it read), and never writes ESC. Because an object is a position
+like any character, every range directive (a link, a style, a colour)
+covers it with no extra syntax, and it counts in every `Offset`.
 
 - **Offset** (integer, required): the position of the placeholder.
 - **Type** (name, required): the kind of object. `Image` is defined here
@@ -785,10 +791,10 @@ it counts in every `Offset`.
 - **ID** (text): for an image, the picture to show (5.8); for another type,
   whatever the application says.
 
-The number of placeholders in a paragraph and the number of `.Object`
-directives are meant to match. A placeholder with no directive is an object
-of unknown type. A directive whose position holds no placeholder is dealt
-with as section 6 says.
+Each `.Object` names its own position. A U+FFFC or ESC that no directive
+names is an object of unknown type. A directive whose Offset holds neither
+a period nor U+FFFC nor ESC, or names a position another `.Object` of the
+paragraph has already named, is dealt with as section 6 says.
 
 #### Type `Image`
 
@@ -819,11 +825,11 @@ A picture in the line, like a very large character.
 
 ```steam
 .Object Offset=9, Type=Image, ID=logo, Width=160, Height=100, VerticalAlign=Middle, Alt=Company logo
-Our logo:￼ is here.
+Our logo:. is here.
 .Object Offset=9, Type=Image, Source=pics/logo.png, Alt=Company logo
-Our logo:￼ again, from a file.
+Our logo:. again, from a file.
 .Object Offset=5, Type=TTextVariableRef, ID=MiddleInitial
-Dear ￼ Smith,
+Dear . Smith,
 ```
 
 The third paragraph shows an object of the original description's kind,
@@ -848,9 +854,9 @@ state the next time it writes the file.
 
 ```steam
 .Object Offset=0, Type=CheckBox, Checked=True
-￼ Write the specification
+.. Write the specification
 .Object Offset=0, Type=CheckBox, Checked=False
-￼ Read it again
+.. Read it again
 ```
 
 ### 5.8 `.Image` and `.End`
@@ -1097,11 +1103,15 @@ what it cannot use. In particular:
   entry always gives it a Version.
 - **A range** that reaches past the end of its paragraph is cut off there;
   one that starts past the end is ignored.
-- **An `.Object` whose position holds no placeholder** is bound to the
-  *nearest placeholder in the paragraph that has no directive of its own*;
-  if there is none, the directive is ignored and kept. (One paragraph of
-  the original description is off by one in exactly this way.)
-- **A placeholder with no `.Object`** is an object of unknown type.
+- **An `.Object` whose Offset holds neither a period nor U+FFFC nor ESC,
+  or names a position another `.Object` has named**, is bound to the
+  *nearest U+FFFC or ESC in the paragraph that no directive names*. If
+  there is none, it is bound to *whatever character is at its Offset*, if
+  the paragraph has one there that no other directive has (a file mended
+  by hand); otherwise the directive is ignored and kept. (One paragraph of
+  the original description is off by one in exactly this way, and so its
+  object stays on its U+FFFC.)
+- **A U+FFFC or ESC that no `.Object` names** is an object of unknown type.
 - **A `.Table` with fewer paragraphs after it than it needs** has its
   missing cells empty.
 - **An `.Image` block with no `.End Image`** ends at the end of the file or
@@ -1168,9 +1178,10 @@ recovers.)
    original way of quoting each `Key=Value` pair as one string is still
    read (3.1). The separator between a directive's name and its parameters
    may be a space.
-4. **The object placeholder** is now U+FFFC; ESC is still read (5.7). The
-   original description does not say that an object takes a position, but
-   its own sample does.
+4. **The object placeholder** is now whatever character an `.Object`'s
+   Offset names, and a writer writes a period; U+FFFC and ESC are still
+   read, wherever they are (5.7). The original description does not say
+   that an object takes a position, but its own sample does.
 5. **The scope clause.** The original said that a directive applies to the
    next paragraph "or, if applicable, to the entire document from the point
    of directive onwards". No directive has that scope now; definitions are
@@ -1250,10 +1261,10 @@ Sales rose 12%.\
 Costs stayed flat.
 ..and a paragraph that begins with a period.
 .Object Offset=9, Type=Image, ID=swatch, Width=16, Height=16, VerticalAlign=Middle, Alt=Orange swatch
-Our logo:￼ is here.
+Our logo:. is here.
 .Object Offset=0, Type=Image, Source=pics/banner.png, Sizing=FillWidth, Height=60, Alt=Banner
 .Link Offset=0, Length=1, Target=https://www.optimax.com, Title=Optimax home page
-￼
+..
 .Paragraph Align=Center, Margin=24 0 0 0
 A centered paragraph, indented on the left.
 .Table Columns=3, Rows=3, HeaderRows=1, Style=Plain, HeaderCellStyle=Table Header, CellStyle=Normal, ColumnAlignments=Left Right Right, ColumnWidths=auto 80 80
