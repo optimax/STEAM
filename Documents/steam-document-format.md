@@ -35,7 +35,7 @@ text, which is one paragraph, or a *directive*: a line that starts with a
 period and says something about the text: how it is formatted, what a word
 links to, where a picture goes.
 
-STEAM originated in Optimax's TMaxFormattedMemo component for Delphi, whose
+STEAM originated in Optimax's TMaxFormattedMemo component for Delphi from 2011, whose
 RichPad editor saved its files in this format. That original design, which
 was only ever described informally, is **version 1.0** of STEAM; this
 document calls it *the original description*. This document is **version
@@ -328,7 +328,7 @@ These two lines mean the same.
   saving the file does not lose it).
 - An unknown directive is kept (section 3.4). A known directive that is
   missing a required key, or has a value that does not fit its type, is
-  dealt with as section 6 describes.
+dealt with as section 6 describes.
 
 ### 3.2 Types of value
 
@@ -422,7 +422,7 @@ A directive is **known** if this specification defines it. A reader MUST
 NOT reject a file because it holds directives it does not know, and MUST
 keep them, **and their position in the file relative to the paragraphs and
 to each other**, so that saving the file does not lose them. How it keeps
-them is up to the implementation; it need not understand them or preserve
+them is up to the implementation; it need not understand them but MUST preserve
 their exact text. If the paragraph an unknown directive precedes is
 deleted, the directive SHOULD stay where it was, in front of the paragraph
 that now follows.
@@ -1327,10 +1327,10 @@ provider does.
   When the program starts it reads it and lays it over its built-in styles;
   those, so changed, are the application's stylesheet: what a new document
   and a document of any other kind of file starts with, what a STEAM file's
-  definitions are laid over, and what a writer compares a document with.
-  If the file is not there the program writes it, with the definition of
+  definitions are laid over, and what a writer compares a document with.\
+If the file is not there the program writes it, with the definition of
   every built-in style (the default style, `Normal`, among them, so that
   there is a place to change it); it never writes it again, and a file that
-  cannot be read leaves the built-in styles in use, unchanged, with a
+cannot be read leaves the built-in styles in use, unchanged, with a
   message. A style the file defines that the program does not have is one
   of the application's, like a built-in one: a document cannot delete it.
