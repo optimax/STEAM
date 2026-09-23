@@ -534,6 +534,9 @@ then the border, then the padding, then the text.
 - `TextHeight` (number): a multiplier on the size the text is drawn at. `1`
   is the size the style says.
 - `CollapseMargins` (boolean): when the next paragraph has the same style,
+  there is no space between the two: neither the bottom margin of the one
+  nor the top margin of the other. It wins over `ReduceMargins`.
+- `ReduceMargins` (boolean): when the next paragraph has the same style,
   the space between the two is the larger of the two margins rather than
   their sum.
 - `CollapsePadding` (boolean): when the paragraph before or after has the
