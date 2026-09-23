@@ -16,7 +16,8 @@ their own. This document specifies the format completely.
 5. Directive reference: `.SteamDoc`, `.Producer`, `.Style`, `.Paragraph`,
    `.Attribute`, `.Link`, `.Object`, `.Image` and `.End`, `.Table`,
    `.StyleDef`, `.CharStyleDef`, `.TableStyleDef`, `.Title`, `.Author`,
-   `.Organization`, `.Keywords` and `.Comment`, `.DocumentStyle`, `.Border`
+   `.Organization`, `.Keywords` and `.Comment`, `.DocumentStyle`, `.Border`,
+   `.Anchor`
 6. Reading defensively
 7. Security considerations
 8. Compatibility with version 1.0, the original description
@@ -375,10 +376,10 @@ Directives come in four kinds.
   wrote it. They do not attach to a paragraph. `.SteamDoc` must be the
   first line of the file; `.Producer` entries follow it (5.1, 5.2).
 - **Paragraph directives**, `.Style`, `.Paragraph`, `.Attribute`, `.Link`,
-  `.Object` and `.Border`, describe **the next paragraph**: the first
-  paragraph that starts after them. Any number of them, in any order, may
-  precede a paragraph. The order matters only where ranges overlap
-  (below).
+  `.Object`, `.Border` and `.Anchor`, describe **the next paragraph**: the
+  first paragraph that starts after them. Any number of them, in any
+  order, may precede a paragraph. The order matters only where ranges
+  overlap (below).
 - **`.Table`** describes **the next several paragraphs**: Columns × Rows of
   them, the table's cells.
 - **Definitions**, `.Image`, `.StyleDef`, `.CharStyleDef`,
@@ -462,8 +463,8 @@ A directive that takes keys can also be written as an `.Attribute` whose
 
 is `.Border Side=B, Width=2`. This holds for `.Paragraph`, `.Link`,
 `.Object`, `.Table`, `.StyleDef`, `.CharStyleDef`, `.TableStyleDef`,
-`.DocumentStyle` and `.Border`. The shorthand is more specific, and a
-writer writes it. An `.Attribute` whose `Type` names anything else is an
+`.DocumentStyle`, `.Border` and `.Anchor`. The shorthand is more specific,
+and a writer writes it. An `.Attribute` whose `Type` names anything else is an
 `.Attribute` like any other (and, with no `Offset` and `Length`, one that
 cannot be used: it is kept, 3.4).
 
@@ -760,9 +761,14 @@ Makes a range of the next paragraph a hyperlink.
 ```
 
 - **Offset**, **Length** (integers, required): the range, as in 5.5.
-- **Target** (text, required): what the link points at. It is opaque: a
-  URL, a file path, an identifier. The format does not interpret it and the
-  application decides what activating the link means.
+- **Target** (text, required): what the link points at: a URL, a file
+  path, an identifier. The format does not interpret it, and the
+  application decides what activating the link means; but a target that
+  starts with `#` names an anchor of the same document (5.16), a file path
+  that is not absolute is taken from the folder of the document, and
+  `file.steam#name` is the anchor `name` of that file. (MaxWrite opens a
+  file it reads in its window, and any other with the program Windows has
+  for it.)
 - **Title** (text, optional): a description, such as a tooltip.
 
 A link is independent of formatting: bold or coloured text inside it,
@@ -1232,6 +1238,31 @@ It is the same as the paragraph property `BorderThickness` (with
 own border as `.Border`, the more specific: one for each width its sides
 have, in the order left, top, right, bottom, naming the sides unless all
 four have that width, the colour on the first.
+
+### 5.16 `.Anchor`
+
+A place in the next paragraph that a link can go to.
+
+```text
+.Anchor ID=name, Offset=n
+```
+
+- **ID** (text, required): the anchor's name. A link whose Target is
+  `#name` goes to it. Names are compared without regard to case; where two
+  anchors of a document have one name, the first is the one gone to.
+- **Offset** (integer): where in the paragraph, as in 5.5. Left out, `0`,
+  the start of the paragraph.
+
+An `.Anchor` belongs to the paragraph after it, as the other paragraph
+directives do, and goes where the paragraph goes: a writer writes it in
+front of that paragraph, wherever edits have moved it.
+
+```steam
+.Link Offset=8, Length=8, Target=#results
+Skip to the results.
+.Anchor ID=results
+The results, at last.
+```
 
 ---
 
