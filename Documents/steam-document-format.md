@@ -15,7 +15,8 @@ their own. This document specifies the format completely.
 4. Properties
 5. Directive reference: `.SteamDoc`, `.Producer`, `.Style`, `.Paragraph`,
    `.Attribute`, `.Link`, `.Object`, `.Image` and `.End`, `.Table`,
-   `.StyleDef`, `.CharStyleDef`, `.TableStyleDef`, `.Title` and `.Comment`
+   `.StyleDef`, `.CharStyleDef`, `.TableStyleDef`, `.Title` and `.Comment`,
+   `.DocumentStyle`
 6. Reading defensively
 7. Security considerations
 8. Compatibility with version 1.0, the original description
@@ -379,12 +380,12 @@ Directives come in four kinds.
   paragraph. The order matters only where ranges overlap (below).
 - **`.Table`** describes **the next several paragraphs**: Columns × Rows of
   them, the table's cells.
-- **Definitions**, `.Image`, `.StyleDef`, `.CharStyleDef` and
-  `.TableStyleDef`, describe **the document**. They do not attach to a
-  paragraph, they may appear anywhere between paragraphs (even after the
-  place that uses them, and even between a paragraph directive and its
-  paragraph), and they do not change which paragraph the pending directives
-  belong to.
+- **Definitions**, `.Image`, `.StyleDef`, `.CharStyleDef`,
+  `.TableStyleDef` and `.DocumentStyle`, describe **the document**. They
+  do not attach to a paragraph, they may appear anywhere between paragraphs
+  (even after the place that uses them, and even between a paragraph
+  directive and its paragraph), and they do not change which paragraph the
+  pending directives belong to.
 
 ```steam
 .Style Heading 1
@@ -1122,6 +1123,44 @@ reader accepts them anywhere between paragraphs.
 .Producer Name=Optimax MaxWrite, Version=1.0, Time=2026-09-22T18:00:00Z
 ```
 
+### 5.14 `.DocumentStyle`
+
+How wide the document's text is laid out, and where it sits in a window
+wider than that.
+
+```text
+.DocumentStyle Width=length, Alignment=Center|Left|Right
+```
+
+- **Width** (length, or `Auto`): the greatest width of the text. A window
+  narrower than that wins: the text is never scrolled sideways for it.
+  `Auto` lets the text be as wide as the window. It is the width of the
+  text itself: the margins of paragraphs are inside it, and whatever an
+  application draws beside the text (line numbers, say) is outside it. An
+  application may keep it within limits of its own (MaxWrite: 100 to
+  10,000 pixels).
+- **Alignment** (`Center`, `Left` or `Right`): where the text sits when
+  the window is wider than it: in the middle, or against one side.
+
+A `.DocumentStyle` says the whole layout: a key left out, or a value that
+cannot be used, is the default above (`Auto`, `Center`), not the
+application's. A document without one has no layout of its own, and an
+application shows it as it shows any such document: at its own default, or
+at the one its user chose.
+
+A document has **one**: a reader takes the first, and keeps any other as
+an unknown directive (3.4), where it stands. It is a definition (3.3): it
+may stand anywhere between paragraphs, and a writer puts it first among the
+definitions, after the header. A stylesheet file may carry one too: the
+layout of the documents that take their styles from it.
+
+```steam
+.SteamDoc v2.0
+.Producer Name=Optimax MaxWrite, Version=1.0, Time=2026-09-22T18:00:00Z
+.DocumentStyle Width=800, Alignment=Center
+Text held to 800 pixels, in the middle of a wider window.
+```
+
 ---
 
 ## 6. Reading defensively
@@ -1286,6 +1325,7 @@ definitions, and the picture at the end.
 ```steam
 .SteamDoc v2.0
 .Producer Name=Optimax MaxWrite, Version=1.0, Time=2026-09-18T22:34:09Z
+.DocumentStyle Width=800, Alignment=Center
 .StyleDef Name=Normal, FontName=Segoe UI, FontSize=11
 .StyleDef Name=Heading 1, Next=Normal, FontSize=20, FontStyle=B, OutlineLevel=1
 .StyleDef Name=Table Header, FontStyle=B, BackColor=#F0F2F5
@@ -1368,6 +1408,11 @@ provider does.
   tables.
 - **Not stored.** The gutters (`DocumentStyle`) are a view setting, not
   document content, and are not in the file.
+- **The layout.** `.DocumentStyle` (5.14) is the stylesheet's `Layout`, a
+  width and a `DocumentPlacement`, which the editor is given as its
+  document style's `MaxWidth` and `Placement`. A document with none is
+  shown at the layout the settings keep; View > Document Width sets the
+  document's own, and keeps it in the settings too.
 - **Header.** MaxWrite writes `.SteamDoc v2.0` and a `.Producer` entry with
   `Name=Optimax MaxWrite`, its own version and the time in UTC. The name and
   the version are the application's, taken from the properties of its
