@@ -17,7 +17,7 @@ their own. This document specifies the format completely.
    `.Attribute`, `.Link`, `.Object`, `.Image` and `.End`, `.Table`,
    `.StyleDef`, `.CharStyleDef`, `.TableStyleDef`, `.Title`, `.Author`,
    `.Organization`, `.Keywords` and `.Comment`, `.DocumentStyle`, `.Border`,
-   `.Anchor`
+   `.Anchor`, `.HR`
 6. Reading defensively
 7. Security considerations
 8. Compatibility with version 1.0, the original description
@@ -376,10 +376,10 @@ Directives come in four kinds.
   wrote it. They do not attach to a paragraph. `.SteamDoc` must be the
   first line of the file; `.Producer` entries follow it (5.1, 5.2).
 - **Paragraph directives**, `.Style`, `.Paragraph`, `.Attribute`, `.Link`,
-  `.Object`, `.Border` and `.Anchor`, describe **the next paragraph**: the
-  first paragraph that starts after them. Any number of them, in any
-  order, may precede a paragraph. The order matters only where ranges
-  overlap (below).
+  `.Object`, `.HR`, `.Border` and `.Anchor`, describe **the next
+  paragraph**: the first paragraph that starts after them. Any number of
+  them, in any order, may precede a paragraph. The order matters only
+  where ranges overlap (below).
 - **`.Table`** describes **the next several paragraphs**: Columns × Rows of
   them, the table's cells.
 - **Definitions**, `.Image`, `.StyleDef`, `.CharStyleDef`,
@@ -463,8 +463,9 @@ A directive that takes keys can also be written as an `.Attribute` whose
 
 is `.Border Side=B, Width=2`. This holds for `.Paragraph`, `.Link`,
 `.Object`, `.Table`, `.StyleDef`, `.CharStyleDef`, `.TableStyleDef`,
-`.DocumentStyle`, `.Border` and `.Anchor`. The shorthand is more specific,
-and a writer writes it. An `.Attribute` whose `Type` names anything else is an
+`.DocumentStyle`, `.Border`, `.Anchor` and `.HR` (which is itself the
+shorthand of an `.Object`, 5.17). The shorthand is more specific, and a
+writer writes it. An `.Attribute` whose `Type` names anything else is an
 `.Attribute` like any other (and, with no `Offset` and `Length`, one that
 cannot be used: it is kept, 3.4).
 
@@ -820,10 +821,10 @@ like any character, every range directive (a link, a style, a colour)
 covers it with no extra syntax, and it counts in every `Offset`.
 
 - **Offset** (integer, required): the position of the placeholder.
-- **Type** (name, required): the kind of object. `Image` is defined here
-  (below). Any other type is defined by the application; a reader that does
-  not know a type keeps the directive and its keys, and shows the object as
-  a labelled placeholder.
+- **Type** (name, required): the kind of object. `Image`, `CheckBox` and
+  `HorizontalRule` are defined here (below). Any other type is defined by
+  the application; a reader that does not know a type keeps the directive
+  and its keys, and shows the object as a labelled placeholder.
 - **ID** (text): for an image, the picture to show (5.8); for another type,
   whatever the application says.
 
@@ -894,6 +895,11 @@ state the next time it writes the file.
 .Object Offset=0, Type=CheckBox, Checked=False
 .. Read it again
 ```
+
+#### Type `HorizontalRule`
+
+A line across the whole width of the line. `.HR` (5.17) is its shorthand,
+which a writer writes, and says what its keys are.
 
 ### 5.8 `.Image` and `.End`
 
@@ -1264,6 +1270,44 @@ Skip to the results.
 The results, at last.
 ```
 
+### 5.17 `.HR`
+
+A horizontal rule: a line across the page.
+
+```text
+.HR Thickness=length, Color=colour, Offset=n
+```
+
+`.HR` is the shorthand of `.Object Type=HorizontalRule` (5.7): an object in
+the next paragraph that is as wide as the line. A writer writes `.HR`, and
+leaves `Offset` out when it is `0`.
+
+- **Thickness** (length): how thick the line is; `2` if the key is left
+  out.
+- **Color** (colour): the colour of the line; a mid grey, `#999999`, if
+  the key is left out.
+- **VerticalAlign** (enumeration): as for an image, but `Middle` is the
+  default, which sits the line in the middle of the lowercase letters.
+- **Offset** (integer): the position of the placeholder, as in 5.7; `0` if
+  the key is left out.
+
+A rule is usually a line of its own: a paragraph whose only character is
+the rule's placeholder, a period, which a text line writes as `..` (2.5.1).
+So that a rule written by hand needs only an empty line after it, **an
+`.HR` at Offset 0 whose paragraph is empty** makes that paragraph the rule,
+as though its placeholder were there; so does one with no paragraph after
+it at the end of the file. A writer writes the placeholder.
+
+```steam
+The first part.
+.HR
+..
+The second part.
+.HR Thickness=4, Color=#C00000
+
+The third part.
+```
+
 ---
 
 ## 6. Reading defensively
@@ -1452,6 +1496,8 @@ Our logo:. is here.
 ..
 .Paragraph Align=Center, Margin=24 0 0 0
 A centered paragraph, indented on the left.
+.HR Thickness=1, Color=#D9DCE1
+..
 .Table Columns=3, Rows=3, HeaderRows=1, Style=Plain, HeaderCellStyle=Table Header, CellStyle=Normal, ColumnAlignments=Left Right Right, ColumnWidths=auto 80 80
 Item
 Qty
@@ -1462,8 +1508,10 @@ Apples
 Pears
 2
 0.95
+.Anchor ID=total
 The total is on the next line.
 .Note A directive this specification does not define, kept in place.
+.Border Side=T, Color=#D9DCE1
 The last paragraph.
 .Image ID=swatch, Type=png, Name=swatch.png
 .iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAAXNSR0IArs4c6QAAAARnQU1BAACx
@@ -1499,7 +1547,9 @@ provider does.
   check box is an embedded-element run too, whose state is kept in the
   run's `Tag` (not in the control, which the editor makes again when the box
   scrolls back into view): it is `Type=CheckBox` with `Checked`. A click on
-  the box is one undo step and a change to the document.
+  the box is one undo step and a change to the document. A horizontal rule,
+  what Insert > Horizontal Rule makes, is one too, `FillWidth`, whose
+  directive the run's `Tag` keeps: it is written as `.HR`.
 - **Tables.** A `VirtualTable` (columns, rows, header rows, style ids,
   column alignments and widths) and one paragraph per cell, each carrying
   its cell address, are `.Table` and the paragraphs after it. Table styles
