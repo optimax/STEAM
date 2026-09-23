@@ -509,6 +509,11 @@ then the border, then the padding, then the text.
 - `CollapseMargins` (boolean): when the next paragraph has the same style,
   the space between the two is the larger of the two margins rather than
   their sum.
+- `CollapsePadding` (boolean): when the paragraph before or after has the
+  same style, the padding on that side is left out, so that a run of
+  paragraphs in the style (lines of code, say) is one padded box: padded
+  above its first paragraph and below its last, and not between two of
+  them. Borders and margins are not affected.
 - `OutlineLevel` (integer): `0` for body text, `1` and up for headings.
 - `ListKind` (enumeration): `None`, `Bullet` or `Number`.
 - `KeepWithNext`, `PageBreakBefore`, `KeepLinesTogether` (booleans):
