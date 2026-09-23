@@ -482,6 +482,11 @@ where they describe the paragraph's text.
   capitals. The text itself is not changed.
 - `Hidden` (boolean): the text takes no space. In `.StyleDef` and
   `.Paragraph` it hides the whole paragraph.
+- `Script` (`Normal`, `Subscript` or `Superscript`): the text drawn
+  smaller, and lowered below the baseline or raised above it (H₂O, x²).
+  `Normal` switches off a script a style gives. It is a property of text
+  within a paragraph: only `.Attribute` and `.CharStyleDef` have it, and a
+  reader ignores it in `.StyleDef` and `.Paragraph`.
 - `FontCharset` (integer): from the original files, where it tells the code
   page of a run of text. Text is Unicode now, so a reader ignores it and a
   writer does not write it.
