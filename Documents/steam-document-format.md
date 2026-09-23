@@ -16,7 +16,7 @@ their own. This document specifies the format completely.
 5. Directive reference: `.SteamDoc`, `.Producer`, `.Style`, `.Paragraph`,
    `.Attribute`, `.Link`, `.Object`, `.Image` and `.End`, `.Table`,
    `.StyleDef`, `.CharStyleDef`, `.TableStyleDef`, `.Title`, `.Author`,
-   `.Organization`, `.Keywords` and `.Comment`, `.DocumentStyle`
+   `.Organization`, `.Keywords` and `.Comment`, `.DocumentStyle`, `.Border`
 6. Reading defensively
 7. Security considerations
 8. Compatibility with version 1.0, the original description
@@ -374,10 +374,11 @@ Directives come in four kinds.
   itself**: the version of STEAM it is written in and the programs that
   wrote it. They do not attach to a paragraph. `.SteamDoc` must be the
   first line of the file; `.Producer` entries follow it (5.1, 5.2).
-- **Paragraph directives**, `.Style`, `.Paragraph`, `.Attribute`, `.Link`
-  and `.Object`, describe **the next paragraph**: the first paragraph that
-  starts after them. Any number of them, in any order, may precede a
-  paragraph. The order matters only where ranges overlap (below).
+- **Paragraph directives**, `.Style`, `.Paragraph`, `.Attribute`, `.Link`,
+  `.Object` and `.Border`, describe **the next paragraph**: the first
+  paragraph that starts after them. Any number of them, in any order, may
+  precede a paragraph. The order matters only where ranges overlap
+  (below).
 - **`.Table`** describes **the next several paragraphs**: Columns × Rows of
   them, the table's cells.
 - **Definitions**, `.Image`, `.StyleDef`, `.CharStyleDef`,
@@ -449,6 +450,22 @@ In this version there is one, `.Image` (5.8).
   period, followed by the data. A reader MUST NOT read a data line as a
   directive.
 - A `.End` that closes nothing is an unknown directive.
+
+### 3.6 The longhand of a directive
+
+A directive that takes keys can also be written as an `.Attribute` whose
+`Type` key names it, with the same other keys:
+
+```text
+.Attribute Type=Border, Side=B, Width=2
+```
+
+is `.Border Side=B, Width=2`. This holds for `.Paragraph`, `.Link`,
+`.Object`, `.Table`, `.StyleDef`, `.CharStyleDef`, `.TableStyleDef`,
+`.DocumentStyle` and `.Border`. The shorthand is more specific, and a
+writer writes it. An `.Attribute` whose `Type` names anything else is an
+`.Attribute` like any other (and, with no `Offset` and `Length`, one that
+cannot be used: it is kept, 3.4).
 
 ---
 
@@ -1179,6 +1196,42 @@ layout of the documents that take their styles from it.
 .DocumentStyle Width=800, Alignment=Center
 Text held to 800 pixels, in the middle of a wider window.
 ```
+
+### 5.15 `.Border`
+
+A border around the next paragraph, or on some of its sides.
+
+```text
+.Border Side=sides, Width=length, Color=color, Style=style
+```
+
+- **Side** (letters, in any order and any case): `L` left, `T` top, `R`
+  right, `B` bottom. Left out, or with none of them, all four.
+- **Width** (length): how wide the border is on those sides. Left out, 1.
+  `0` takes the border off those sides.
+- **Color** (color): the colour of the whole border (a paragraph's border
+  has one colour; the last `.Border` that gives one wins). Left out, the
+  colour the paragraph's style gives the border, or, if that is none, the
+  colour of the text.
+- **Style**: `solid`, `dashed`, `dotted` or `double`. An application that
+  cannot draw a style draws it solid (MaxWrite draws every border solid).
+
+`.Border` with no keys puts a border of the default kind around the
+paragraph. Several may precede a paragraph, and each is laid over the
+border as the paragraph's style, its `.Paragraph` and the `.Border`
+directives before it leave it, on its own sides only:
+
+```steam
+.Border Side=TB, Width=5
+.Border Side=LR, Width=1
+A paragraph with a heavy rule above and below it, and a light one on either side.
+```
+
+It is the same as the paragraph property `BorderThickness` (with
+`BorderColor`) of `.Paragraph`, side by side; a writer writes a paragraph's
+own border as `.Border`, the more specific: one for each width its sides
+have, in the order left, top, right, bottom, naming the sides unless all
+four have that width, the colour on the first.
 
 ---
 
