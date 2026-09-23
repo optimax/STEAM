@@ -17,7 +17,7 @@ their own. This document specifies the format completely.
    `.Attribute`, `.Link`, `.Object`, `.Image` and `.End`, `.Table`,
    `.StyleDef`, `.CharStyleDef`, `.TableStyleDef`, `.Title`, `.Author`,
    `.Organization`, `.Keywords` and `.Comment`, `.DocumentStyle`, `.Border`,
-   `.Anchor`, `.HR`
+   `.Anchor`, `.HR`, `.Include`, `.Styles`
 6. Reading defensively
 7. Security considerations
 8. Compatibility with version 1.0, the original description
@@ -369,7 +369,7 @@ A value that does not fit its type is ignored as if the key were missing.
 
 ### 3.3 What a directive applies to
 
-Directives come in four kinds.
+Directives come in five kinds.
 
 - **Document directives**, `.SteamDoc` and `.Producer`, describe **the file
   itself**: the version of STEAM it is written in and the programs that
@@ -388,6 +388,8 @@ Directives come in four kinds.
   (even after the place that uses them, and even between a paragraph
   directive and its paragraph), and they do not change which paragraph the
   pending directives belong to.
+- **Includes**, `.Include` and `.Styles`, stand for **the entries of
+  another file**, which are read in their place (5.18, 5.19).
 
 ```steam
 .Style Heading 1
@@ -463,11 +465,11 @@ A directive that takes keys can also be written as an `.Attribute` whose
 
 is `.Border Side=B, Width=2`. This holds for `.Paragraph`, `.Link`,
 `.Object`, `.Table`, `.StyleDef`, `.CharStyleDef`, `.TableStyleDef`,
-`.DocumentStyle`, `.Border`, `.Anchor` and `.HR` (which is itself the
-shorthand of an `.Object`, 5.17). The shorthand is more specific, and a
-writer writes it. An `.Attribute` whose `Type` names anything else is an
-`.Attribute` like any other (and, with no `Offset` and `Length`, one that
-cannot be used: it is kept, 3.4).
+`.DocumentStyle`, `.Border`, `.Anchor`, `.HR` (which is itself the
+shorthand of an `.Object`, 5.17), `.Include` and `.Styles`. The shorthand
+is more specific, and a writer writes it. An `.Attribute` whose `Type`
+names anything else is an `.Attribute` like any other (and, with no
+`Offset` and `Length`, one that cannot be used: it is kept, 3.4).
 
 ---
 
@@ -1308,6 +1310,68 @@ The second part.
 The third part.
 ```
 
+### 5.18 `.Include`
+
+Reads another STEAM file in its place.
+
+```text
+.Include Source=path
+```
+
+- **Source** (text, required): the file, by its path. The key may be left
+  out: `.Include chapters/one.steam`. A relative path is relative to the
+  folder of the file the `.Include` stands in, and `/` is the separator
+  writers use (readers accept `\` too).
+
+The entries of the file are read **as though they stood in place of the
+`.Include`**, except its own `.SteamDoc` and `.Producer` lines, which
+describe that file. What it brings is the document's like anything else:
+its paragraphs are the document's paragraphs where the `.Include` stands,
+its definitions define the document's styles (the first definition of a
+name being the one used, 5.10), and its paragraph directives describe the
+next paragraph, as they would. A file may include others in turn. **A file
+that is being included already is not read again** (one that includes
+itself, or two that include each other), and a reader may stop at a depth
+it chooses, not less than 16. An `.Include` that cannot be read (the file
+is missing or is not a file of this computer, section 7, or the path is
+relative in a document that has no folder) is kept, as an unknown
+directive is (3.4).
+
+**Writing.** What an `.Include` brought is the document's to edit. While
+it is **as it was read** (its paragraphs one after another, each as a
+writer would write it), a writer writes the `.Include` again, not what it
+brought, and writes a definition it gave only if the document changed it:
+before the `.Include`, so that it is the one used. Once any of it has been
+edited, a writer writes it out as the document's own, and the `.Include`
+is gone; the file it named is never written. What an `.Include` brought
+that shares a paragraph with the file around it (a `.Style` of the file
+for its first paragraph, a table that begins in one and goes on in the
+other) cannot be told apart from the file, and is written out too.
+
+```steam
+.Include chapters/one.steam
+.Include "Common parts/legal notice.steam"
+```
+
+### 5.19 `.Styles`
+
+Reads a stylesheet file in its place.
+
+```text
+.Styles Source=path
+```
+
+A stylesheet file is a STEAM file of definitions (5.10). `.Styles` is read
+exactly as `.Include` is, and says what the file is for. Its definitions
+are the document's styles, and one the document changes is written before
+the `.Styles` line (5.18).
+
+```steam
+.Styles house.styles.steam
+.Style Heading 1
+Quarterly report
+```
+
 ---
 
 ## 6. Reading defensively
@@ -1373,6 +1437,10 @@ untrusted.
   user) or reveal a file. A reader SHOULD load a linked picture only from a
   local path, and only with the user's consent for a path outside the
   document's folder.
+- **Included files** (`.Include`, `.Styles`) name a file as a linked
+  picture does, with the same risks. A reader SHOULD read one only from a
+  local path, SHOULD cap its size, and MAY refuse them altogether in a file
+  it does not trust (it keeps them, 3.4).
 - **Link targets** are opaque text. A reader MUST NOT act on a target
   without the user's action, and the application, not the file, decides
   what a target means. In particular it MUST NOT run programs or commands
@@ -1559,6 +1627,13 @@ provider does.
 - **Features.** A STEAM provider declares all five `DocumentFeatures`:
   character formatting, paragraph styles, hyperlinks, embedded objects and
   tables.
+- **Includes.** `.Include` and `.Styles` are read from files of this
+  computer, at most 64 MB each and 16 deep, relative to the folder of the
+  file that names them. What each brought is remembered with the document:
+  the lines the writer wrote for its paragraphs when it was read (by which
+  it is found again, wherever edits have moved it), the definitions it
+  gave, and its kept entries, which are written only when what it brought
+  is written out.
 - **Not stored.** The gutters (`DocumentStyle`) are a view setting, not
   document content, and are not in the file.
 - **The layout.** `.DocumentStyle` (5.14) is the stylesheet's `Layout`, a
