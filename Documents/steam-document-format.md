@@ -15,8 +15,8 @@ their own. This document specifies the format completely.
 4. Properties
 5. Directive reference: `.SteamDoc`, `.Producer`, `.Style`, `.Paragraph`,
    `.Attribute`, `.Link`, `.Object`, `.Image` and `.End`, `.Table`,
-   `.StyleDef`, `.CharStyleDef`, `.TableStyleDef`, `.Title` and `.Comment`,
-   `.DocumentStyle`
+   `.StyleDef`, `.CharStyleDef`, `.TableStyleDef`, `.Title`, `.Author`,
+   `.Organization`, `.Keywords` and `.Comment`, `.DocumentStyle`
 6. Reading defensively
 7. Security considerations
 8. Compatibility with version 1.0, the original description
@@ -630,10 +630,11 @@ that it does not know. A program that saves a file without having changed
 it SHOULD leave the file exactly as it was, and so leaves the producers
 alone.
 
-The entries follow `.SteamDoc`, and the document's `.Title` and `.Comment`
-lines if it has any (5.13). A reader accepts them anywhere between
-paragraphs (like a definition, they belong to the document, not to a
-paragraph), and a writer that updates them gathers them there.
+The entries follow `.SteamDoc`, and the document's `.Title`, `.Author`,
+`.Organization`, `.Keywords` and `.Comment` lines if it has any (5.13). A
+reader accepts them anywhere between paragraphs (like a definition, they
+belong to the document, not to a paragraph), and a writer that updates them
+gathers them there.
 
 ```steam
 .SteamDoc v2.0
@@ -1088,12 +1089,16 @@ A key that is left out takes the application's default.
 .TableStyleDef Name=Plain, Margin=0 4 0 4, OuterBorder=1, InnerVerticalLines=1, InnerHorizontalLines=1, BorderColor=#D9DCE1, CellPadding=3 1 3 1
 ```
 
-### 5.13 `.Title` and `.Comment`
+### 5.13 `.Title`, `.Author`, `.Organization`, `.Keywords` and `.Comment`
 
-The document's title, and remarks about it.
+What the document says about itself: its title, who wrote it and for
+whom, words to find it by, and remarks about it.
 
 ```text
 .Title text
+.Author text
+.Organization text
+.Keywords text
 .Comment text
 ```
 
@@ -1105,19 +1110,28 @@ on it. An application may only show it (in a document's properties, say),
 and keeps it as it is. A writer writes it after the name and a space, as it
 stands; a line ending in it cannot be written, and becomes a space.
 
-- **`.Title`**: the title of the document. A document has **one**: a
-  reader takes the first `.Title` as the title, and keeps any other as an
-  unknown directive (3.4), where it stands.
-- **`.Comment`**: a remark about the document. A document may have **any
-  number**, and their order is kept.
+- **`.Title`**: the title of the document.
+- **`.Author`**: who wrote it (one text, however many people it names).
+- **`.Organization`**: whom it was written for, or by.
+- **`.Keywords`**: words to find it by, as the author wrote them (a reader
+  does not split them either).
+- **`.Comment`**: a remark about the document.
 
-Both belong to the document, not to a paragraph. A writer puts them after
-`.SteamDoc` and before the `.Producer` entries (5.2), the title first; a
-reader accepts them anywhere between paragraphs.
+A document has **one** of each of the first four: a reader takes the first
+as the document's, and keeps any other as an unknown directive (3.4), where
+it stands. It may have **any number** of `.Comment`, and their order is
+kept.
+
+All of them belong to the document, not to a paragraph. A writer puts them
+after `.SteamDoc` and before the `.Producer` entries (5.2), in the order
+above; a reader accepts them anywhere between paragraphs.
 
 ```steam
 .SteamDoc v2.0
 .Title Quarterly report, second draft
+.Author Jane Doe
+.Organization Optimax, sales
+.Keywords sales Q3 forecast
 .Comment Figures from the September export; "final" numbers due Friday.
 .Comment Style names follow the house template.
 .Producer Name=Optimax MaxWrite, Version=1.0, Time=2026-09-22T18:00:00Z
@@ -1299,7 +1313,7 @@ data-line       = "." *CHAR                                        ; only inside
 name            = ALPHA *( ALPHA / DIGIT )
 separator       = *WSP "=" *WSP / 1*WSP
 parameters      = inert / positional / keyed
-inert           = *CHAR                                            ; .Title and .Comment only: as it stands
+inert           = *CHAR                                            ; the directives of 5.13 only: as it stands
 positional      = value                                            ; .SteamDoc, .Style and .End only
 keyed           = parameter *( *WSP "," *WSP parameter )
 parameter       = key *WSP "=" *WSP value / quoted                 ; a bare quoted string is Key=Value
