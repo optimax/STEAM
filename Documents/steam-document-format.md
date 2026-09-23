@@ -1249,10 +1249,11 @@ four have that width, the colour on the first.
 
 ### 5.16 `.Anchor`
 
-A place in the next paragraph that a link can go to.
+A place in the next paragraph that a link can go to, or a stretch of its
+text.
 
 ```text
-.Anchor ID=name, Offset=n
+.Anchor ID=name, Offset=n, Length=n
 ```
 
 - **ID** (text, required): the anchor's name. A link whose Target is
@@ -1260,6 +1261,12 @@ A place in the next paragraph that a link can go to.
   anchors of a document have one name, the first is the one gone to.
 - **Offset** (integer): where in the paragraph, as in 5.5. Left out, `0`,
   the start of the paragraph.
+- **Length** (integer): how many characters of the paragraph, from
+  Offset, the anchor names. An application that goes to the anchor
+  selects them, so that the reader sees what the link was about; what is
+  past the end of the paragraph is not selected. Left out, `0`: the
+  anchor is a place, and the caret goes there. A writer leaves it out
+  when it is `0`.
 
 An `.Anchor` belongs to the paragraph after it, as the other paragraph
 directives do, and goes where the paragraph goes: a writer writes it in
@@ -1268,9 +1275,11 @@ front of that paragraph, wherever edits have moved it.
 ```steam
 .Link Offset=8, Length=8, Target=#results
 Skip to the results.
-.Anchor ID=results
+.Anchor ID=results, Offset=4, Length=7
 The results, at last.
 ```
+
+Following the link selects "results" in the last paragraph.
 
 ### 5.17 `.HR`
 
