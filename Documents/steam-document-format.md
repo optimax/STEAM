@@ -379,7 +379,9 @@ Directives come in five kinds.
   `.Object`, `.HorizontalRule`, `.Border` and `.Anchor`, describe **the next
   paragraph**: the first paragraph that starts after them. Any number of
   them, in any order, may precede a paragraph. The order matters only
-  where ranges overlap (below).
+  where ranges overlap (below). A `.Style` goes on, too: the paragraphs
+  after its own that have none have its style, until the next `.Style`
+  (5.3).
 - **`.Table`** describes **the next several paragraphs**: Columns × Rows of
   them, the table's cells.
 - **Definitions**, `.Image`, `.StyleDef`, `.CharStyleDef`,
@@ -395,11 +397,12 @@ Directives come in five kinds.
 .Style Heading 1
 .StyleDef Name=Heading 1, FontSize=20, FontStyle=B
 Quarterly report
+.Style Normal
 An ordinary paragraph.
 ```
 
-The `.Style` belongs to `Quarterly report`, not to the paragraph after it,
-whatever stands between them.
+The first `.Style` belongs to `Quarterly report`, whatever stands between
+them, and the second to the paragraph after it.
 
 **Overlapping ranges.** `.Attribute` ranges may overlap, and so may `.Link`
 ranges. Where two set the same property at the same position, the one that
@@ -682,7 +685,8 @@ other entry follows:
 
 ### 5.3 `.Style`
 
-Sets the paragraph style of the next paragraph.
+Sets the paragraph style of the next paragraph, and of the paragraphs
+after it, until the next `.Style`: **the style stays in effect**.
 
 ```text
 .Style name
@@ -692,10 +696,17 @@ Sets the paragraph style of the next paragraph.
   `.StyleDef` (5.10) or by the application. Names are compared without
   regard to case.
 
-A paragraph with no `.Style` has the document's default style (5.10). If the
-name is not defined by the file or the application, the paragraph looks like
-the default style and a reader SHOULD keep the name. In a table cell without
-a `.Style`, see 5.9.
+A paragraph with no `.Style` has the style in effect: that of the last
+`.Style` before it, outside a table, or the document's default style (5.10)
+before the first. A reader keeps the style in effect as it goes, and a
+writer writes `.Style` only where the style changes: not again for a
+paragraph whose style is the one in effect, and `.Style Normal` (the default
+style's name) where a paragraph goes back to it. If the name is not defined
+by the file or the application, the paragraph looks like the default style
+and a reader SHOULD keep the name. A table's cells have styles of their own
+and do not change the style in effect (5.9). What an `.Include` brings is
+read in its place (5.18), so the style in effect goes into it and comes out
+of it as it would through the same lines.
 
 ```steam
 .Style Heading 1
@@ -1002,6 +1013,10 @@ Pears
   An empty line is an empty cell. A line break inside a cell is written as
   it is in any paragraph (2.5.2); a cell can never hold more than one
   paragraph.
+- **A table leaves the style in effect (5.3) as it was.** A cell with no
+  `.Style` has HeaderCellStyle or CellStyle, never the style in effect; a
+  cell's `.Style` is the cell's alone; and the paragraph after the table
+  has the style it would have had without the table.
 - Definitions may stand between cells, as anywhere between paragraphs. A
   `.Table` must not stand inside another table's cells.
 - Raw text extraction (2.7) gives the cells, one per line.
@@ -1342,7 +1357,8 @@ describe that file. What it brings is the document's like anything else:
 its paragraphs are the document's paragraphs where the `.Include` stands,
 its definitions define the document's styles (the first definition of a
 name being the one used, 5.10), and its paragraph directives describe the
-next paragraph, as they would. A file may include others in turn. **A file
+next paragraph, as they would: the style in effect (5.3) goes on into its
+paragraphs and out of them. A file may include others in turn. **A file
 that is being included already is not read again** (one that includes
 itself, or two that include each other), and a reader may stop at a depth
 it chooses, not less than 16. An `.Include` that cannot be read (the file
@@ -1354,7 +1370,9 @@ directive is (3.4).
 it is **as it was read** (its paragraphs one after another, each as a
 writer would write it), a writer writes the `.Include` again, not what it
 brought, and writes a definition it gave only if the document changed it:
-before the `.Include`, so that it is the one used. Once any of it has been
+before the `.Include`, so that it is the one used. Its paragraphs are as
+they were read only after the style in effect they were read after, since
+that is the style they are read with again. Once any of it has been
 edited, a writer writes it out as the document's own, and the `.Include`
 is gone; the file it named is never written. What an `.Include` brought
 that shares a paragraph with the file around it (a `.Style` of the file
@@ -1492,8 +1510,9 @@ recovers.)
    that an object takes a position, but its own sample does.
 5. **The scope clause.** The original said that a directive applies to the
    next paragraph "or, if applicable, to the entire document from the point
-   of directive onwards". No directive has that scope now; definitions are
-   document-wide wherever they stand, and `.Table` counts paragraphs (3.3).
+   of directive onwards". Only `.Style` has that scope now, until the next
+   `.Style` (5.3); definitions are document-wide wherever they stand, and
+   `.Table` counts paragraphs (3.3).
 6. **Encoding and offsets.** Files are UTF-8, not the ANSI code page, and
    `FontCharset` is ignored. An offset is a position in the decoded text,
    counted in code points (2.6).
@@ -1562,6 +1581,7 @@ definitions, and the picture at the end.
 .TableStyleDef Name=Plain, Margin=0 4 0 4, OuterBorder=1, InnerVerticalLines=1, InnerHorizontalLines=1, BorderColor=#D9DCE1, CellPadding=3 1 3 1
 .Style Heading 1
 Quarterly report
+.Style Normal
 .Link Offset=9, Length=7, Target=https://www.optimax.com, Title=Optimax
 .Attribute Offset=17, Length=8, CharStyle=Emphasis
 .Attribute Offset=26, Length=6, FontStyle=B, FontColor=Red
