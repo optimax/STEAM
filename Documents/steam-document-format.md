@@ -556,7 +556,7 @@ then the border, then the padding, then the text.
   leaves room for it.
 - `Bullet` (text): what a `Bullet` paragraph is marked with, one to four
   characters (a longer value, or an empty one, is ignored); by default a
-  black disc, `⬤` (U+2B24).
+  black disc of a middle size, `●` (U+25CF).
 - `KeepWithNext`, `PageBreakBefore`, `KeepLinesTogether` (booleans):
   pagination.
 - `Hidden`, and `BackColor` with the meaning given in 4.1.
