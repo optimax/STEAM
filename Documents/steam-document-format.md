@@ -686,7 +686,9 @@ other entry follows:
 ### 5.3 `.Style`
 
 Sets the paragraph style of the next paragraph, and of the paragraphs
-after it, until the next `.Style`: **the style stays in effect**.
+after it, until the next `.Style`: **the style stays in effect**. A style
+that names a next style (`Next`, 5.10) gives way to it after one
+paragraph, as Enter would: a heading is followed by `Normal` paragraphs.
 
 ```text
 .Style name
@@ -696,9 +698,11 @@ after it, until the next `.Style`: **the style stays in effect**.
   `.StyleDef` (5.10) or by the application. Names are compared without
   regard to case.
 
-A paragraph with no `.Style` has the style in effect: that of the last
-`.Style` before it, outside a table, or the document's default style (5.10)
-before the first. A reader keeps the style in effect as it goes, and a
+A paragraph with no `.Style` has the style in effect: what the last
+paragraph before it, outside a table, leaves, which is its style's `Next`
+when the style names one and its style when it does not; or the
+document's default style (5.10) before the first. A reader keeps the style
+in effect as it goes, and a
 writer writes `.Style` only where the style changes: not again for a
 paragraph whose style is the one in effect, and `.Style Normal` (the default
 style's name) where a paragraph goes back to it. If the name is not defined
@@ -1038,8 +1042,9 @@ Defines a paragraph style.
   default style). The default style itself is based on nothing but the
   application's defaults, whatever it says.
 - **Next** (name): the style of the paragraph that Enter makes at the end
-  of a paragraph in this style (a heading typically continues as `Normal`).
-  By default, the same style.
+  of a paragraph in this style (a heading typically continues as `Normal`),
+  and the style in effect after a paragraph in this style (5.3). By
+  default, the same style.
 - Any paragraph property (4.2) and any text property (4.1) except
   `CharStyle`: the paragraph's look. A key that is left out is inherited
   from the parent style.
@@ -1511,7 +1516,8 @@ recovers.)
 5. **The scope clause.** The original said that a directive applies to the
    next paragraph "or, if applicable, to the entire document from the point
    of directive onwards". Only `.Style` has that scope now, until the next
-   `.Style` (5.3); definitions are document-wide wherever they stand, and
+   `.Style`, or for one paragraph when the style names a next style (5.3);
+   definitions are document-wide wherever they stand, and
    `.Table` counts paragraphs (3.3).
 6. **Encoding and offsets.** Files are UTF-8, not the ANSI code page, and
    `FontCharset` is ignored. An offset is a position in the decoded text,
