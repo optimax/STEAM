@@ -548,7 +548,15 @@ then the border, then the padding, then the text.
   above its first paragraph and below its last, and not between two of
   them. Borders and margins are not affected.
 - `OutlineLevel` (integer): `0` for body text, `1` and up for headings.
-- `ListKind` (enumeration): `None`, `Bullet` or `Number`.
+- `ListKind` (enumeration): `None`, `Bullet` or `Number`. A paragraph of
+  `Bullet` is marked with its `Bullet`, left of its first line; one of
+  `Number` with its number in the run of paragraphs of the same style
+  that it ends, and a period (`1.`, `2.` ...). The marker is not text of
+  the paragraph, and takes no room of its own: the style's left margin
+  leaves room for it.
+- `Bullet` (text): what a `Bullet` paragraph is marked with, one to four
+  characters (a longer value, or an empty one, is ignored); by default a
+  black disc, `⬤` (U+2B24).
 - `KeepWithNext`, `PageBreakBefore`, `KeepLinesTogether` (booleans):
   pagination.
 - `Hidden`, and `BackColor` with the meaning given in 4.1.
