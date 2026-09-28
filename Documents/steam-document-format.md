@@ -797,7 +797,10 @@ Makes a range of the next paragraph a hyperlink.
   that is not absolute is taken from the folder of the document, and
   `file.steam#name` is the anchor `name` of that file. (MaxWrite opens a
   file it reads in its window, and any other with the program Windows has
-  for it.)
+  for it. It takes a `#name` that no anchor of the document has to the
+  heading whose text gives that name as GitHub names headings: lower case,
+  spaces as hyphens, most punctuation left out, so `#getting-started` is
+  the heading "Getting Started".)
 - **Title** (text, optional): a description, such as a tooltip.
 
 A link is independent of formatting: bold or coloured text inside it,
