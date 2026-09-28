@@ -704,7 +704,8 @@ paragraph, as Enter would: a heading is followed by `Normal` paragraphs.
 
 - **name** (positional; a paragraph style name). The style, defined by
   `.StyleDef` (5.10) or by the application. Names are compared without
-  regard to case.
+  regard to case. `*` is the document's default style, whatever the
+  application calls it (5.10).
 
 A paragraph with no `.Style` has the style in effect: what the last
 paragraph before it, outside a table, leaves, which is its style's `Next`
@@ -1002,7 +1003,7 @@ the first row left to right, then the second, and so on.
 - **Style** (name): the table style (5.12). By default, the application's.
 - **HeaderCellStyle**, **CellStyle** (names): the paragraph style of a cell
   in a header row, and in a body row, when the cell has no `.Style` of its
-  own. By default, the default style (5.10).
+  own. By default, the default style (5.10), which `*` names.
 - **ColumnAlignments** (list of `Left`, `Center`, `Right`, `Justify`): one
   per column, from the left. A missing one is `Left`. A column's alignment
   replaces the `Align` of the paragraphs in it.
@@ -1011,7 +1012,7 @@ the first row left to right, then the second, and so on.
   share of the width the fixed columns leave.
 
 ```steam
-.Table Columns=3, Rows=3, HeaderRows=1, Style=Plain, HeaderCellStyle=Table Header, CellStyle=Normal, ColumnAlignments=Left Right Right, ColumnWidths=auto 80 80
+.Table Columns=3, Rows=3, HeaderRows=1, Style=Plain, HeaderCellStyle=Table Header, CellStyle=*, ColumnAlignments=Left Right Right, ColumnWidths=auto 80 80
 Item
 Qty
 Price
@@ -1053,9 +1054,9 @@ Defines a paragraph style.
   default style). The default style itself is based on nothing but the
   application's defaults, whatever it says.
 - **Next** (name): the style of the paragraph that Enter makes at the end
-  of a paragraph in this style (a heading typically continues as `Normal`),
-  and the style in effect after a paragraph in this style (5.3). By
-  default, the same style.
+  of a paragraph in this style (a heading typically continues as the
+  default style, `*`), and the style in effect after a paragraph in this
+  style (5.3). By default, the same style.
 - Any paragraph property (4.2) and any text property (4.1) except
   `CharStyle`: the paragraph's look. A key that is left out is inherited
   from the parent style.
@@ -1071,13 +1072,22 @@ other style's.
 
 ```steam
 .StyleDef Name=Normal, FontName=Segoe UI, FontSize=11
-.StyleDef Name=Heading 1, Next=Normal, FontSize=20, FontStyle=B, OutlineLevel=1
+.StyleDef Name=Heading 1, Next=*, FontSize=20, FontStyle=B, OutlineLevel=1
 .StyleDef Name=Quote, Margin=24 4 24 4, BorderThickness=3 0 0 0, BorderColor=#B0B7C3, FontStyle=I
 .StyleDef Name=Note, BasedOn=Quote, FontSize=10
 ```
 
 (Here `Normal` is written because this document changes it, and `Heading 1` and
-`Quote` are based on it without saying so. `Note` says what it is based on.)
+`Quote` are based on it without saying so. `Note` says what it is based on.
+`Heading 1` is followed by the default style, `*`, which here is `Normal`.)
+
+**`*` is the default style.** Wherever a paragraph style is named -- in
+`.Style` (5.3), `BasedOn`, `Next`, and a table's `HeaderCellStyle` and
+`CellStyle` (5.9) -- the name `*` stands for the document's default style,
+whatever the application calls it, so that a file can name it without
+naming the application's style. A writer writes `*` for it in `Next`,
+`HeaderCellStyle` and `CellStyle`. No paragraph style can be called `*`: a
+`.StyleDef Name=*` is not a definition, and is kept (3.4).
 
 **Styles live in the file.** A file carries the definitions of the styles
 it uses. A writer SHOULD write the definition of every style the document
@@ -1591,7 +1601,7 @@ definitions, and the picture at the end.
 .Producer Name=Optimax MaxWrite, Version=1.0, Time=2026-09-18T22:34:09Z
 .DocumentStyle Width=800, Alignment=Center
 .StyleDef Name=Normal, FontName=Segoe UI, FontSize=11
-.StyleDef Name=Heading 1, Next=Normal, FontSize=20, FontStyle=B, OutlineLevel=1
+.StyleDef Name=Heading 1, Next=*, FontSize=20, FontStyle=B, OutlineLevel=1
 .StyleDef Name=Table Header, FontStyle=B, BackColor=#F0F2F5
 .CharStyleDef Name=Hyperlink, FontColor=#0563C1, FontStyle=U
 .CharStyleDef Name=Emphasis, FontStyle=I
@@ -1616,7 +1626,7 @@ Our logo:. is here.
 A centered paragraph, indented on the left.
 .HorizontalRule Thickness=1, Color=#D9DCE1
 ..
-.Table Columns=3, Rows=3, HeaderRows=1, Style=Plain, HeaderCellStyle=Table Header, CellStyle=Normal, ColumnAlignments=Left Right Right, ColumnWidths=auto 80 80
+.Table Columns=3, Rows=3, HeaderRows=1, Style=Plain, HeaderCellStyle=Table Header, CellStyle=*, ColumnAlignments=Left Right Right, ColumnWidths=auto 80 80
 Item
 Qty
 Price
