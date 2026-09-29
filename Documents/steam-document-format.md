@@ -17,7 +17,7 @@ their own. This document specifies the format completely.
    `.Attribute`, `.Link`, `.Object`, `.Image` and `.End`, `.Table`,
    `.StyleDef`, `.CharStyleDef`, `.TableStyleDef`, `.Title`, `.Author`,
    `.Organization`, `.Keywords` and `.Comment`, `.DocumentStyle`, `.Border`,
-   `.Anchor`, `.HorizontalRule`, `.Include`, `.Styles`
+   `.Anchor`, `.HorizontalRule`, `.Include`, `.Styles`, `.PageBreak`
 6. Reading defensively
 7. Security considerations
 8. Compatibility with version 1.0, the original description
@@ -386,7 +386,7 @@ Directives come in five kinds.
   wrote it. They do not attach to a paragraph. `.SteamDoc` must be the
   first line of the file; `.Producer` entries follow it (5.1, 5.2).
 - **Paragraph directives**, `.Style`, `.Paragraph`, `.Attribute`, `.Link`,
-  `.Object`, `.HorizontalRule`, `.Border` and `.Anchor`, describe **the next
+  `.Object`, `.HorizontalRule`, `.PageBreak`, `.Border` and `.Anchor`, describe **the next
   paragraph**: the first paragraph that starts after them. Any number of
   them, in any order, may precede a paragraph. The order matters only
   where ranges overlap (below). A `.Style` goes on, too: the paragraphs
@@ -478,8 +478,9 @@ A directive that takes keys can also be written as an `.Attribute` whose
 
 is `.Border Side=B, Width=2`. This holds for `.Paragraph`, `.Link`,
 `.Object`, `.Table`, `.StyleDef`, `.CharStyleDef`, `.TableStyleDef`,
-`.DocumentStyle`, `.Border`, `.Anchor`, `.HorizontalRule` (which is itself the
-shorthand of an `.Object`, 5.17), `.Include` and `.Styles`. The shorthand
+`.DocumentStyle`, `.Border`, `.Anchor`, `.HorizontalRule` and `.PageBreak` (which
+are themselves shorthands of an `.Object`, 5.17 and 5.20), `.Include` and `.Styles`. The
+shorthand
 is more specific, and a writer writes it. An `.Attribute` whose `Type`
 names anything else is an `.Attribute` like any other (and, with no
 `Offset` and `Length`, one that cannot be used: it is kept, 3.4).
@@ -863,8 +864,8 @@ like any character, every range directive (a link, a style, a colour)
 covers it with no extra syntax, and it counts in every `Offset`.
 
 - **Offset** (integer, required): the position of the placeholder.
-- **Type** (name, required): the kind of object. `Image`, `CheckBox` and
-  `HorizontalRule` are defined here (below). Any other type is defined by
+- **Type** (name, required): the kind of object. `Image`, `CheckBox`,
+  `HorizontalRule` and `PageBreak` are defined here (below). Any other type is defined by
   the application; a reader that does not know a type keeps the directive
   and its keys, and shows the object as a labelled placeholder.
 - **ID** (text): for an image, the picture to show (5.8); for another type,
@@ -942,6 +943,11 @@ state the next time it writes the file.
 
 A line across the whole width of the line. `.HorizontalRule` (5.17) is its shorthand,
 which a writer writes, and says what its keys are.
+
+#### Type `PageBreak`
+
+A page break: what follows it starts a new page, where the document is laid out on pages.
+`.PageBreak` (5.20) is its shorthand, which a writer writes.
 
 ### 5.8 `.Image` and `.End`
 
@@ -1465,6 +1471,36 @@ the `.Styles` line (5.18).
 Quarterly report
 ```
 
+### 5.20 `.PageBreak`
+
+A page break: where a new page starts, when the document is printed or put in a form that
+has pages (a word processor's document, a PDF).
+
+```text
+.PageBreak Offset=n
+```
+
+`.PageBreak` is the shorthand of `.Object Type=PageBreak` (5.7): an object in the next
+paragraph, which a reader that shows no pages may show as a line across the page with
+"Page Break" in it. A writer writes `.PageBreak`, and leaves `Offset` out when it is `0`.
+
+- **Offset** (integer): the position of the placeholder, as in 5.7; `0` if the key is
+  left out.
+
+A page break is usually a line of its own, as a rule is (5.17): a paragraph whose only
+character is its placeholder, and **a `.PageBreak` at Offset 0 whose paragraph is empty**
+makes that paragraph the page break, as does one with no paragraph after it at the end of
+the file. The paragraph after a page break of its own starts the new page; a page break in
+a line of text breaks the page there. A writer writes the placeholder.
+
+```steam
+The end of the first chapter.
+.PageBreak
+..
+.Style Heading 1
+The second chapter
+```
+
 ---
 
 ## 6. Reading defensively
@@ -1713,7 +1749,8 @@ provider does.
   scrolls back into view): it is `Type=CheckBox` with `Checked`. A click on
   the box is one undo step and a change to the document. A horizontal rule,
   what Insert > Horizontal Rule makes, is one too, `FillWidth`, whose
-  directive the run's `Tag` keeps: it is written as `.HorizontalRule`.
+  directive the run's `Tag` keeps: it is written as `.HorizontalRule`. A page break,
+  what Insert > Page Break makes, is `FillWidth` as well, and written as `.PageBreak`.
 - **Tables.** A `VirtualTable` (columns, rows, header rows, style ids,
   column alignments and widths) and one paragraph per cell, each carrying
   its cell address, are `.Table` and the paragraphs after it. Table styles
