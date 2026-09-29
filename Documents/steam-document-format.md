@@ -1508,11 +1508,20 @@ and the footer, where the document is laid out on pages (printed, or put in a fo
 pages).
 
 ```text
-.PageStyle Header=text, Footer=text
+.PageStyle Header=text, Footer=text, DifferentFirstPage=True|False, FirstHeader=text,
+           FirstFooter=text, DifferentEvenPages=True|False, EvenHeader=text, EvenFooter=text
 ```
 
 - **Header** (text): the line above the text of each page. Empty: none.
 - **Footer** (text): the line below it. Empty: none.
+- **DifferentFirstPage** (boolean): whether the first page has lines of its own,
+  **FirstHeader** and **FirstFooter** (text; empty: none), in the place of the others.
+- **DifferentEvenPages** (boolean): whether the even pages have lines of their own,
+  **EvenHeader** and **EvenFooter** (text; empty: none); `Header` and `Footer` are then the
+  odd pages'. The first page's own, where it has them, come first.
+
+A line has up to three **parts**, split at `|`: one part is in the middle of the line, two are
+at its left and its right, three at the left, in the middle and at the right.
 
 A line may have **fields**, names between double braces, in any case and with room inside
 the braces, which are filled in on each page: `{{Page}}` the page's number, `{{Pages}}` how
@@ -1525,12 +1534,16 @@ out is the application's (in MaxWrite, the default stylesheet's, else no header 
 footer `Page {{Page}} of {{Pages}}`), and one whose value is empty says there is none. A
 document without one has the application's. A document has **one**: a reader takes the
 first, and keeps any other as an unknown directive (3.4). It is a definition (3.3), and a
-writer puts it after the `.DocumentStyle`. A stylesheet file may carry one too: the pages of
-the documents that take their styles from it.
+writer puts it after the `.DocumentStyle`, with the keys that are not the application's. A
+stylesheet file may carry one too: the pages of the documents that take their styles from it.
 
 ```steam
-.PageStyle Header="{{Title}}", Footer="{{FileName}}, page {{Page}} of {{Pages}}"
+.PageStyle Header="{{Title}}|{{Date}}", Footer="{{FileName}}|page {{Page}} of {{Pages}}"
+.PageStyle DifferentFirstPage=True, FirstHeader="", FirstFooter="{{Date}}"
 ```
+
+(The second is kept as an unknown directive: a document has one `.PageStyle`, which says all
+it has to say.)
 
 ---
 
