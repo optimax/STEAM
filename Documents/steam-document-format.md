@@ -367,6 +367,16 @@ dealt with as section 6 describes.
 
 A value that does not fit its type is ignored as if the key were missing.
 
+**`Inherit`.** In a style definition (`.StyleDef`, 5.10, and `.CharStyleDef`,
+5.11), any key of a text or paragraph property (4.1, 4.2) may have the value
+`Inherit`, in any case, whatever its type: the style does not set that
+property. That is what leaving the key out says, except for a style the
+application has too, whose definition in a file is laid over the
+application's (5.10): there, a key left out is the application's, and
+`Inherit` says the style takes the property from the style it is based on
+instead. `FontStyle` has no `Inherit`: `Bold=Inherit`, `Italic=Inherit` and
+so on say it of each. Elsewhere `Inherit` does not fit, and is ignored.
+
 ### 3.3 What a directive applies to
 
 Directives come in five kinds.
@@ -1063,7 +1073,8 @@ Defines a paragraph style.
   parent.
 - Any paragraph property (4.2) and any text property (4.1) except
   `CharStyle`: the paragraph's look. A key that is left out is inherited
-  from the parent style.
+  from the parent style, but in the definition of a style the application
+  has too, which is laid over the application's (below).
 
 **The default style.** A document has one default style: the style of a
 paragraph that has no `.Style`, and the style that every other style is based
@@ -1071,8 +1082,8 @@ on unless it says otherwise. The host application defines it, both what it is
 called and how it looks (`Normal` in MaxWrite, `Paragraph` in MaxPad). It
 always exists, and a file need not define it: a file that does not gets the
 application's. A file defines it (a `.StyleDef` with the host's name for it)
-only to change it, and then the file's is used for that document, like any
-other style's.
+only to change it, and then the file's is used for that document, laid over
+the application's like any other style's (below).
 
 ```steam
 .StyleDef Name=Normal, FontName=Segoe UI, FontSize=11
@@ -1103,10 +1114,27 @@ style based on it needs no `BasedOn`). It SHOULD
 also write the styles the user made or changed that nothing refers to: they
 are part of the document, and a writer that drops them loses work. A style
 the file does not define comes from the application's stylesheet, so a file
-that defines no styles still opens. When the file and the application both
-define a style, the file's is used for that document. Names are compared
-without regard to case. The three kinds of style (paragraph, character,
-table) have separate name spaces.
+that defines no styles still opens. Names are compared without regard to
+case. The three kinds of style (paragraph, character, table) have separate
+name spaces.
+
+**A file's definition is laid over the application's.** When the file and
+the application both define a style, the file's is used for that document,
+laid over the application's: a property key the file leaves out has the
+application's value, and one whose value is `Inherit` (3.2) is not set, and
+comes from the style it is based on. `BasedOn` and `Next` are the file's
+alone: what the file does not say of them is as for a style the application
+does not have. So a file that defines `Heading 1` only to change its size
+keeps the application's boldness and outline level. A writer writes
+`Inherit` for each property that the document's style does not set and the
+application's does, so that the style reads back as it was.
+
+```steam
+.StyleDef Name=Heading 1, FontSize=20, Bold=Inherit
+```
+
+(`Heading 1` here has the application's outline level and next style, a
+size of 20 points, and the boldness of the style it is based on.)
 
 **The application's stylesheet.** What the application's styles are is for
 the application to say: the styles it starts every document from, and what
@@ -1136,7 +1164,9 @@ Unlike a paragraph style, a character style does not describe everything:
 it sets some properties of the text it is applied to and leaves the rest to
 the paragraph. **A key that is left out means "no opinion"**, and `False`
 is an opinion: `Bold=False` removes the bold that the paragraph's style
-gives.
+gives. The definition of a character style the application has too is laid
+over the application's, as in 5.10: there, a key left out is the
+application's, and `Inherit` (3.2) is "no opinion".
 
 The character style named `Hyperlink` is the look of every link (5.6).
 
@@ -1167,7 +1197,9 @@ Table styles have no parent.
 - **CellPadding** (thickness): the space between a cell's edge and its
   text.
 
-A key that is left out takes the application's default.
+A key that is left out takes the application's value: that of the
+application's table style of the same name, which the definition is laid
+over (5.10), or else the application's default.
 
 ```steam
 .TableStyleDef Name=Plain, Margin=0 4 0 4, OuterBorder=1, InnerVerticalLines=1, InnerHorizontalLines=1, BorderColor=#D9DCE1, CellPadding=3 1 3 1
