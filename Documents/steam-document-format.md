@@ -713,8 +713,8 @@ when the style names one and its style when it does not; or the
 document's default style (5.10) before the first. A reader keeps the style
 in effect as it goes, and a
 writer writes `.Style` only where the style changes: not again for a
-paragraph whose style is the one in effect, and `.Style Normal` (the default
-style's name) where a paragraph goes back to it. If the name is not defined
+paragraph whose style is the one in effect, and `.Style *` where a paragraph
+goes back to the default style (5.10). If the name is not defined
 by the file or the application, the paragraph looks like the default style
 and a reader SHOULD keep the name. A table's cells have styles of their own
 and do not change the style in effect (5.9). What an `.Include` brings is
@@ -1085,8 +1085,8 @@ other style's.
 `.Style` (5.3), `BasedOn`, `Next`, and a table's `HeaderCellStyle` and
 `CellStyle` (5.9) -- the name `*` stands for the document's default style,
 whatever the application calls it, so that a file can name it without
-naming the application's style. A writer writes `*` for it in `Next`,
-`HeaderCellStyle` and `CellStyle`. No paragraph style can be called `*`: a
+naming the application's style. A writer writes `*` for it in `.Style`,
+`Next`, `HeaderCellStyle` and `CellStyle`. No paragraph style can be called `*`: a
 `.StyleDef Name=*` is not a definition, and is kept (3.4).
 
 **Styles live in the file.** A file carries the definitions of the styles
@@ -1608,7 +1608,7 @@ definitions, and the picture at the end.
 .TableStyleDef Name=Plain, Margin=0 4 0 4, OuterBorder=1, InnerVerticalLines=1, InnerHorizontalLines=1, BorderColor=#D9DCE1, CellPadding=3 1 3 1
 .Style Heading 1
 Quarterly report
-.Style Normal
+.Style *
 .Link Offset=9, Length=7, Target=https://www.optimax.com, Title=Optimax
 .Attribute Offset=17, Length=8, CharStyle=Emphasis
 .Attribute Offset=26, Length=6, FontStyle=B, FontColor=Red
