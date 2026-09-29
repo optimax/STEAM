@@ -1056,7 +1056,11 @@ Defines a paragraph style.
 - **Next** (name): the style of the paragraph that Enter makes at the end
   of a paragraph in this style (a heading typically continues as the
   default style, `*`), and the style in effect after a paragraph in this
-  style (5.3). By default, the same style.
+  style (5.3). Left out, it is inherited from the parent style, like any
+  other key; the default style's is the same style. A style whose `Next`
+  names the style itself is followed by the same style, and so is each
+  style based on it that does not say otherwise: by itself, not by its
+  parent.
 - Any paragraph property (4.2) and any text property (4.1) except
   `CharStyle`: the paragraph's look. A key that is left out is inherited
   from the parent style.
