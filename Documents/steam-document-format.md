@@ -17,7 +17,7 @@ their own. This document specifies the format completely.
    `.Attribute`, `.Link`, `.Object`, `.Image` and `.End`, `.Table`,
    `.StyleDef`, `.CharStyleDef`, `.TableStyleDef`, `.Title`, `.Author`,
    `.Organization`, `.Keywords` and `.Comment`, `.DocumentStyle`, `.Border`,
-   `.Anchor`, `.HorizontalRule`, `.Include`, `.Styles`, `.PageBreak`
+   `.Anchor`, `.HorizontalRule`, `.Include`, `.Styles`, `.PageBreak`, `.PageStyle`
 6. Reading defensively
 7. Security considerations
 8. Compatibility with version 1.0, the original description
@@ -395,7 +395,7 @@ Directives come in five kinds.
 - **`.Table`** describes **the next several paragraphs**: Columns × Rows of
   them, the table's cells.
 - **Definitions**, `.Image`, `.StyleDef`, `.CharStyleDef`,
-  `.TableStyleDef` and `.DocumentStyle`, describe **the document**. They
+  `.TableStyleDef`, `.DocumentStyle` and `.PageStyle`, describe **the document**. They
   do not attach to a paragraph, they may appear anywhere between paragraphs
   (even after the place that uses them, and even between a paragraph
   directive and its paragraph), and they do not change which paragraph the
@@ -478,8 +478,8 @@ A directive that takes keys can also be written as an `.Attribute` whose
 
 is `.Border Side=B, Width=2`. This holds for `.Paragraph`, `.Link`,
 `.Object`, `.Table`, `.StyleDef`, `.CharStyleDef`, `.TableStyleDef`,
-`.DocumentStyle`, `.Border`, `.Anchor`, `.HorizontalRule` and `.PageBreak` (which
-are themselves shorthands of an `.Object`, 5.17 and 5.20), `.Include` and `.Styles`. The
+`.DocumentStyle`, `.PageStyle`, `.Border`, `.Anchor`, `.HorizontalRule` and `.PageBreak`
+(which are themselves shorthands of an `.Object`, 5.17 and 5.20), `.Include` and `.Styles`. The
 shorthand
 is more specific, and a writer writes it. An `.Attribute` whose `Type`
 names anything else is an `.Attribute` like any other (and, with no
@@ -1499,6 +1499,37 @@ The end of the first chapter.
 ..
 .Style Heading 1
 The second chapter
+```
+
+### 5.21 `.PageStyle`
+
+What the document's printed pages have above and below the text: a line each, the header
+and the footer, where the document is laid out on pages (printed, or put in a form that has
+pages).
+
+```text
+.PageStyle Header=text, Footer=text
+```
+
+- **Header** (text): the line above the text of each page. Empty: none.
+- **Footer** (text): the line below it. Empty: none.
+
+A line may have **fields**, names between double braces, in any case and with room inside
+the braces, which are filled in on each page: `{{Page}}` the page's number, `{{Pages}}` how
+many there are, `{{Date}}` and `{{Time}}` when it is printed, `{{FileName}}` and
+`{{FilePath}}` the name and the full path of the document's file, `{{Title}}` its title
+(5.13). A field of no such name is printed as it is written.
+
+A `.PageStyle` is laid over the application's, as a style's definition is (5.10): a key left
+out is the application's (in MaxWrite, the default stylesheet's, else no header and the
+footer `Page {{Page}} of {{Pages}}`), and one whose value is empty says there is none. A
+document without one has the application's. A document has **one**: a reader takes the
+first, and keeps any other as an unknown directive (3.4). It is a definition (3.3), and a
+writer puts it after the `.DocumentStyle`. A stylesheet file may carry one too: the pages of
+the documents that take their styles from it.
+
+```steam
+.PageStyle Header="{{Title}}", Footer="{{FileName}}, page {{Page}} of {{Pages}}"
 ```
 
 ---
