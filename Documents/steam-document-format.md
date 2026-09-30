@@ -1514,8 +1514,10 @@ pages); and the paper they are printed on.
 .PageStyle Header=text, Footer=text, DifferentFirstPage=True|False, FirstHeader=text,
            FirstFooter=text, DifferentEvenPages=True|False, EvenHeader=text, EvenFooter=text,
            HeaderAlign=Left|Center|Right, FooterAlign=Left|Center|Right,
-           HeaderFooterFontName=text, HeaderFooterFontSize=number,
-           HeaderFooterFontStyle=B|I|BI, HeaderFooterFontColor=color,
+           HeaderFontName=text, HeaderFontSize=number,
+           HeaderFontStyle=B|I|BI, HeaderFontColor=color,
+           FooterFontName=text, FooterFontSize=number,
+           FooterFontStyle=B|I|BI, FooterFontColor=color,
            Paper=text, Orientation=Portrait|Landscape
 ```
 
@@ -1529,12 +1531,14 @@ pages); and the paper they are printed on.
 - **HeaderAlign**, **FooterAlign** (`Left`, `Center` or `Right`; default `Center`): where a
   header, and a footer, of one part goes (the first page's and the even pages' too). A line
   of several parts puts them where they say.
-- **HeaderFooterFontName** (text; default `Segoe UI`), **HeaderFooterFontSize** (a number of
-  points, 4 to 72; default 9) and **HeaderFooterFontStyle** (the letters `B` and `I` of
-  `FontStyle`, 4.1; empty: neither, the default) and **HeaderFooterFontColor** (a color, as
-  `FontColor`'s; default `#555555`, a dark grey): the font the headers and the footers are
-  printed in. A name of no font installed prints in the system's fallback font; a size that
-  is no positive number, a style of other letters, or a color that is none, is ignored (6).
+- **HeaderFontName** (text; default `Segoe UI`), **HeaderFontSize** (a number of points, 4
+  to 72; default 9), **HeaderFontStyle** (the letters `B` and `I` of `FontStyle`, 4.1;
+  empty: neither, the default) and **HeaderFontColor** (a color, as `FontColor`'s; default
+  `#555555`, a dark grey): the font the headers are printed in (the first page's and the
+  even pages' too). **FooterFontName**, **FooterFontSize**, **FooterFontStyle** and
+  **FooterFontColor** are the footers', each its own. A name of no font installed prints in
+  the system's fallback font; a size that is no positive number, a style of other letters,
+  or a color that is none, is ignored (6).
 - **Paper** (text): the paper the pages are printed on, by the name a printer gives it
   (`Letter`, `A4`), in any case. Empty: the printer's own. A printer with no paper of that
   name prints on its own.
