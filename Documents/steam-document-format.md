@@ -1513,6 +1513,7 @@ pages); and the paper they are printed on.
 ```text
 .PageStyle Header=text, Footer=text, DifferentFirstPage=True|False, FirstHeader=text,
            FirstFooter=text, DifferentEvenPages=True|False, EvenHeader=text, EvenFooter=text,
+           HeaderAlign=Left|Center|Right, FooterAlign=Left|Center|Right,
            Paper=text, Orientation=Portrait|Landscape
 ```
 
@@ -1523,6 +1524,9 @@ pages); and the paper they are printed on.
 - **DifferentEvenPages** (boolean): whether the even pages have lines of their own,
   **EvenHeader** and **EvenFooter** (text; empty: none); `Header` and `Footer` are then the
   odd pages'. The first page's own, where it has them, come first.
+- **HeaderAlign**, **FooterAlign** (`Left`, `Center` or `Right`; default `Center`): where a
+  header, and a footer, of one part goes (the first page's and the even pages' too). A line
+  of several parts puts them where they say.
 - **Paper** (text): the paper the pages are printed on, by the name a printer gives it
   (`Letter`, `A4`), in any case. Empty: the printer's own. A printer with no paper of that
   name prints on its own.
