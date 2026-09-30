@@ -1023,9 +1023,12 @@ the first row left to right, then the second, and so on.
 - **ColumnAlignments** (list of `Left`, `Center`, `Right`, `Justify`): one
   per column, from the left. A missing one is `Left`. A column's alignment
   replaces the `Align` of the paragraphs in it.
-- **ColumnWidths** (list of lengths, or `auto`): one per column. A fixed
-  width is a length; an `auto` column (and a missing entry) takes an equal
-  share of the width the fixed columns leave.
+- **ColumnWidths** (list of lengths, shares, or `auto`): one per column. A
+  fixed width is a length. A share is a number and `*` (`2*`, `1.5*`): the
+  columns that are not fixed share the width the fixed ones leave in
+  proportion to their shares; `auto` (and a missing entry) is one share,
+  `1*`. So `2* 1* 1*` makes the first column as wide as the other two
+  together.
 
 ```steam
 .Table Columns=3, Rows=3, HeaderRows=1, Style=Plain, HeaderCellStyle=Table Header, CellStyle=*, ColumnAlignments=Left Right Right, ColumnWidths=auto 80 80
