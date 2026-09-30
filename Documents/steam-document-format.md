@@ -1515,7 +1515,8 @@ pages); and the paper they are printed on.
            FirstFooter=text, DifferentEvenPages=True|False, EvenHeader=text, EvenFooter=text,
            HeaderAlign=Left|Center|Right, FooterAlign=Left|Center|Right,
            HeaderFooterFontName=text, HeaderFooterFontSize=number,
-           HeaderFooterFontStyle=B|I|BI, Paper=text, Orientation=Portrait|Landscape
+           HeaderFooterFontStyle=B|I|BI, HeaderFooterFontColor=color,
+           Paper=text, Orientation=Portrait|Landscape
 ```
 
 - **Header** (text): the line above the text of each page. Empty: none.
@@ -1530,9 +1531,10 @@ pages); and the paper they are printed on.
   of several parts puts them where they say.
 - **HeaderFooterFontName** (text; default `Segoe UI`), **HeaderFooterFontSize** (a number of
   points, 4 to 72; default 9) and **HeaderFooterFontStyle** (the letters `B` and `I` of
-  `FontStyle`, 4.1; empty: neither, the default): the font the headers and the footers are
+  `FontStyle`, 4.1; empty: neither, the default) and **HeaderFooterFontColor** (a color, as
+  `FontColor`'s; default `#555555`, a dark grey): the font the headers and the footers are
   printed in. A name of no font installed prints in the system's fallback font; a size that
-  is no positive number, or a style of other letters, is ignored (6).
+  is no positive number, a style of other letters, or a color that is none, is ignored (6).
 - **Paper** (text): the paper the pages are printed on, by the name a printer gives it
   (`Letter`, `A4`), in any case. Empty: the printer's own. A printer with no paper of that
   name prints on its own.
