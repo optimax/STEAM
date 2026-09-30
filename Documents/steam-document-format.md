@@ -1505,11 +1505,12 @@ The second chapter
 
 What the document's printed pages have above and below the text: a line each, the header
 and the footer, where the document is laid out on pages (printed, or put in a form that has
-pages).
+pages); and the paper they are printed on.
 
 ```text
 .PageStyle Header=text, Footer=text, DifferentFirstPage=True|False, FirstHeader=text,
-           FirstFooter=text, DifferentEvenPages=True|False, EvenHeader=text, EvenFooter=text
+           FirstFooter=text, DifferentEvenPages=True|False, EvenHeader=text, EvenFooter=text,
+           Paper=text, Orientation=Portrait|Landscape
 ```
 
 - **Header** (text): the line above the text of each page. Empty: none.
@@ -1519,6 +1520,11 @@ pages).
 - **DifferentEvenPages** (boolean): whether the even pages have lines of their own,
   **EvenHeader** and **EvenFooter** (text; empty: none); `Header` and `Footer` are then the
   odd pages'. The first page's own, where it has them, come first.
+- **Paper** (text): the paper the pages are printed on, by the name a printer gives it
+  (`Letter`, `A4`), in any case. Empty: the printer's own. A printer with no paper of that
+  name prints on its own.
+- **Orientation** (`Portrait` or `Landscape`): whether the paper is upright or on its side.
+  Empty: the printer's own. A value of no such name is ignored (6).
 
 A line has up to three **parts**, split at `|`: one part is in the middle of the line, two are
 at its left and its right, three at the left, in the middle and at the right.
