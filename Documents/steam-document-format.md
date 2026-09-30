@@ -1514,7 +1514,8 @@ pages); and the paper they are printed on.
 .PageStyle Header=text, Footer=text, DifferentFirstPage=True|False, FirstHeader=text,
            FirstFooter=text, DifferentEvenPages=True|False, EvenHeader=text, EvenFooter=text,
            HeaderAlign=Left|Center|Right, FooterAlign=Left|Center|Right,
-           Paper=text, Orientation=Portrait|Landscape
+           HeaderFooterFontName=text, HeaderFooterFontSize=number,
+           HeaderFooterFontStyle=B|I|BI, Paper=text, Orientation=Portrait|Landscape
 ```
 
 - **Header** (text): the line above the text of each page. Empty: none.
@@ -1527,6 +1528,11 @@ pages); and the paper they are printed on.
 - **HeaderAlign**, **FooterAlign** (`Left`, `Center` or `Right`; default `Center`): where a
   header, and a footer, of one part goes (the first page's and the even pages' too). A line
   of several parts puts them where they say.
+- **HeaderFooterFontName** (text; default `Segoe UI`), **HeaderFooterFontSize** (a number of
+  points, 4 to 72; default 9) and **HeaderFooterFontStyle** (the letters `B` and `I` of
+  `FontStyle`, 4.1; empty: neither, the default): the font the headers and the footers are
+  printed in. A name of no font installed prints in the system's fallback font; a size that
+  is no positive number, or a style of other letters, is ignored (6).
 - **Paper** (text): the paper the pages are printed on, by the name a printer gives it
   (`Letter`, `A4`), in any case. Empty: the printer's own. A printer with no paper of that
   name prints on its own.
