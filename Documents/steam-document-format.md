@@ -523,6 +523,12 @@ where they describe the paragraph's text.
   `Normal` switches off a script a style gives. It is a property of text
   within a paragraph: only `.Attribute` and `.CharStyleDef` have it, and a
   reader ignores it in `.StyleDef` and `.Paragraph`.
+- `Language` (text, 2026-10-02): the language the text is in, as a
+  language tag (BCP 47: `en-US`, `fr-FR`, `sr-Latn-RS`), for checking its
+  spelling. Text is in the language of its range (`.Attribute`, or its
+  character style), else in its paragraph's (`.Paragraph`, or its style),
+  else in the document's (`.Language`, 5.13). `Inherit` outside a style
+  definition is no language, and is ignored.
 - `FontCharset` (integer): from the original files, where it tells the code
   page of a run of text. Text is Unicode now, so a reader ignores it and a
   writer does not write it.
@@ -1248,8 +1254,9 @@ stands; a line ending in it cannot be written, and becomes a space.
   as a language tag (BCP 47: `en-US`, `en-GB`, `fr-FR`). Unlike the
   others, an application acts on it: MaxWrite checks the document's
   spelling in it. A document without one is in the language the reader's
-  application chooses (MaxWrite: Windows' own). It is
-  read and written as the others are, as the text after the name.
+  application chooses (MaxWrite: Windows' own); a paragraph or a range of
+  text in another says so (`Language`, 4.1). It is read and written as the
+  others are, as the text after the name.
 - **`.Comment`**: a remark about the document.
 
 A document has **one** of each of the first five: a reader takes the first
