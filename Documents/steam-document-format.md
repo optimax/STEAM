@@ -1247,7 +1247,8 @@ stands; a line ending in it cannot be written, and becomes a space.
 - **`.Language`** (2026-10-02): the language the document is written in,
   as a language tag (BCP 47: `en-US`, `en-GB`, `fr-FR`). Unlike the
   others, an application acts on it: MaxWrite checks the document's
-  spelling in it. A document without one is taken to be in `en-US`. It is
+  spelling in it. A document without one is in the language the reader's
+  application chooses (MaxWrite: Windows' own). It is
   read and written as the others are, as the text after the name.
 - **`.Comment`**: a remark about the document.
 
