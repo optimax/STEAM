@@ -16,8 +16,9 @@ their own. This document specifies the format completely.
 5. Directive reference: `.SteamDoc`, `.Producer`, `.Style`, `.Paragraph`,
    `.Attribute`, `.Link`, `.Object`, `.Image` and `.End`, `.Table`,
    `.StyleDef`, `.CharStyleDef`, `.TableStyleDef`, `.Title`, `.Author`,
-   `.Organization`, `.Keywords` and `.Comment`, `.DocumentStyle`, `.Border`,
-   `.Anchor`, `.HorizontalRule`, `.Include`, `.Styles`, `.PageBreak`, `.PageStyle`
+   `.Organization`, `.Keywords`, `.Language` and `.Comment`, `.DocumentStyle`,
+   `.Border`, `.Anchor`, `.HorizontalRule`, `.Include`, `.Styles`, `.PageBreak`,
+   `.PageStyle`
 6. Reading defensively
 7. Security considerations
 8. Compatibility with version 1.0, the original description
@@ -682,7 +683,8 @@ it SHOULD leave the file exactly as it was, and so leaves the producers
 alone.
 
 The entries follow `.SteamDoc`, and the document's `.Title`, `.Author`,
-`.Organization`, `.Keywords` and `.Comment` lines if it has any (5.13). A
+`.Organization`, `.Keywords`, `.Language` and `.Comment` lines if it has any
+(5.13). A
 reader accepts them anywhere between paragraphs (like a definition, they
 belong to the document, not to a paragraph), and a writer that updates them
 gathers them there.
@@ -1214,16 +1216,18 @@ over (5.10), or else the application's default.
 .TableStyleDef Name=Plain, Margin=0 4 0 4, OuterBorder=1, InnerVerticalLines=1, InnerHorizontalLines=1, BorderColor=#D9DCE1, CellPadding=3 1 3 1
 ```
 
-### 5.13 `.Title`, `.Author`, `.Organization`, `.Keywords` and `.Comment`
+### 5.13 `.Title`, `.Author`, `.Organization`, `.Keywords`, `.Language` and `.Comment`
 
 What the document says about itself: its title, who wrote it and for
-whom, words to find it by, and remarks about it.
+whom, words to find it by, the language it is written in, and remarks
+about it.
 
 ```text
 .Title text
 .Author text
 .Organization text
 .Keywords text
+.Language tag
 .Comment text
 ```
 
@@ -1240,9 +1244,14 @@ stands; a line ending in it cannot be written, and becomes a space.
 - **`.Organization`**: whom it was written for, or by.
 - **`.Keywords`**: words to find it by, as the author wrote them (a reader
   does not split them either).
+- **`.Language`** (2026-10-02): the language the document is written in,
+  as a language tag (BCP 47: `en-US`, `en-GB`, `fr-FR`). Unlike the
+  others, an application acts on it: MaxWrite checks the document's
+  spelling in it. A document without one is taken to be in `en-US`. It is
+  read and written as the others are, as the text after the name.
 - **`.Comment`**: a remark about the document.
 
-A document has **one** of each of the first four: a reader takes the first
+A document has **one** of each of the first five: a reader takes the first
 as the document's, and keeps any other as an unknown directive (3.4), where
 it stands. It may have **any number** of `.Comment`, and their order is
 kept.
@@ -1257,6 +1266,7 @@ above; a reader accepts them anywhere between paragraphs.
 .Author Jane Doe
 .Organization Optimax, sales
 .Keywords sales Q3 forecast
+.Language en-GB
 .Comment Figures from the September export; "final" numbers due Friday.
 .Comment Style names follow the house template.
 .Producer Name=Optimax MaxWrite, Version=1.0, Time=2026-09-22T18:00:00Z
