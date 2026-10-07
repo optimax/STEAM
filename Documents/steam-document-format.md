@@ -18,7 +18,7 @@ their own. This document specifies the format completely.
    `.styledef`, `.charstyledef`, `.tablestyledef`, `.title`, `.author`,
    `.organization`, `.keywords`, `.language` and `.comment`, `.documentstyle`,
    `.border`, `.anchor`, `.horizontalrule`, `.include`, `.styles`, `.pagebreak`,
-   `.pagestyle`
+   `.pagestyle`, `.input`
 6. Reading defensively
 7. Security considerations
 8. Compatibility with version 1.0, the original description
@@ -393,8 +393,8 @@ Directives come in five kinds.
   wrote it. They do not attach to a paragraph. `.steamdoc` must be the
   first line of the file; `.producer` entries follow it (5.1, 5.2).
 - **Paragraph directives**, `.style`, `.paragraph`, `.attribute`, `.link`,
-  `.object`, `.horizontalrule`, `.pagebreak`, `.border` and `.anchor`, describe **the next
-  paragraph**: the first paragraph that starts after them. Any number of
+  `.object`, `.horizontalrule`, `.pagebreak`, `.input`, `.border` and `.anchor`,
+  describe **the next paragraph**: the first paragraph that starts after them. Any number of
   them, in any order, may precede a paragraph. The order matters only
   where ranges overlap (below). A `.style` goes on, too: the paragraphs
   after its own that have none have its style, until the next `.style`
@@ -485,8 +485,9 @@ A directive that takes keys can also be written as an `.attribute` whose
 
 is `.border Side=B, Width=2`. This holds for `.paragraph`, `.link`,
 `.object`, `.table`, `.styledef`, `.charstyledef`, `.tablestyledef`,
-`.documentstyle`, `.pagestyle`, `.border`, `.anchor`, `.horizontalrule` and `.pagebreak`
-(which are themselves shorthands of an `.object`, 5.17 and 5.20), `.include` and `.styles`. The
+`.documentstyle`, `.pagestyle`, `.border`, `.anchor`, `.horizontalrule`, `.pagebreak` and
+`.input` (which are themselves shorthands of an `.object`, 5.17, 5.20 and 5.22), `.include`
+and `.styles`. The
 shorthand
 is more specific, and a writer writes it. An `.attribute` whose `Type`
 names anything else is an `.attribute` like any other (and, with no
@@ -934,8 +935,11 @@ whose type the application defines.
 A check box in the line: a control that is either checked or not, such as
 the one a task list item begins with.
 
-- **Checked** (boolean): whether the box is checked; `False` if the key is
-  left out. A writer always writes it, so that the state is plain to read.
+- **Checked** (boolean, or `Unknown`): whether the box is checked; `False`
+  if the key is left out. `Unknown` is neither: a form's box not answered
+  yet (5.22). A writer always writes it, so that the state is plain to read.
+- **Name** (text): what a form's box is called (5.22); a box without one is
+  not a form's (a task list's, say).
 - **Width**, **Height** (lengths): the size the box is laid out at. By
   default it is the application's own check box.
 - **VerticalAlign** (enumeration): as for an image, but `Middle` is the
@@ -952,6 +956,11 @@ state the next time it writes the file.
 .object Offset=0, Type=CheckBox, Checked=False
 .. Read it again
 ```
+
+A form's check box is the same object written as `.input Kind=CheckBox`
+(5.22): `.input Kind=CheckBox, Name=Agree, Value=True` and
+`.object Type=CheckBox, Name=Agree, Checked=True` are one box, and either may
+be written. A writer writes a box in the form it was read in.
 
 #### Type `HorizontalRule`
 
@@ -1600,6 +1609,58 @@ stylesheet file may carry one too: the pages of the documents that take their st
 
 (The second is kept as an unknown directive: a document has one `.pagestyle`, which says all
 it has to say.)
+
+### 5.22 `.input`
+
+A form field in the line: a box to type in, a list to choose from, or a
+check box, which whoever reads the document fills in. What was filled in
+belongs to the document, and is written the next time the file is.
+
+```text
+.input Offset=n, Kind=Text|TextArea|CheckBox|Choice, Name=text, Value=text,
+    Width=number, Lines=n, Choices=text, ToolTip=text
+```
+
+`.input` is the shorthand of `.object Type=Input` (5.7): an object in the
+next paragraph, at `Offset` (`0` if the key is left out), whose placeholder
+is a period like any object's. A writer writes `.input`, and leaves `Offset`
+out when it is `0`.
+
+- **Kind** (name): `Text`, a box for a line of text; `TextArea`, a box for
+  several lines; `CheckBox`, a check box; `Choice`, a drop-down list. A
+  reader keeps a field of another kind, with its keys, as an object of a
+  type it does not know.
+- **Name** (text): what the field is called, which tells it from the
+  others when the filled-in form is read.
+- **Value** (text): what was filled in: the text typed, or the choice made
+  (empty for none); for a check box `True`, `False`, or `Unknown`, not
+  answered yet (the default).
+- **Width** (number): how wide the box or list is, in pixels; an
+  application's own width if the key is left out (MaxWrite: 160, from 20
+  to 2,000).
+- **Lines** (integer): how many lines a text area shows; `3` if the key is
+  left out.
+- **Choices** (text): a list's choices, separated by `|`.
+- **ToolTip** (text): shown when the pointer rests on the field.
+
+A check box written as `.input Kind=CheckBox` is the same object as an
+`.object Type=CheckBox` with the same Name, its Value being the other's
+Checked (5.7): a reader accepts either, and a writer writes a box in the
+form it was read in.
+
+A file that cannot hold form fields gets what was filled in: the text, or
+a box drawn checked or not. A web page gets the fields themselves.
+
+```steam
+.input Offset=6, Kind=Text, Name=FirstName, Value=Jane, Width=200
+Name: .
+.input Kind=TextArea, Name=Address, Value="1 Main St", Lines=3
+..
+.input Kind=CheckBox, Name=Agree, Value=Unknown
+.. I agree
+.input Offset=6, Kind=Choice, Name=Size, Choices="S|M|L", Value=M
+Size: .
+```
 
 ---
 
