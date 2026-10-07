@@ -1292,7 +1292,8 @@ How wide the document's text is laid out, and where it sits in a window
 wider than that.
 
 ```text
-.documentstyle Width=length, Alignment=Center|Left|Right
+.documentstyle Width=length, Alignment=Center|Left|Right,
+    SelectionColor=color, OutlineSelectionColor=color
 ```
 
 - **Width** (length, or `Auto`): the greatest width of the text. A window
@@ -1304,10 +1305,16 @@ wider than that.
   10,000 pixels).
 - **Alignment** (`Center`, `Left` or `Right`): where the text sits when
   the window is wider than it: in the middle, or against one side.
+- **SelectionColor** (a color, as `FontColor`, 4.1): what selected text is shown on,
+  under the text. Left out, the application's own (MaxWrite: the color its
+  menus highlight an item in). Since 2026-10-07.
+- **OutlineSelectionColor** (a color): what an outline of the document
+  shows its selected heading on. Left out, the application's own, as for
+  `SelectionColor`.
 
 A `.documentstyle` says the whole layout: a key left out, or a value that
-cannot be used, is the default above (`Auto`, `Center`), not the
-application's. A document without one has no layout of its own, and an
+cannot be used, is the default above (`Auto`, `Center`, the application's
+colors), not the application's. A document without one has no layout of its own, and an
 application shows it as it shows any such document: at its own default, or
 at the one its user chose.
 
