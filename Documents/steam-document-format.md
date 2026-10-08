@@ -1302,7 +1302,7 @@ wider than that.
 
 ```text
 .documentstyle Width=length, Alignment=Center|Left|Right,
-    SelectionColor=color, OutlineSelectionColor=color
+    SelectionColor=color, OutlineSelectionColor=color, CaretColor=color
 ```
 
 - **Width** (length, or `Auto`): the greatest width of the text. A window
@@ -1320,6 +1320,8 @@ wider than that.
 - **OutlineSelectionColor** (a color): what an outline of the document
   shows its selected heading on. Left out, the application's own, as for
   `SelectionColor`.
+- **CaretColor** (a color): the colour of the caret. Left out, the colour
+  of the text it stands in, so that it shows on any page. Since 2026-10-07.
 
 A `.documentstyle` says the whole layout: a key left out, or a value that
 cannot be used, is the default above (`Auto`, `Center`, the application's
