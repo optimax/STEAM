@@ -1026,7 +1026,7 @@ Says that the next paragraphs are the cells of a table.
 
 ```text
 .table Columns=n, Rows=n, HeaderRows=n, Style=name, HeaderCellStyle=name, CellStyle=name,
-       ColumnAlignments=list, ColumnWidths=list
+       ColumnAlignments=list, ColumnWidths=list, Width=width
 ```
 
 (The parameters are written on one line.)
@@ -1052,6 +1052,13 @@ the first row left to right, then the second, and so on.
   proportion to their shares; `auto` (and a missing entry) is one share,
   `1*`. So `2* 1* 1*` makes the first column as wide as the other two
   together.
+- **Width** (a length, or a number followed directly by `%`): how wide the
+  table is at most. A length is the most it takes (`Width=400`). A
+  percentage, more than `0` and at most `100`, is the part it takes of the
+  width it would otherwise have (`Width=50%`): the text's width less the
+  table style's left and right margins (5.12). Either way the table is
+  never wider than that width, and it stands at its left. Without it (the
+  default), the table is as wide as that width.
 
 ```steam
 .table Columns=3, Rows=3, HeaderRows=1, Style=Plain, HeaderCellStyle=Table Header, CellStyle=*, ColumnAlignments=Left Right Right, ColumnWidths=auto 80 80
