@@ -1703,8 +1703,10 @@ a link to a heading finds it by, counted over every heading of the
 document). Each is in the style of its level counted from the shallowest
 heading it lists: `TOC` for the first, `TOC 2` to `TOC 6` for
 the deeper ones (an application's own styles of those names, based on
-`TOC`, unless the file defines them). One with no heading to list has one
-paragraph that says so, in `TOC`.
+`TOC`, unless the file defines them). **A heading just before the
+`.tableofcontents`** (the paragraph before it, if its style has an outline
+level) is the table's own title, and is not listed. One with no heading to
+list has one paragraph that says so, in `TOC`.
 
 The paragraphs are made of the headings, not read: they are **not edited by
 hand**, and they follow the headings as the document changes. **A writer
