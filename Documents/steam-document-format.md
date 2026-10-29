@@ -1683,18 +1683,27 @@ A table of contents: the document's headings, listed where the line
 stands.
 
 ```text
-.tableofcontents
+.tableofcontents From=n, To=n
 ```
+
+- **From** (integer, 1 to 6): the shallowest level of heading listed; `1`
+  if the key is left out. `From=2` leaves out the first level, a document's
+  title.
+- **To** (integer, 1 to 6, not less than From): the deepest level listed;
+  `6` if the key is left out.
+
+A value outside those is as though the key were left out.
 
 It stands on a line of its own between paragraphs, not among a paragraph's
 directives (3.3) nor inside a table. A reader shows **a paragraph for each
-heading of the document** there, in the document's order: a paragraph whose
-style has an outline level (5.10), its text as it reads, **a link to that
-heading** (5.6: `#` and the heading's slug, the name a link to a heading
-finds it by). Each is in the style of its level counted from the
-shallowest heading there is: `TOC` for the first, `TOC 2` to `TOC 6` for
+heading of the document** there, of the levels it lists, in the document's
+order: a paragraph whose style has an outline level (5.10), its text as it
+reads, **a link to that heading** (5.6: `#` and the heading's slug, the name
+a link to a heading finds it by, counted over every heading of the
+document). Each is in the style of its level counted from the shallowest
+heading it lists: `TOC` for the first, `TOC 2` to `TOC 6` for
 the deeper ones (an application's own styles of those names, based on
-`TOC`, unless the file defines them). A document with no heading has one
+`TOC`, unless the file defines them). One with no heading to list has one
 paragraph that says so, in `TOC`.
 
 The paragraphs are made of the headings, not read: they are **not edited by
@@ -1704,14 +1713,17 @@ effect (5.3) goes on past it as though it were not there. One in a file
 that `.include` reads is kept as an unknown directive is (3.4).
 
 ```steam
-.style Title
-Annual report
-.tableofcontents
 .style Heading 1
-Results
+Annual report
+.tableofcontents From=2
 .style Heading 2
+Results
+.style Heading 3
 Sales
 ```
+
+The table lists `Results` in `TOC` and `Sales` in `TOC 2`; `Annual report`,
+the title, is left out.
 
 ---
 
