@@ -18,7 +18,7 @@ their own. This document specifies the format completely.
    `.styledef`, `.charstyledef`, `.tablestyledef`, `.title`, `.author`,
    `.organization`, `.keywords`, `.language` and `.comment`, `.documentstyle`,
    `.border`, `.anchor`, `.horizontalrule`, `.include`, `.styles`, `.pagebreak`,
-   `.pagestyle`, `.input`
+   `.pagestyle`, `.input`, `.tableofcontents`
 6. Reading defensively
 7. Security considerations
 8. Compatibility with version 1.0, the original description
@@ -409,6 +409,8 @@ Directives come in five kinds.
   pending directives belong to.
 - **Includes**, `.include` and `.styles`, stand for **the entries of
   another file**, which are read in their place (5.18, 5.19).
+- **`.tableofcontents`** stands for **paragraphs made of the document's
+  headings**, between the paragraphs it stands between (5.23).
 
 ```steam
 .style Heading 1
@@ -1673,6 +1675,42 @@ Name: .
 .. I agree
 .input Offset=6, Kind=Choice, Name=Size, Choices="S|M|L", Value=M
 Size: .
+```
+
+### 5.23 `.tableofcontents`
+
+A table of contents: the document's headings, listed where the line
+stands.
+
+```text
+.tableofcontents
+```
+
+It stands on a line of its own between paragraphs, not among a paragraph's
+directives (3.3) nor inside a table. A reader shows **a paragraph for each
+heading of the document** there, in the document's order: a paragraph whose
+style has an outline level (5.10), its text as it reads, **a link to that
+heading** (5.6: `#` and the heading's slug, the name a link to a heading
+finds it by). Each is in the style of its level counted from the
+shallowest heading there is: `TOC` for the first, `TOC 2` to `TOC 6` for
+the deeper ones (an application's own styles of those names, based on
+`TOC`, unless the file defines them). A document with no heading has one
+paragraph that says so, in `TOC`.
+
+The paragraphs are made of the headings, not read: they are **not edited by
+hand**, and they follow the headings as the document changes. **A writer
+writes the `.tableofcontents` line, never its paragraphs**, and the style in
+effect (5.3) goes on past it as though it were not there. One in a file
+that `.include` reads is kept as an unknown directive is (3.4).
+
+```steam
+.style Title
+Annual report
+.tableofcontents
+.style Heading 1
+Results
+.style Heading 2
+Sales
 ```
 
 ---
