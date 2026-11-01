@@ -1316,7 +1316,7 @@ wider than that.
 ```text
 .documentstyle Width=length, Alignment=Center|Left|Right,
     SelectionColor=color, SelectionTextColor=color,
-    OutlineSelectionColor=color, CaretColor=color
+    OutlineSelectionColor=color, InsertionLineColor=color, CaretColor=color
 ```
 
 - **Width** (length, or `Auto`): the greatest width of the text. A window
@@ -1337,6 +1337,9 @@ wider than that.
 - **OutlineSelectionColor** (a color): what an outline of the document
   shows its selected heading on. Left out, the application's own, as for
   `SelectionColor`.
+- **InsertionLineColor** (a color): the color of the line that shows
+  where a heading dragged in an outline of the document would go. Left
+  out, the application's own (MaxWrite: navy). Since 2026-11-01.
 - **CaretColor** (a color): the colour of the caret. Left out, the colour
   of the text it stands in, so that it shows on any page. Since 2026-10-07.
 
