@@ -1315,7 +1315,8 @@ wider than that.
 
 ```text
 .documentstyle Width=length, Alignment=Center|Left|Right,
-    SelectionColor=color, OutlineSelectionColor=color, CaretColor=color
+    SelectionColor=color, SelectionTextColor=color,
+    OutlineSelectionColor=color, CaretColor=color
 ```
 
 - **Width** (length, or `Auto`): the greatest width of the text. A window
@@ -1327,9 +1328,12 @@ wider than that.
   10,000 pixels).
 - **Alignment** (`Center`, `Left` or `Right`): where the text sits when
   the window is wider than it: in the middle, or against one side.
-- **SelectionColor** (a color, as `FontColor`, 4.1): what selected text is shown on,
-  under the text. Left out, the application's own (MaxWrite: the color its
-  menus highlight an item in). Since 2026-10-07.
+- **SelectionColor** (a color, as `FontColor`, 4.1): what selected text is
+  shown on, under the text. Left out, the application's own (MaxWrite: the
+  color its menus highlight an item in). Since 2026-10-07.
+- **SelectionTextColor** (a color): what selected text is drawn in, its
+  underlines and strikethroughs too; pictures in it are shown as they are.
+  Left out, the text keeps its own colors. Since 2026-10-31.
 - **OutlineSelectionColor** (a color): what an outline of the document
   shows its selected heading on. Left out, the application's own, as for
   `SelectionColor`.
