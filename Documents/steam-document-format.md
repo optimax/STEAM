@@ -1045,9 +1045,11 @@ the first row left to right, then the second, and so on.
 - **HeaderCellStyle**, **CellStyle** (names): the paragraph style of a cell
   in a header row, and in a body row, when the cell has no `.style` of its
   own. By default, the default style (5.10), which `*` names.
-- **ColumnAlignments** (list of `Left`, `Center`, `Right`, `Justify`): one
-  per column, from the left. A missing one is `Left`. A column's alignment
-  replaces the `Align` of the paragraphs in it.
+- **ColumnAlignments** (list of `None`, `Left`, `Center`, `Right`,
+  `Justify`): one per column, from the left. A column aligned `None` (and a
+  missing one) has no alignment of its own: the paragraphs in it keep their
+  own `Align`. Any other alignment replaces the `Align` of the paragraphs in
+  it.
 - **ColumnWidths** (list of lengths, shares, or `auto`): one per column. A
   fixed width is a length. A share is a number and `*` (`2*`, `1.5*`): the
   columns that are not fixed share the width the fixed ones leave in
