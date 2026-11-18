@@ -1957,13 +1957,9 @@ The last paragraph.
 
 ---
 
-## Appendix C. Notes for MaxWrite (informative)
+## Appendix C. Notes for Editor Apps (informative)
 
-MaxWrite's document model maps onto STEAM closely; this is what the
-provider does.
-
-- **Text.** A paragraph's decoded text is the concatenation of the text of
-  its runs. A line break is `VirtualParagraph.SoftBreak` (U+2028) and an
+- **Text.** A paragraph's decoded text is the concatenation of the text of its runs. A line break is `VirtualParagraph.SoftBreak` (U+2028) and an
   object is a run whose text is U+FFFC, so positions in the file are
   positions in the runs, once code points are converted to UTF-16 indexes.
 - **Character formatting.** A run keeps `Bold`, `Italic` and `Hidden` and a
