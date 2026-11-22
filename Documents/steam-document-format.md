@@ -1126,7 +1126,7 @@ Defines a paragraph style.
 **The default style.** A document has one default style: the style of a
 paragraph that has no `.style`, and the style that every other style is based
 on unless it says otherwise. The host application defines it, both what it is
-called and how it looks (`Normal` in MaxWrite, `Paragraph` in MaxPad). It
+called and how it looks (`Normal` in MaxWrite, `Paragraph` in MaxMark). It
 always exists, and a file need not define it: a file that does not gets the
 application's. A file defines it (a `.styledef` with the host's name for it)
 only to change it, and then the file's is used for that document, laid over
