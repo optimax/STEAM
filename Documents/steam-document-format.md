@@ -24,7 +24,7 @@ their own. This document specifies the format completely.
 8. Compatibility with version 1.0, the original description
 - Appendix A. Grammar summary
 - Appendix B. A complete example
-- Appendix C. Notes for MaxWrite (informative)
+- Appendix C. Notes for Editor Apps (informative)
 
 ---
 
@@ -38,16 +38,15 @@ text, which is one paragraph, or a *directive*: a line that starts with a
 period and says something about the text: how it is formatted, what a word
 links to, where a picture goes.
 
-STEAM originated in Optimax's TMaxFormattedMemo component for Delphi from 2011, whose
-RichPad editor saved its files in this format. That original design, which
-was only ever described informally, is **version 1.0** of STEAM; this
+STEAM originated in 2011 as the file format of a rich-text editing
+component and the editor built on it. That original design, which was
+only ever described informally, is **version 1.0** of STEAM; this
 document calls it *the original description*. This document is **version
 2.0**, the first complete specification. It replaces the original
-description (which remains in the repository history) and extends the
-format so that a file can express every feature of the MaxWrite word
-processor: character formatting, paragraph and character styles,
-hyperlinks, tables and embedded pictures. Section 8 lists every place where
-it differs from version 1.0.
+description and extends the format so that a file can express everything
+a word processor keeps: character formatting, paragraph and character
+styles, hyperlinks, tables and embedded pictures. Section 8 lists every
+place where it differs from version 1.0.
 
 ### 1.2 Goals
 
@@ -88,8 +87,8 @@ format to a program that has to guess.
 
 A STEAM file is a sequence of Unicode characters encoded as **UTF-8**. A
 writer SHOULD NOT write a byte order mark; a reader MUST accept one. Files
-written by the original component are in the system's ANSI code page rather
-than UTF-8; a reader MAY fall back to that code page for a file that is not
+written under version 1.0 are in the system's ANSI code page rather than
+UTF-8; a reader MAY fall back to that code page for a file that is not
 valid UTF-8.
 
 Text MAY contain any Unicode character except the line-ending characters.
@@ -250,8 +249,8 @@ A directive line has the form
 - **Name.** A letter followed by letters and digits, directly after the
   period. Names are not case-sensitive: a reader accepts a name in any
   case, mixed in any way (`.StyleDef`, `.STYLEDEF` and `.styledef` are one
-  directive). **The canonical form of every name is lower case**
-  (2026-10-03): a writer writes `.steamdoc`, `.styledef`, `.attribute`. The
+  directive). **The canonical form of every name is lower case**:
+  a writer writes `.steamdoc`, `.styledef`, `.attribute`. The
   keys and the values are written as they are (`Name=`, `FontSize=`), and a
   line a writer keeps as it was read (an unknown directive, 3.4) keeps its
   case.
@@ -362,7 +361,7 @@ dealt with as section 6 describes.
 - **Color**: one of the following, without regard to case:
   - `#RRGGBB` or `#AARRGGBB`, hexadecimal; the alpha is first and `FF` is
     opaque. Writers use this form.
-  - `$00BBGGRR`, the Delphi form used by the original files: a dollar sign
+  - `$00BBGGRR`, the Delphi form used by files of version 1.0: a dollar sign
     and hexadecimal digits, of which the last six are blue, green and red;
     any digits before them are ignored.
   - A colour name of HTML and CSS (`Red`, `Navy`, `Yellow`, `Fuchsia`,
@@ -532,7 +531,7 @@ where they describe the paragraph's text.
   `Normal` switches off a script a style gives. It is a property of text
   within a paragraph: only `.attribute` and `.charstyledef` have it, and a
   reader ignores it in `.styledef` and `.paragraph`.
-- `Language` (text, 2026-10-02): the language the text is in, as a
+- `Language` (text): the language the text is in, as a
   language tag (BCP 47: `en-US`, `fr-FR`, `sr-Latn-RS`), for checking its
   spelling. Text is in the language of its range (`.attribute`, or its
   character style), else in its paragraph's (`.paragraph`, or its style),
@@ -635,7 +634,7 @@ simply accepts the file.
 
 ```steam
 .steamdoc v2.0
-.producer Name=Optimax MaxWrite, Version=1.0, Time=2026-09-18T22:34:09Z
+.producer Name=Acme Writer, Version=1.0, Time=2026-09-18T22:34:09Z
 .style Heading 1
 A canonical file starts like this.
 ```
@@ -643,7 +642,7 @@ A canonical file starts like this.
 **Versions.** The major number changes when the format changes in a way
 that an older reader cannot cope with; the minor number changes when the
 format only gains directives and keys, which an older reader keeps as
-unknown (3.4). Version 1.0 is the original design for Delphi, which had no
+unknown (3.4). Version 1.0 is the original design, which had no
 `.steamdoc`; this specification is version 2.0.
 
 - A writer writes the version of this specification that it implements:
@@ -669,7 +668,7 @@ each program that has written it leaves one.
 ```
 
 - **Name** (text, required): the program's name, with its maker:
-  `Optimax MaxWrite`. It identifies the producer: entries with the same
+  `Acme Writer`. It identifies the producer: entries with the same
   name (compared without regard to case) are the same producer.
 - **Version** (text, required): the program's version, such as `1.0`. It
   is kept apart from the name so that a new version of a program updates
@@ -706,7 +705,7 @@ gathers them there.
 
 ```steam
 .steamdoc v2.0
-.producer Name=Optimax MaxWrite, Version=1.0, Time=2026-09-18T22:34:09Z
+.producer Name=Acme Writer, Version=1.0, Time=2026-09-18T22:34:09Z
 .producer Name=Example Converter, Version=0.9, Time=2026-09-01T08:00:00Z
 ```
 
@@ -716,7 +715,7 @@ other entry follows:
 ```steam
 .steamdoc v2.0
 .producer Name=Example Converter, Version=0.9, Time=2026-09-20T10:00:00Z
-.producer Name=Optimax MaxWrite, Version=1.0, Time=2026-09-18T22:34:09Z
+.producer Name=Acme Writer, Version=1.0, Time=2026-09-18T22:34:09Z
 ```
 
 ### 5.3 `.style`
@@ -804,10 +803,10 @@ as positions like any other.
 .attribute Offset=0, Length=4, Bold=False
 .attribute Offset=9, Length=7, FontStyle=B, FontColor=Navy
 .attribute Offset=17, Length=8, CharStyle=Emphasis
-Read the Optimax handbook before you start.
+Read the company handbook before you start.
 ```
 
-`Read` is not bold even in a bold style, `Optimax` is bold and navy, and
+`Read` is not bold even in a bold style, `company` is bold and navy, and
 `handbook` is in the character style `Emphasis`.
 
 ### 5.6 `.link`
@@ -824,12 +823,11 @@ Makes a range of the next paragraph a hyperlink.
   application decides what activating the link means; but a target that
   starts with `#` names an anchor of the same document (5.16), a file path
   that is not absolute is taken from the folder of the document, and
-  `file.steam#name` is the anchor `name` of that file. (MaxWrite opens a
-  file it reads in its window, and any other with the program Windows has
-  for it. It takes a `#name` that no anchor of the document has to the
-  heading whose text gives that name as GitHub names headings: lower case,
-  spaces as hyphens, most punctuation left out, so `#getting-started` is
-  the heading "Getting Started".)
+  `file.steam#name` is the anchor `name` of that file. An application MAY
+  take a `#name` that no anchor of the document has to the heading whose
+  text gives that name, as GitHub names headings: lower case, spaces as
+  hyphens, most punctuation left out, so that `#getting-started` is the
+  heading "Getting Started".
 - **Title** (text, optional): a description, such as a tooltip.
 
 A link is independent of formatting: bold or coloured text inside it,
@@ -853,7 +851,7 @@ doubled because the line begins with one: 2.5.1.)
 
 ```steam
 .object Offset=0, Type=Image, ID=logo
-.link Offset=0, Length=1, Target=https://www.optimax.com, Title=Optimax
+.link Offset=0, Length=1, Target=https://example.com, Title=Example
 ..
 ```
 
@@ -1126,7 +1124,7 @@ Defines a paragraph style.
 **The default style.** A document has one default style: the style of a
 paragraph that has no `.style`, and the style that every other style is based
 on unless it says otherwise. The host application defines it, both what it is
-called and how it looks (`Normal` in MaxWrite, `Paragraph` in MaxMark). It
+called and how it looks (`Normal` in one application, `Paragraph` in another). It
 always exists, and a file need not define it: a file that does not gets the
 application's. A file defines it (a `.styledef` with the host's name for it)
 only to change it, and then the file's is used for that document, laid over
@@ -1280,12 +1278,12 @@ stands; a line ending in it cannot be written, and becomes a space.
 - **`.organization`**: whom it was written for, or by.
 - **`.keywords`**: words to find it by, as the author wrote them (a reader
   does not split them either).
-- **`.language`** (2026-10-02): the language the document is written in,
-  as a language tag (BCP 47: `en-US`, `en-GB`, `fr-FR`). Unlike the
-  others, an application acts on it: MaxWrite checks the document's
-  spelling in it. A document without one is in the language the reader's
-  application chooses (MaxWrite: Windows' own); a paragraph or a range of
-  text in another says so (`Language`, 4.1). It is read and written as the
+- **`.language`**: the language the document is written in, as a
+  language tag (BCP 47: `en-US`, `en-GB`, `fr-FR`). Unlike the others, an
+  application acts on it: it may check the document's spelling in it, for
+  example. A document without one is in the language the reader's
+  application chooses (the system's, say); a paragraph or a range of text
+  in another says so (`Language`, 4.1). It is read and written as the
   others are, as the text after the name.
 - **`.comment`**: a remark about the document.
 
@@ -1302,12 +1300,12 @@ above; a reader accepts them anywhere between paragraphs.
 .steamdoc v2.0
 .title Quarterly report, second draft
 .author Jane Doe
-.organization Optimax, sales
+.organization Acme, sales
 .keywords sales Q3 forecast
 .language en-GB
 .comment Figures from the September export; "final" numbers due Friday.
 .comment Style names follow the house template.
-.producer Name=Optimax MaxWrite, Version=1.0, Time=2026-09-22T18:00:00Z
+.producer Name=Acme Writer, Version=1.0, Time=2026-09-22T18:00:00Z
 ```
 
 ### 5.14 `.documentstyle`
@@ -1326,24 +1324,22 @@ wider than that.
   `Auto` lets the text be as wide as the window. It is the width of the
   text itself: the margins of paragraphs are inside it, and whatever an
   application draws beside the text (line numbers, say) is outside it. An
-  application may keep it within limits of its own (MaxWrite: 100 to
-  10,000 pixels).
+  application may keep it within limits of its own.
 - **Alignment** (`Center`, `Left` or `Right`): where the text sits when
   the window is wider than it: in the middle, or against one side.
 - **SelectionColor** (a color, as `FontColor`, 4.1): what selected text is
-  shown on, under the text. Left out, the application's own (MaxWrite: the
-  color its menus highlight an item in). Since 2026-10-07.
+  shown on, under the text. Left out, the application's own.
 - **SelectionTextColor** (a color): what selected text is drawn in, its
   underlines and strikethroughs too; pictures in it are shown as they are.
-  Left out, the text keeps its own colors. Since 2026-10-31.
+  Left out, the text keeps its own colors.
 - **OutlineSelectionColor** (a color): what an outline of the document
   shows its selected heading on. Left out, the application's own, as for
   `SelectionColor`.
 - **InsertionLineColor** (a color): the color of the line that shows
   where a heading dragged in an outline of the document would go. Left
-  out, the application's own (MaxWrite: navy). Since 2026-11-01.
+  out, the application's own.
 - **CaretColor** (a color): the colour of the caret. Left out, the colour
-  of the text it stands in, so that it shows on any page. Since 2026-10-07.
+  of the text it stands in, so that it shows on any page.
 
 A `.documentstyle` says the whole layout: a key left out, or a value that
 cannot be used, is the default above (`Auto`, `Center`, the application's
@@ -1359,7 +1355,7 @@ layout of the documents that take their styles from it.
 
 ```steam
 .steamdoc v2.0
-.producer Name=Optimax MaxWrite, Version=1.0, Time=2026-09-22T18:00:00Z
+.producer Name=Acme Writer, Version=1.0, Time=2026-09-22T18:00:00Z
 .documentstyle Width=800, Alignment=Center
 Text held to 800 pixels, in the middle of a wider window.
 ```
@@ -1381,7 +1377,7 @@ A border around the next paragraph, or on some of its sides.
   colour the paragraph's style gives the border, or, if that is none, the
   colour of the text.
 - **Style**: `solid`, `dashed`, `dotted` or `double`. An application that
-  cannot draw a style draws it solid (MaxWrite draws every border solid).
+  cannot draw a style draws it solid.
 
 `.border` with no keys puts a border of the default kind around the
 paragraph. Several may precede a paragraph, and each is laid over the
@@ -1619,8 +1615,8 @@ many there are, `{{Date}}` and `{{Time}}` when it is printed, `{{FileName}}` and
 (5.13). A field of no such name is printed as it is written.
 
 A `.pagestyle` is laid over the application's, as a style's definition is (5.10): a key left
-out is the application's (in MaxWrite, the default stylesheet's, else no header and the
-footer `Page {{Page}} of {{Pages}}`), and one whose value is empty says there is none. A
+out is the application's (for example, no header and the footer
+`Page {{Page}} of {{Pages}}`), and one whose value is empty says there is none. A
 document without one has the application's. A document has **one**: a reader takes the
 first, and keeps any other as an unknown directive (3.4). It is a definition (3.3), and a
 writer puts it after the `.documentstyle`, with the keys that are not the application's. A
@@ -1660,8 +1656,7 @@ out when it is `0`.
   (empty for none); for a check box `True`, `False`, or `Unknown`, not
   answered yet (the default).
 - **Width** (number): how wide the box or list is, in pixels; an
-  application's own width if the key is left out (MaxWrite: 160, from 20
-  to 2,000).
+  application's own width if the key is left out.
 - **Lines** (integer): how many lines a text area shows; `3` if the key is
   left out.
 - **Choices** (text): a list's choices, separated by `|`.
@@ -1827,7 +1822,7 @@ recovers.)
 1. **Line endings.** The original made a bare LF, in a line that ends with
    CR LF, a soft line break. Now CR LF, LF and CR are all the same, and a
    line break inside a paragraph is a backslash at the end of the line
-   (2.5.2). A file written by the original component that has a bare LF in
+   (2.5.2). A file of version 1.0 that has a bare LF in
    a line will read as more paragraphs than it should; a program that wants
    to read such files converts them first. (Every line of a file that uses
    only LF is a paragraph, as it is in a file that uses CR LF.)
@@ -1905,7 +1900,7 @@ definitions, and the picture at the end.
 
 ```steam
 .steamdoc v2.0
-.producer Name=Optimax MaxWrite, Version=1.0, Time=2026-09-18T22:34:09Z
+.producer Name=Acme Writer, Version=1.0, Time=2026-09-18T22:34:09Z
 .documentstyle Width=800, Alignment=Center
 .styledef Name=Normal, FontName=Segoe UI, FontSize=11
 .styledef Name=Heading 1, Next=*, FontSize=20, FontStyle=B, OutlineLevel=1
@@ -1916,10 +1911,10 @@ definitions, and the picture at the end.
 .style Heading 1
 Quarterly report
 .style *
-.link Offset=9, Length=7, Target=https://www.optimax.com, Title=Optimax
+.link Offset=9, Length=7, Target=https://example.com, Title=Example
 .attribute Offset=17, Length=8, CharStyle=Emphasis
 .attribute Offset=26, Length=6, FontStyle=B, FontColor=Red
-Read the Optimax handbook before you start.
+Read the company handbook before you start.
 .attribute Offset=0, Length=15, FontStyle=B
 Sales rose 12%.\
 Costs stayed flat.
@@ -1927,7 +1922,7 @@ Costs stayed flat.
 .object Offset=9, Type=Image, ID=swatch, Width=16, Height=16, VerticalAlign=Middle, Alt=Orange swatch
 Our logo:. is here.
 .object Offset=0, Type=Image, Source=pics/banner.png, Sizing=FillWidth, Height=60, Alt=Banner
-.link Offset=0, Length=1, Target=https://www.optimax.com, Title=Optimax home page
+.link Offset=0, Length=1, Target=https://example.com, Title=Example home page
 ..
 .paragraph Align=Center, Margin=24 0 0 0
 A centered paragraph, indented on the left.
@@ -1959,68 +1954,61 @@ The last paragraph.
 
 ## Appendix C. Notes for Editor Apps (informative)
 
-- **Text.** A paragraph's decoded text is the concatenation of the text of its runs. A line break is `VirtualParagraph.SoftBreak` (U+2028) and an
-  object is a run whose text is U+FFFC, so positions in the file are
-  positions in the runs, once code points are converted to UTF-16 indexes.
-- **Character formatting.** A run keeps `Bold`, `Italic` and `Hidden` and a
-  character style id. The other direct properties are kept as automatic
-  character styles, which are exactly the direct formatting of
-  `.attribute`. Named character styles are `.charstyledef`.
-- **Links.** A `Hyperlink` is `(Target, Title)`; neighbouring runs with an
-  equal link are one link, as in 5.6.
-- **Paragraphs.** A paragraph has a style id; direct paragraph formatting
-  is kept as an automatic paragraph style based on the named one, which is
-  `.paragraph`. Named paragraph styles are `.styledef` (`StyleDefinition`:
-  name, parent, next style and optional properties).
-- **Objects.** An image is an embedded-element run: its display size,
-  `EmbeddedSizing`, `EmbeddedAlignment`, alternate text and tooltip are
-  `Width` and `Height`, `Sizing`, `VerticalAlign`, `Alt` and `ToolTip`. A
-  check box is an embedded-element run too, whose state is kept in the
-  run's `Tag` (not in the control, which the editor makes again when the box
-  scrolls back into view): it is `Type=CheckBox` with `Checked`. A click on
-  the box is one undo step and a change to the document. A horizontal rule,
-  what Insert > Horizontal Rule makes, is one too, `FillWidth`, whose
-  directive the run's `Tag` keeps: it is written as `.horizontalrule`. A page break,
-  what Insert > Page Break makes, is `FillWidth` as well, and written as `.pagebreak`.
-- **Tables.** A `VirtualTable` (columns, rows, header rows, style ids,
-  column alignments and widths) and one paragraph per cell, each carrying
-  its cell address, are `.table` and the paragraphs after it. Table styles
-  are `TableStyle`.
-- **Units.** The model's sizes and lengths are device-independent pixels;
-  `FontSize` is converted to and from points by 96 / 72.
-- **Features.** A STEAM provider declares all five `DocumentFeatures`:
-  character formatting, paragraph styles, hyperlinks, embedded objects and
-  tables.
-- **Includes.** `.include` and `.styles` are read from files of this
-  computer, at most 64 MB each and 16 deep, relative to the folder of the
-  file that names them. What each brought is remembered with the document:
-  the lines the writer wrote for its paragraphs when it was read (by which
-  it is found again, wherever edits have moved it), the definitions it
-  gave, and its kept entries, which are written only when what it brought
-  is written out.
-- **Not stored.** The gutters (`DocumentStyle`) are a view setting, not
-  document content, and are not in the file.
-- **The layout.** `.documentstyle` (5.14) is the stylesheet's `Layout`, a
-  width and a `DocumentPlacement`, which the editor is given as its
-  document style's `MaxWidth` and `Placement`. A document with none is
-  shown at the layout the settings keep; View > Document Width sets the
-  document's own, and keeps it in the settings too.
-- **Header.** MaxWrite writes `.steamdoc v2.0` and a `.producer` entry with
-  `Name=Optimax MaxWrite`, its own version and the time in UTC. The name and
-  the version are the application's, taken from the properties of its
-  assembly and handed to the STEAM provider; a provider given none writes
-  its own (`Optimax STEAM Provider` and the library's version). Because a
-  file that has not been edited must stay byte for byte as it was, it
-  updates its entry only when it has changed the document.
-- **The default stylesheet.** MaxWrite keeps a stylesheet file (5.10),
-  `default.styles.steam`, in its settings folder, beside `settings.json`.
-  When the program starts it reads it and lays it over its built-in styles;
-  those, so changed, are the application's stylesheet: what a new document
-  and a document of any other kind of file starts with, what a STEAM file's
-  definitions are laid over, and what a writer compares a document with.\
-If the file is not there the program writes it, with the definition of
-  every built-in style (the default style, `Normal`, among them, so that
-  there is a place to change it); it never writes it again, and a file that
-cannot be read leaves the built-in styles in use, unchanged, with a
-  message. A style the file defines that the program does not have is one
-  of the application's, like a built-in one: a document cannot delete it.
+How an editor's document model can map onto STEAM. None of this is
+required; it is what has been found to work.
+
+- **Text.** A paragraph is a list of runs, and its decoded text (2.6) is
+  the text of its runs one after another. A line break can be held as
+  U+2028 and an object as a run whose text is U+FFFC, so that positions in
+  the file are positions in the runs. A model that counts in UTF-16 code
+  units converts each `Offset` and `Length`: a character outside the Basic
+  Multilingual Plane is one position but two code units.
+- **Character formatting.** The direct formatting of a range
+  (`.attribute`) can be kept as an automatic character style: a style with
+  no name that holds exactly what the directive says. Named character
+  styles are `.charstyledef`.
+- **Links.** A link is a target and a title on a range of runs;
+  neighbouring runs with an equal link are one link, as in 5.6.
+- **Paragraphs.** A paragraph has a style; its direct formatting
+  (`.paragraph`) can be kept as an automatic paragraph style based on the
+  named one. Named paragraph styles are `.styledef`: a name, the style it
+  is based on, the next style, and the properties it sets.
+- **Objects.** A picture, a check box, a horizontal rule and a page break
+  can all be objects in the text, one position each (5.7). A check box
+  keeps whether it is checked with the document, not in whatever control
+  draws it; a click on it is a change to the document, and one step to
+  undo. A horizontal rule and a page break fill the width of the text, and
+  are written as `.horizontalrule` and `.pagebreak`.
+- **Tables.** A table (its columns, rows, header rows, styles, column
+  alignments and widths) and one paragraph per cell, each knowing its
+  cell, are `.table` and the paragraphs after it (5.9). Table styles are
+  `.tablestyledef`.
+- **Units.** A model that measures in device-independent pixels (1/96
+  inch) converts `FontSize`, which is in points, by 96 / 72.
+- **Includes.** `.include` and `.styles` are read from local files only,
+  relative to the folder of the file that names them, with limits on their
+  size and on how deep they nest (for example 64 MB and 16 levels;
+  section 7). What each one brought is remembered with the document (its
+  paragraphs as a writer would write them, the definitions it gave, the
+  entries it kept), so that a writer can tell whether it is still as it
+  was read (5.18).
+- **View settings.** What only changes how a document is shown, such as
+  gutters or a zoom, is a setting of the application, not content of the
+  document, and is not written in the file.
+- **The layout.** `.documentstyle` (5.14) is the width of the text and
+  where it sits. A document without one is shown at the application's own
+  layout.
+- **The header.** A writer writes `.steamdoc v2.0` and its own
+  `.producer` entry (5.2): its name, its version and the time in UTC.
+  Because a file that has not been edited stays byte for byte as it was,
+  the entry is updated only when the document has changed.
+- **The application's stylesheet.** An application can keep its styles in
+  a stylesheet file (5.10), such as `default.styles.steam` in its settings
+  folder. It reads the file when it starts and lays it over its built-in
+  styles; the result is what a new document starts with, what a file's
+  definitions are laid over, and what a writer compares a document with.
+  If the file is missing the application can write it, with every
+  built-in style (the default style among them, so that there is a place
+  to change it); a file that cannot be read leaves the built-in styles in
+  use, with a message. A style the file defines that the application does
+  not have becomes one of the application's, like a built-in one.

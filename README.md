@@ -15,13 +15,13 @@ styles, links, tables and pictures.
 
 ```steam
 .steamdoc v2.0
-.producer Name=Optimax MaxWrite, Version=1.0, Time=2026-09-18T22:34:09Z
+.producer Name=Acme Writer, Version=1.0, Time=2026-09-18T22:34:09Z
 .style Heading 1
 Quarterly report
 .style *
-.link Offset=9, Length=7, Target=https://www.optimax.com, Title=Optimax
+.link Offset=9, Length=7, Target=https://example.com, Title=Example
 .attribute Offset=26, Length=6, FontStyle=B, FontColor=Red
-Read the Optimax handbook before you start.
+Read the company handbook before you start.
 .attribute Offset=0, Length=15, FontStyle=B
 Sales rose 12%.\
 Costs stayed flat.
@@ -34,7 +34,7 @@ This is a heading and three paragraphs:
   which program wrote the file, what style a paragraph has, where a link is, which characters
   are bold. Every other line is **text**.
 - A directive belongs to the **next paragraph**. `Offset` and `Length` count characters in
-  it: the link is on "Optimax", and "before" is bold and red.
+  it: the link is on "company", and "before" is bold and red.
 - A **backslash at the end of a line** is a line break inside the paragraph, so "Sales rose
   12%." and "Costs stayed flat." are one paragraph of two lines.
 - A text line that begins with a period is written with **two**, so the last paragraph is
