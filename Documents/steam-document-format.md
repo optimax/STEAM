@@ -54,7 +54,7 @@ place where it differs from version 1.0.
 - **Easy to get the plain text out.** Skip the lines that start with a
   period, undo two small escapes (section 2.5), and the text is what is
   left.
-- **Rich.** It can hold everything a word processor keeps: fonts, colours,
+- **Rich.** It can hold everything a word processor keeps: fonts, colors,
   styles, links, tables, pictures.
 - **Self-contained.** Pictures and style definitions are inside the file.
 - **Forward-compatible.** A reader keeps the directives it does not
@@ -303,8 +303,8 @@ kinds doubles the quote it wraps in.
 
 ```steam
 .object Offset=3, Type=Image, ID=logo, Alt=Bob's "best" logo
-.object Offset=3, Type=Image, ID=logo, Alt='A "big" logo, in colour'
-.object Offset=3, Type=Image, ID=logo, Alt="It's a ""big"" logo, in colour"
+.object Offset=3, Type=Image, ID=logo, Alt='A "big" logo, in color'
+.object Offset=3, Type=Image, ID=logo, Alt="It's a ""big"" logo, in color"
 .link Offset=0, Length=5, Target="https://example.com/a,b", Title=Say hello
 ```
 
@@ -364,10 +364,10 @@ dealt with as section 6 describes.
   - `$00BBGGRR`, the Delphi form used by files of version 1.0: a dollar sign
     and hexadecimal digits, of which the last six are blue, green and red;
     any digits before them are ignored.
-  - A colour name of HTML and CSS (`Red`, `Navy`, `Yellow`, `Fuchsia`,
+  - A color name of HTML and CSS (`Red`, `Navy`, `Yellow`, `Fuchsia`,
     `Aqua`, ...), or `Transparent`.
   - `WindowText` and `Window`, from the original files: the application's
-    default text colour and default background.
+    default text color and default background.
 - **List**: values separated by spaces (`Left Right Right`).
 - **Enumeration**: one of a fixed set of words, in any case.
 
@@ -516,12 +516,12 @@ where they describe the paragraph's text.
   things, written out. Where a style must switch something **off** (a "not
   bold" span inside a heading) only these can say `False`. If a letter and
   a key disagree, the key wins.
-- `FontColor` (color): the text colour.
+- `FontColor` (color): the text color.
 - `BackColor` (color): the shading behind the text of a range. In
   `.styledef` and `.paragraph` it means something else: the band behind the
   **whole paragraph**, edge to edge.
-- `UnderlineColor` (color): the colour of the underline; by default the
-  text colour.
+- `UnderlineColor` (color): the color of the underline; by default the
+  text color.
 - `SmallCaps`, `AllCaps` (booleans): letters drawn as small or ordinary
   capitals. The text itself is not changed.
 - `Hidden` (boolean): the text takes no space. In `.styledef` and
@@ -555,7 +555,7 @@ then the border, then the padding, then the text.
   bottom margins are the space before and after.
 - `Padding` (thickness): the space between the border and the text.
 - `BorderThickness` (thickness) and `BorderColor` (color): the border. It
-  takes its space whatever its colour.
+  takes its space whatever its color.
 - `FirstLineIndent` (length): how far the first line starts to the right of
   the others; negative makes a hanging indent.
 - `LineSpacing` (length): extra space below every line, in addition to the
@@ -830,7 +830,7 @@ Makes a range of the next paragraph a hyperlink.
   heading "Getting Started".
 - **Title** (text, optional): a description, such as a tooltip.
 
-A link is independent of formatting: bold or coloured text inside it,
+A link is independent of formatting: bold or colored text inside it,
 however many `.attribute` ranges that takes, is still one link. It never
 crosses a paragraph break, but it may span a line break inside a paragraph.
 Two links whose ranges touch and whose Target and Title are equal are one
@@ -875,14 +875,14 @@ CHARACTER) and **ESC (U+001B)**, which the original files use, are
 placeholders wherever they are, with a directive or without one. A writer
 writes U+FFFC for an object it has no directive for (an object of unknown
 type that it read), and never writes ESC. Because an object is a position
-like any character, every range directive (a link, a style, a colour)
+like any character, every range directive (a link, a style, a color)
 covers it with no extra syntax, and it counts in every `Offset`.
 
 - **Offset** (integer, required): the position of the placeholder.
 - **Type** (name, required): the kind of object. `Image`, `CheckBox`,
   `HorizontalRule` and `PageBreak` are defined here (below). Any other type is defined by
   the application; a reader that does not know a type keeps the directive
-  and its keys, and shows the object as a labelled placeholder.
+  and its keys, and shows the object as a labeled placeholder.
 - **ID** (text): for an image, the picture to show (5.8); for another type,
   whatever the application says.
 
@@ -901,7 +901,7 @@ A picture in the line, like a very large character.
   relative Source is relative to the folder that holds the STEAM file, and
   `/` is the separator writers use (readers accept `\` too). A file that is
   missing or is not a picture is not an error: it is shown as a
-  placeholder, labelled with `Alt`.
+  placeholder, labeled with `Alt`.
 - **Width**, **Height** (lengths): the size the picture is laid out at. By
   default it is the picture's own size, which a reader takes from the
   picture's header without decoding the picture. If only one is given, the
@@ -988,7 +988,7 @@ self-contained. It is a block (3.5).
   among the pictures of a file; if it appears twice, the first definition
   is used.
 - **Type** (name): the format of the data: `png`, `jpeg`, `gif`, `bmp` or
-  `tiff`. A reader SHOULD also accept `jpg` and `tif`, and SHOULD recognise
+  `tiff`. A reader SHOULD also accept `jpg` and `tif`, and SHOULD recognize
   the format from the data itself when Type is missing or wrong.
 - **Name** (text): the picture's original file name. Informational.
 
@@ -1238,7 +1238,7 @@ Table styles have no parent.
 - **OuterBorder** (thickness): the frame around the table.
 - **InnerVerticalLines**, **InnerHorizontalLines** (lengths): the thickness
   of the lines between columns and between rows.
-- **BorderColor** (color): the colour of the whole grid.
+- **BorderColor** (color): the color of the whole grid.
 - **CellPadding** (thickness): the space between a cell's edge and its
   text.
 
@@ -1338,7 +1338,7 @@ wider than that.
 - **InsertionLineColor** (a color): the color of the line that shows
   where a heading dragged in an outline of the document would go. Left
   out, the application's own.
-- **CaretColor** (a color): the colour of the caret. Left out, the colour
+- **CaretColor** (a color): the color of the caret. Left out, the color
   of the text it stands in, so that it shows on any page.
 
 A `.documentstyle` says the whole layout: a key left out, or a value that
@@ -1372,10 +1372,10 @@ A border around the next paragraph, or on some of its sides.
   right, `B` bottom. Left out, or with none of them, all four.
 - **Width** (length): how wide the border is on those sides. Left out, 1.
   `0` takes the border off those sides.
-- **Color** (color): the colour of the whole border (a paragraph's border
-  has one colour; the last `.border` that gives one wins). Left out, the
-  colour the paragraph's style gives the border, or, if that is none, the
-  colour of the text.
+- **Color** (color): the color of the whole border (a paragraph's border
+  has one color; the last `.border` that gives one wins). Left out, the
+  color the paragraph's style gives the border, or, if that is none, the
+  color of the text.
 - **Style**: `solid`, `dashed`, `dotted` or `double`. An application that
   cannot draw a style draws it solid.
 
@@ -1394,7 +1394,7 @@ It is the same as the paragraph property `BorderThickness` (with
 `BorderColor`) of `.paragraph`, side by side; a writer writes a paragraph's
 own border as `.border`, the more specific: one for each width its sides
 have, in the order left, top, right, bottom, naming the sides unless all
-four have that width, the colour on the first.
+four have that width, the color on the first.
 
 ### 5.16 `.anchor`
 
@@ -1435,7 +1435,7 @@ Following the link selects "results" in the last paragraph.
 A horizontal rule: a line across the page.
 
 ```text
-.horizontalrule Thickness=length, Color=colour, Offset=n
+.horizontalrule Thickness=length, Color=color, Offset=n
 ```
 
 `.horizontalrule` is the shorthand of `.object Type=HorizontalRule` (5.7): an object in
@@ -1445,7 +1445,7 @@ like no other directive; `.HR` is now an unknown directive, 3.4.)
 
 - **Thickness** (length): how thick the line is; `2` if the key is left
   out.
-- **Color** (colour): the colour of the line; a mid grey, `#999999`, if
+- **Color** (color): the color of the line; a mid gray, `#999999`, if
   the key is left out.
 - **VerticalAlign** (enumeration): as for an image, but `Middle` is the
   default, which sits the line in the middle of the lowercase letters.
@@ -1594,7 +1594,7 @@ pages); and the paper they are printed on.
 - **HeaderFontName** (text; default `Segoe UI`), **HeaderFontSize** (a number of points, 4
   to 72; default 9), **HeaderFontStyle** (the letters `B` and `I` of `FontStyle`, 4.1;
   empty: neither, the default) and **HeaderFontColor** (a color, as `FontColor`'s; default
-  `#555555`, a dark grey): the font the headers are printed in (the first page's and the
+  `#555555`, a dark gray): the font the headers are printed in (the first page's and the
   even pages' too). **FooterFontName**, **FooterFontSize**, **FooterFontStyle** and
   **FooterFontColor** are the footers', each its own. A name of no font installed prints in
   the system's fallback font; a size that is no positive number, a style of other letters,
@@ -1768,7 +1768,7 @@ what it cannot use. In particular:
   at the first line that does not start with a period, whichever comes
   first, so that it does not swallow the paragraphs after it.
 - **A picture that cannot be decoded**, or that is missing, is shown as a
-  labelled placeholder (`Alt`, or the `Name`).
+  labeled placeholder (`Alt`, or the `Name`).
 - **A continuation backslash at the end of the file** ends the paragraph
   with the line break kept. **A continuation followed by a directive line**
   ends the paragraph at the backslash, and the line is read as a directive.
@@ -1860,7 +1860,7 @@ recovers.)
 
 ## Appendix A. Grammar summary
 
-This summarises sections 2 and 3. Where it and the text differ, the text is
+This summarizes sections 2 and 3. Where it and the text differ, the text is
 right.
 
 ```text
@@ -1968,7 +1968,7 @@ required; it is what has been found to work.
   no name that holds exactly what the directive says. Named character
   styles are `.charstyledef`.
 - **Links.** A link is a target and a title on a range of runs;
-  neighbouring runs with an equal link are one link, as in 5.6.
+  neighboring runs with an equal link are one link, as in 5.6.
 - **Paragraphs.** A paragraph has a style; its direct formatting
   (`.paragraph`) can be kept as an automatic paragraph style based on the
   named one. Named paragraph styles are `.styledef`: a name, the style it

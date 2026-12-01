@@ -2,7 +2,7 @@
 
 STEAM is a plain-text format for rich text. A STEAM file is the text of a document, one
 paragraph per line, with formatting directives on lines of their own. Any text editor can
-read and change it, and a word processor can keep everything it knows in it: fonts, colours,
+read and change it, and a word processor can keep everything it knows in it: fonts, colors,
 styles, links, tables and pictures.
 
 - **Specification:** [Documents/steam-document-format.md](Documents/steam-document-format.md),
@@ -47,7 +47,7 @@ Appendix B of the specification is a complete example that uses every directive.
 - **Human-readable and editable** in any text editor.
 - **Easy to get the plain text out:** skip the lines that start with a single period, undo
   the two escapes, and the text is what is left.
-- **Rich:** fonts, colours, paragraph, character and table styles, links, anchors, tables,
+- **Rich:** fonts, colors, paragraph, character and table styles, links, anchors, tables,
   pictures, borders, page styles and breaks, form fields, a table of contents, and the
   document's title, author and language.
 - **Self-contained:** pictures and style definitions are inside the file.
