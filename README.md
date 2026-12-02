@@ -40,7 +40,8 @@ This is a heading and three paragraphs:
 - A text line that begins with a period is written with **two**, so the last paragraph is
   ".and a paragraph that begins with a period."
 
-Appendix B of the specification is a complete example that uses every directive.
+Appendix B of the specification is a complete example in three files, a report, its stylesheet
+and a chapter it includes, which between them use every directive.
 
 ## Goals
 

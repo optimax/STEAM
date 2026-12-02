@@ -1,7 +1,7 @@
 # STEAM: Simple Text Embedding Advanced Markup
 
-**Format specification, version 2.0** · 2026-09-19 · canonical file
-extension `.steam`
+**Format specification, version 2.0** · 2026-09-19. Canonical file
+extension: `.steam`.
 
 STEAM is a plain-text format for rich text. A STEAM file is the text of a
 document, one paragraph per line, with formatting directives on lines of
@@ -18,13 +18,13 @@ their own. This document specifies the format completely.
    `.styledef`, `.charstyledef`, `.tablestyledef`, `.title`, `.author`,
    `.organization`, `.keywords`, `.language` and `.comment`, `.documentstyle`,
    `.border`, `.anchor`, `.horizontalrule`, `.include`, `.styles`, `.pagebreak`,
-   `.pagestyle`, `.input`, `.tableofcontents`
+   `.pagestyle`, `.input` and `.value`, `.tableofcontents`
 6. Reading defensively
 7. Security considerations
 8. Compatibility with version 1.0, the original description
 - Appendix A. Grammar summary
 - Appendix B. A complete example
-- Appendix C. Notes for Editor Apps (informative)
+- Appendix C. Notes for editor applications (informative)
 
 ---
 
@@ -52,8 +52,8 @@ place where it differs from version 1.0.
 
 - **Human-readable and editable** in any text editor.
 - **Easy to get the plain text out.** Skip the lines that start with a
-  period, undo two small escapes (section 2.5), and the text is what is
-  left.
+  single period, undo two small escapes (section 2.5), and the text is what
+  is left.
 - **Rich.** It can hold everything a word processor keeps: fonts, colors,
   styles, links, tables, pictures.
 - **Self-contained.** Pictures and style definitions are inside the file.
@@ -70,7 +70,10 @@ RFC 2119. A *reader* is a program that reads STEAM files and a *writer* one
 that writes them; most programs are both. The *application* is the program
 that reads or writes a file, as distinct from the file itself. Examples are
 shown in `steam` code blocks. In the examples an object sits in a line of
-text where a period is, the character a writer puts there (5.7).
+text where a period is, the character a writer puts there (5.7). The
+syntax of each directive is summarized in a `text` block, with the type of
+each value in place of the value; a long one is wrapped there, but a
+directive is always written on one line (3.1).
 
 ---
 
@@ -94,14 +97,13 @@ valid UTF-8.
 Text MAY contain any Unicode character except the line-ending characters.
 The one control character with a meaning is ESC (U+001B), which the
 original description used to mark objects (section 5.7); a reader accepts
-it there.
+it there. A writer MUST NOT write it.
 
 ### 2.2 Line endings
 
 A line ending is CR LF, LF or CR. **All three are the same.** A file may
 even mix them. A line ending never means anything beyond "this line ends":
-in particular a bare LF is not a soft line break (it was one in the
-original description).
+in particular a bare LF is not a soft line break.
 
 A writer uses one line ending throughout: the file's own when it edits an
 existing file, and the platform's when it creates a new one. The last line
@@ -130,6 +132,16 @@ directive line can therefore never fall in the middle of a paragraph.
   it.
 - A document has at least one paragraph: an empty file is one empty
   paragraph.
+
+```steam
+.steamdoc v2.0
+First paragraph.
+
+Third paragraph, after an empty one.
+```
+
+This document has three paragraphs, and the second is empty. The
+`.steamdoc` line is a directive, not a paragraph.
 
 ### 2.5 Escapes in text lines
 
@@ -187,8 +199,20 @@ continuation mark).
 
 A line that continues a paragraph is a text line like any other: a period
 at its start is doubled (2.5.1), and a line that begins with a single
-period is not a continuation but a directive (see section 6 for how a
-reader recovers).
+period is not a continuation but a directive (section 6 says how a reader
+recovers). A paragraph that ends with a line break is written with an empty
+line after the one with the backslash. That empty line is the paragraph's
+last line, and adds nothing to its text.
+
+```steam
+Signed,\
+
+The next paragraph.
+```
+
+These are two paragraphs: `Signed,` followed by a line break, and
+`The next paragraph.`. The empty line belongs to the first paragraph; it is
+not an empty paragraph of its own.
 
 #### 2.5.3 Nothing else is escaped
 
@@ -258,12 +282,16 @@ A directive line has the form
   parameters. The original form, an equals sign (`.style=Heading 1`), is
   also accepted anywhere, with or without spaces around it. Writers use a
   single space.
-- **Parameters.** Every directive takes either one *positional value* or a
-  list of *keyed parameters*:
-  - `.steamdoc`, `.style` and `.end` take one positional value. The whole
-    rest of the line, trimmed, is the value.
+- **Parameters.** A directive takes one *positional value*, an *inert
+  text*, or a list of *keyed parameters*:
+  - `.steamdoc`, `.style` and `.end` take one positional value: the rest of
+    the line, commas and all (*Positional values*, below).
+  - `.title`, `.author`, `.organization`, `.keywords`, `.language`,
+    `.comment` and `.value` take an inert text, the rest of the line as it
+    stands (5.13, 5.22).
   - Every other directive takes keyed parameters, `Key=Value`, separated by
-    commas.
+    commas. `.include` and `.styles` have one key, `Source`, which may be
+    left out (5.18).
 - **Keys.** A letter followed by letters, digits and underscores. Keys are
   not case-sensitive.
 
@@ -314,12 +342,59 @@ comma and so are quoted: the second wraps a value that holds double quotes
 in single quotes, the third holds both kinds and so doubles the double
 quote it wraps in, and the fourth is a URL with a comma in it.
 
+#### Positional values
+
+The value of `.steamdoc`, `.style` and `.end` is the rest of the line after
+the separator. A reader reads it in two steps:
+
+1. It removes the spaces and tabs at both ends.
+2. If what is left begins with `"` or `'`, and the closing quote of the same
+   kind (the first one that is not doubled) is its last character, it is a
+   quoted value: the value is what stands between the quotes, with each
+   doubled quote made one. Otherwise what is left is the value as it
+   stands: commas, equals signs and quote characters are all part of it.
+
+A comma never ends a positional value, so it needs no quotes to hold one.
+A quote with no closing quote, or with anything after its closing quote, is
+not a quote: it is part of the value, as in section 6.
+
+A writer quotes a positional value by the same rule as any other value: when
+it contains a comma, starts or ends with a space or tab, or starts with a
+quote character. A reader does not need the quotes for a comma. A writer
+writes them anyway, so that one rule decides when to quote every value.
+
+Each of these lines, read on its own:
+
+```steam
+.style Body, indented
+.style "Body, indented"
+.style Bob's style
+.style 'Say "hi"'
+.style "Say ""hi"""
+.style " Indented "
+.style "Draft" copy
+.style "Unfinished
+```
+
+- The first two both name the style `Body, indented`. The second is how a
+  writer writes it.
+- The third is a bare value with an apostrophe in it: a quote character is
+  special only at the start of a value.
+- The fourth and fifth both name the style `Say "hi"`.
+- The sixth keeps a space at each end of `Indented`, because quotes hold
+  them.
+- The last two are not quoted values. One has text after its closing quote
+  and the other has no closing quote, so each is taken as it stands, quote
+  characters and all: `"Draft" copy` and `"Unfinished`.
+
 #### The original quoted form
 
 The original description wrote each parameter as one quoted string that
 holds the whole pair. A reader MUST accept it: a quoted string in the place
 of a parameter, with no key of its own, is read as `Key=Value`, split at
-its first equals sign. A writer MUST NOT write it.
+its first equals sign. (One with no equals sign in it is a value with no
+key, which only `.include` and `.styles` can use, 5.18.) A writer MUST NOT
+write it.
 
 ```steam
 .attribute="Offset=40","Length=11","FontStyle=B"
@@ -335,13 +410,16 @@ These two lines mean the same.
   saving the file does not lose it).
 - An unknown directive is kept (section 3.4). A known directive that is
   missing a required key, or has a value that does not fit its type, is
-dealt with as section 6 describes.
+  dealt with as section 6 describes.
+- A value with no key is the `Source` of `.include` and `.styles` (5.18).
+  In any other directive a reader ignores it, and SHOULD keep it, as it
+  does a key it does not know.
 
 ### 3.2 Types of value
 
 - **Text**: any value.
 - **Name**: text, compared case-insensitively (the same letters in any case
-  are the same name). Used for styles and picture IDs.
+  are the same name). Used for the names of styles, pictures and anchors.
 - **Integer**: whole decimal digits, optionally signed: `0`, `12`, `-3`.
 - **Number**: an integer, or one with a decimal point: `1.5`, `0.75`. The
   point is always `.`, whatever the reader's locale, and there are no
@@ -354,14 +432,15 @@ dealt with as section 6 describes.
   seconds, and a space in place of the `T`.
 - **Length**: a number, optionally followed directly by a unit: `px` (a
   device-independent pixel, 1/96 inch), `pt` (1/72 inch), `in`, `cm` or
-  `mm`. Without a unit the length is in `px`, except for `FontSize`, which
-  is in `pt`, as in the original files.
+  `mm`. Without a unit the length is in `px`, except for the sizes of
+  fonts, `FontSize`, `HeaderFontSize` and `FooterFontSize`, which are in
+  `pt`.
 - **Thickness**: one length (all four sides) or four lengths (left, top,
   right, bottom), separated by spaces: `4`, `0 4 0 4`.
 - **Color**: one of the following, without regard to case:
   - `#RRGGBB` or `#AARRGGBB`, hexadecimal; the alpha is first and `FF` is
     opaque. Writers use this form.
-  - `$00BBGGRR`, the Delphi form used by files of version 1.0: a dollar sign
+  - `$00BBGGRR`, the Delphi/Pascal form used by files of version 1.0: a dollar sign
     and hexadecimal digits, of which the last six are blue, green and red;
     any digits before them are ignored.
   - A color name of HTML and CSS (`Red`, `Navy`, `Yellow`, `Fuchsia`,
@@ -372,6 +451,23 @@ dealt with as section 6 describes.
 - **Enumeration**: one of a fixed set of words, in any case.
 
 A value that does not fit its type is ignored as if the key were missing.
+
+```steam
+.paragraph Margin=0.5in 6pt 0 6pt, FirstLineIndent=-18, LineSpacing=2.5
+.attribute Offset=0, Length=3, FontSize=14, FontColor=$000000FF
+.attribute Offset=5, Length=4, FontColor=#800000FF, Italic=true
+.attribute Offset=14, Length=4, BackColor=Yellow, FontSize=big
+Red, blue and gold.
+```
+
+The left margin is half an inch (48 px), the top and bottom margins 6 points
+(8 px) and the right one 0; the first line hangs 18 px to the left of the
+others, and 2.5 px of extra space falls below every line. `Red` is 14
+points, with no unit because `FontSize` is in points, and red, because the
+Delphi form puts blue first and red last. `#800000FF` is a blue at half
+opacity, because the alpha comes first, and `true` is a boolean in any case.
+`FontSize=big` does not fit its type, so `gold` keeps the size of its
+paragraph, and has only its yellow shading.
 
 **`Inherit`.** In a style definition (`.styledef`, 5.10, and `.charstyledef`,
 5.11), any key of a text or paragraph property (4.1, 4.2) may have the value
@@ -385,27 +481,32 @@ so on say it of each. Elsewhere `Inherit` does not fit, and is ignored.
 
 ### 3.3 What a directive applies to
 
-Directives come in five kinds.
+Directives come in six kinds.
 
-- **Document directives**, `.steamdoc` and `.producer`, describe **the file
-  itself**: the version of STEAM it is written in and the programs that
-  wrote it. They do not attach to a paragraph. `.steamdoc` must be the
-  first line of the file; `.producer` entries follow it (5.1, 5.2).
+- **Document directives**, `.steamdoc`, `.producer`, `.title`, `.author`,
+  `.organization`, `.keywords`, `.language` and `.comment`, describe **the
+  file itself**: the version of STEAM it is written in, the programs that
+  wrote it, and what the document says about itself. They do not attach to
+  a paragraph. `.steamdoc` must be the first line of the file (5.1); a
+  writer writes the others after it, and a reader accepts them anywhere
+  between paragraphs (5.2, 5.13).
 - **Paragraph directives**, `.style`, `.paragraph`, `.attribute`, `.link`,
-  `.object`, `.horizontalrule`, `.pagebreak`, `.input`, `.border` and `.anchor`,
-  describe **the next paragraph**: the first paragraph that starts after them. Any number of
-  them, in any order, may precede a paragraph. The order matters only
-  where ranges overlap (below). A `.style` goes on, too: the paragraphs
-  after its own that have none have its style, until the next `.style`
-  (5.3).
-- **`.table`** describes **the next several paragraphs**: Columns × Rows of
-  them, the table's cells.
+  `.object`, `.horizontalrule`, `.pagebreak`, `.input`, `.border` and
+  `.anchor`, describe **the next paragraph**: the first paragraph that
+  starts after them. Any number of them, in any order, may precede a
+  paragraph. The order matters only where ranges overlap (below). A
+  `.style` goes on, too: the paragraphs after its own that have none have
+  its style, until the next `.style` (5.3). The `.value` lines directly
+  after an `.input` of kind `TextArea` are part of it, not directives of
+  their own (5.22).
+- **`.table`** describes **the next several cells**: Columns × Rows of
+  them, each the next paragraph or, in its place, a table of its own (5.9).
 - **Definitions**, `.image`, `.styledef`, `.charstyledef`,
-  `.tablestyledef`, `.documentstyle` and `.pagestyle`, describe **the document**. They
-  do not attach to a paragraph, they may appear anywhere between paragraphs
-  (even after the place that uses them, and even between a paragraph
-  directive and its paragraph), and they do not change which paragraph the
-  pending directives belong to.
+  `.tablestyledef`, `.documentstyle` and `.pagestyle`, describe **the
+  document**. They do not attach to a paragraph, they may appear anywhere
+  between paragraphs (even after the place that uses them, and even between
+  a paragraph directive and its paragraph), and they do not change which
+  paragraph the pending directives belong to.
 - **Includes**, `.include` and `.styles`, stand for **the entries of
   another file**, which are read in their place (5.18, 5.19).
 - **`.tableofcontents`** stands for **paragraphs made of the document's
@@ -427,12 +528,13 @@ ranges. Where two set the same property at the same position, the one that
 comes **later in the file** wins, property by property.
 
 ```steam
-.attribute Offset=0, Length=10, FontColor=Red
-.attribute Offset=5, Length=10, FontColor=Blue, FontStyle=B
+.attribute Offset=0, Length=15, FontColor=Red
+.attribute Offset=10, Length=9, FontColor=Blue, FontStyle=B
 The quick brown fox jumps.
 ```
 
-Positions 0 to 4 are red; positions 5 to 14 are blue and bold.
+`The quick ` (positions 0 to 9) is red, and `brown fox` (10 to 18) is blue
+and bold. On `brown` both ranges set the color, and the later one wins.
 
 **`.style` more than once** before a paragraph: the last wins.
 **`.paragraph` more than once**: they combine, and the later wins where
@@ -459,9 +561,9 @@ Introduction
 ```
 
 A future directive that carries lines of data MUST begin every one of them
-with a period, as `.image` does (3.5). Then an older reader sees those
-lines as (unknown) directive lines and keeps them, rather than mistaking
-them for paragraphs.
+with a single period, as `.image` does (3.5), and never with two. Then an
+older reader sees those lines as (unknown) directive lines and keeps them,
+rather than mistaking them for paragraphs.
 
 ### 3.5 Blocks
 
@@ -477,22 +579,41 @@ In this version there is one, `.image` (5.8).
 
 ### 3.6 The longhand of a directive
 
-A directive that takes keys can also be written as an `.attribute` whose
-`Type` key names it, with the same other keys:
+Most directives that take keys can also be written as an `.attribute` whose
+`Type` key names the directive, without its period and in any case, with
+the same other keys:
 
-```text
-.attribute Type=Border, Side=B, Width=2
+```steam
+.attribute Type=Border, Side=B, Thickness=2
+.border Side=B, Thickness=2
 ```
 
-is `.border Side=B, Width=2`. This holds for `.paragraph`, `.link`,
-`.object`, `.table`, `.styledef`, `.charstyledef`, `.tablestyledef`,
-`.documentstyle`, `.pagestyle`, `.border`, `.anchor`, `.horizontalrule`, `.pagebreak` and
-`.input` (which are themselves shorthands of an `.object`, 5.17, 5.20 and 5.22), `.include`
-and `.styles`. The
-shorthand
-is more specific, and a writer writes it. An `.attribute` whose `Type`
-names anything else is an `.attribute` like any other (and, with no
-`Offset` and `Length`, one that cannot be used: it is kept, 3.4).
+These two lines mean the same. The longhand is the directive in every way:
+it applies to what the shorthand applies to (3.3), and may stand wherever
+the shorthand may. The shorthand is more specific, and a writer writes it.
+
+These directives have a longhand: `.paragraph`, `.link`, `.table`,
+`.styledef`, `.charstyledef`, `.tablestyledef`, `.documentstyle`,
+`.pagestyle`, `.border`, `.anchor`, `.horizontalrule`, `.pagebreak`,
+`.input`, `.include`, `.styles` and `.tableofcontents`. Three directives
+that take keys have none:
+
+- `.object`, because its own `Type` key, the kind of object, would clash
+  with the longhand's. In `.attribute Type=Object, Offset=3, Type=Image`
+  the last `Type` wins (3.1), so the line names no directive that has a
+  longhand. The objects that have a shorthand of their own have a longhand
+  through it: `.attribute Type=HorizontalRule` is `.horizontalrule` (5.17),
+  and the same holds for `.pagebreak` (5.20) and `.input` (5.22).
+- `.producer`, which has its own place in the file and rules of its own
+  (5.2).
+- `.image`, which opens a block (3.5).
+
+In the longhand of `.include` and `.styles`, the path is written with its
+key, `Source=`: only the shorthand takes a value with no key (5.18).
+
+An `.attribute` whose `Type` names anything else is an `.attribute` like
+any other (and, with no `Offset` and `Length`, one that cannot be used: it
+is kept, 3.4).
 
 ---
 
@@ -501,6 +622,30 @@ names anything else is an `.attribute` like any other (and, with no
 Formatting is described with named **properties**. The same names are used
 by every directive that formats something, so that a style is a named
 bundle of the properties that direct formatting uses.
+
+**How keys are named.** The keys of every directive follow a few rules, so
+that one can be guessed from another:
+
+- **Aligning is `Align`**: a paragraph's `Align`, the place of a table and
+  of the text in a wider space (`.table` and `.documentstyle` `Align`),
+  `HeaderAlign` and `FooterAlign`, and an object's `VerticalAlign`.
+- **`Width` and `Height` are the size of a box** (a picture, a check box, a
+  field, a table, the text), and **a line has a `Thickness`**: a rule's
+  `Thickness`, a border's `BorderThickness`, and the lines of a table's
+  grid, `ColumnLineThickness` and `RowLineThickness`.
+- **`ColumnAlign` and `ColumnWidth` are lists** that give each column of a
+  table, from the left, the `Align` or the `Width` they are named after
+  (5.9). (A table style's `ColumnLineThickness` is not a list: it is the
+  thickness of every line between two columns.)
+- **The keys of `.border` are the paragraph's `Border` properties** without
+  the word `Border`: `Thickness`, `Color` and `Style` (5.15).
+- **A key that applies a style** ends in `Style` after the kind of style it
+  names: `CharStyle`, `TableStyle`, `CellStyle`, `HeaderCellStyle`. (A
+  style's `BasedOn` and `Next` name other styles, but apply none.
+  `FontStyle`, `BorderStyle` and a border's `Style` say how text or a line
+  looks; they name no style.)
+- **Every size is a length** (3.2), with the unit it is in when it has
+  none: points for the size of a font, pixels for the rest.
 
 ### 4.1 Text properties
 
@@ -535,13 +680,27 @@ where they describe the paragraph's text.
   language tag (BCP 47: `en-US`, `fr-FR`, `sr-Latn-RS`), for checking its
   spelling. Text is in the language of its range (`.attribute`, or its
   character style), else in its paragraph's (`.paragraph`, or its style),
-  else in the document's (`.language`, 5.13). `Inherit` outside a style
-  definition is no language, and is ignored.
+  else, in a paragraph that an included file brings, in that file's
+  (`.language`, 5.18), and else in the document's (`.language`, 5.13).
+  `Inherit` outside a style definition is no language, and is ignored.
 - `FontCharset` (integer): from the original files, where it tells the code
   page of a run of text. Text is Unicode now, so a reader ignores it and a
   writer does not write it.
 - `CharStyle` (name): the character style to apply. Only `.attribute` has
   it.
+
+```steam
+.attribute Offset=10, Length=1, Script=Subscript
+.attribute Offset=29, Length=1, Script=Superscript
+.attribute Offset=36, Length=7, Language=fr-FR, Italic=True
+.attribute Offset=47, Length=6, Underline=True, UnderlineColor=Red
+Water is H2O, the area is 3 m2, and déjà vu is French.
+```
+
+The `2` of `H2O` is lowered and the `2` of `m2` raised, both drawn smaller.
+`déjà vu` is italic and in French, so a spelling checker checks it as
+French. `French` has a red underline, under text of the paragraph's own
+color.
 
 ### 4.2 Paragraph properties
 
@@ -554,8 +713,12 @@ then the border, then the padding, then the text.
   right margins are what a word processor calls the indents; the top and
   bottom margins are the space before and after.
 - `Padding` (thickness): the space between the border and the text.
-- `BorderThickness` (thickness) and `BorderColor` (color): the border. It
-  takes its space whatever its color.
+- `BorderThickness` (thickness), `BorderColor` (color) and `BorderStyle`
+  (enumeration: `Solid`, `Dashed`, `Dotted` or `Double`): the border. Its
+  thickness may differ from side to side, but it has one color and one
+  style all around. It takes its space whatever its color or style. Where
+  nothing sets a style, it is `Solid`, and an application that cannot draw
+  a style draws it solid.
 - `FirstLineIndent` (length): how far the first line starts to the right of
   the others; negative makes a hanging indent.
 - `LineSpacing` (length): extra space below every line, in addition to the
@@ -590,6 +753,30 @@ then the border, then the padding, then the text.
 An application that does not support a property keeps it in the file and
 ignores its effect.
 
+```steam
+.styledef Name=List Bullet, Margin=24 4 0 4, CollapseMargins=True, ListKind=Bullet
+.styledef Name=List Number, BasedOn=List Bullet, ListKind=Number
+.styledef Name=Code, FontName=Consolas, BackColor=#F3F4F6, Padding=8 6 8 6, CollapsePadding=True
+.style List Bullet
+Apples
+Pears
+.style List Number
+Wash the fruit.
+Cut it.
+.style Code
+for fruit in basket:
+    cut(fruit)
+```
+
+`Apples` and `Pears` are marked `●`, in the 24 pixels of their left
+margin. `Wash the fruit.` is numbered `1.` and `Cut it.` `2.`: each is
+numbered in the run of `List Number` paragraphs that it ends, so a
+paragraph of another style between them would start the count again. The
+items of each list stand close together, with 4 pixels above and below the
+list as a whole (`CollapseMargins`). The two lines of code are two
+paragraphs in one shaded box, padded only around the pair
+(`CollapsePadding`); the second keeps its leading spaces (2.5.3).
+
 ### 4.3 How properties combine
 
 What a stretch of text finally looks like is decided in layers, from the
@@ -608,6 +795,26 @@ by property:
 
 A property that no layer sets is the application's default. A style leaves
 out a key to inherit it; nothing is written just to spell a default.
+
+```steam
+.styledef Name=Note, FontColor=Gray, FontStyle=I
+.charstyledef Name=Hyperlink, FontColor=Blue, FontStyle=U
+.charstyledef Name=Key, FontStyle=B, Italic=False
+.style Note
+.paragraph FontColor=Black
+.link Offset=4, Length=5, Target=#setup
+.attribute Offset=4, Length=5, CharStyle=Key
+.attribute Offset=4, Length=1, FontColor=Red
+See Setup first.
+```
+
+- `See ` and ` first.` are italic (layer 2, the style `Note`) and black
+  (layer 3, the `.paragraph`, over the style's gray).
+- `etup` is blue and underlined (layer 4, the link's `Hyperlink`, over the
+  black), and bold and upright (layer 5, the character style `Key`, over
+  the style's italic).
+- `S` is all that `etup` is, but red (layer 6, the range's own color, over
+  the link's blue).
 
 ---
 
@@ -698,10 +905,9 @@ alone.
 
 The entries follow `.steamdoc`, and the document's `.title`, `.author`,
 `.organization`, `.keywords`, `.language` and `.comment` lines if it has any
-(5.13). A
-reader accepts them anywhere between paragraphs (like a definition, they
-belong to the document, not to a paragraph), and a writer that updates them
-gathers them there.
+(5.13). A reader accepts them anywhere between paragraphs (like a
+definition, they belong to the document, not to a paragraph), and a writer
+that updates them gathers them there.
 
 ```steam
 .steamdoc v2.0
@@ -738,12 +944,11 @@ A paragraph with no `.style` has the style in effect: what the last
 paragraph before it, outside a table, leaves, which is its style's `Next`
 when the style names one and its style when it does not; or the
 document's default style (5.10) before the first. A reader keeps the style
-in effect as it goes, and a
-writer writes `.style` only where the style changes: not again for a
-paragraph whose style is the one in effect, and `.style *` where a paragraph
-goes back to the default style (5.10). If the name is not defined
-by the file or the application, the paragraph looks like the default style
-and a reader SHOULD keep the name. A table's cells have styles of their own
+in effect as it goes, and a writer writes `.style` only where the style
+changes: not again for a paragraph whose style is the one in effect, and
+`.style *` where a paragraph goes back to the default style (5.10). If the
+name is not defined by the file or the application, the paragraph looks
+like the default style and a reader SHOULD keep the name. A table's cells have styles of their own
 and do not change the style in effect (5.9). What an `.include` brings is
 read in its place (5.18), so the style in effect goes into it and comes out
 of it as it would through the same lines.
@@ -757,8 +962,30 @@ This is the original form, and so is the next.
 Second level
 ```
 
-A style name that contains a comma has to be quoted:
-`.style "Body, indented"`.
+A style name needs no quotes for a comma in it: `.style Body, indented`
+names the style `Body, indented`. A writer quotes it all the same,
+`.style "Body, indented"`, by the rule for every value (3.1).
+
+```steam
+.styledef Name=Heading 1, Next=*, FontSize=20, OutlineLevel=1
+.styledef Name=Code, FontName=Consolas
+.style Heading 1
+Introduction
+This paragraph has the default style, the heading's Next.
+So has this one: the style in effect goes on.
+.style Code
+x = 1
+y = 2
+.style *
+Back to the default style.
+```
+
+`Introduction` is the only paragraph in `Heading 1`. The two after it have
+no `.style`, and have the default style: the first because it is the
+heading's `Next`, the second because the style in effect goes on. `Code`
+names no `Next`, so both lines of code are in it, until `.style *`. This is
+how a writer writes these paragraphs: a `.style` only where the style
+changes.
 
 ### 5.4 `.paragraph`
 
@@ -772,7 +999,8 @@ style defaults".
 ```
 
 Keys: any paragraph property (4.2) and any text property (4.1) except
-`CharStyle`. All are optional; the ones left out come from the style.
+`CharStyle` and `Script`. All are optional; the ones left out come from the
+style.
 
 ```steam
 .paragraph Align=Center, Margin=24 0 0 0, BackColor=#FFF8E1
@@ -820,14 +1048,12 @@ Makes a range of the next paragraph a hyperlink.
 - **Offset**, **Length** (integers, required): the range, as in 5.5.
 - **Target** (text, required): what the link points at: a URL, a file
   path, an identifier. The format does not interpret it, and the
-  application decides what activating the link means; but a target that
-  starts with `#` names an anchor of the same document (5.16), a file path
-  that is not absolute is taken from the folder of the document, and
-  `file.steam#name` is the anchor `name` of that file. An application MAY
-  take a `#name` that no anchor of the document has to the heading whose
-  text gives that name, as GitHub names headings: lower case, spaces as
-  hyphens, most punctuation left out, so that `#getting-started` is the
-  heading "Getting Started".
+  application decides what activating the link means, with these
+  exceptions. A target that starts with `#` names a place in the same
+  document: the anchor of that name (5.16) if the document has one, or else
+  the heading of that name (*Heading names*, below). A file path that is
+  not absolute is taken from the folder of the document, and
+  `file.steam#name` is the place `name` of that file, found the same way.
 - **Title** (text, optional): a description, such as a tooltip.
 
 A link is independent of formatting: bold or colored text inside it,
@@ -855,6 +1081,51 @@ doubled because the line begins with one: 2.5.1.)
 ..
 ```
 
+**Heading names.** A heading is a paragraph whose style gives it an outline
+level of 1 or more (4.2). Every heading has a name made from its text, so
+that a link can go to it without an anchor. A reader makes the name from
+the heading's decoded text (2.6), in four steps:
+
+1. It leaves out the characters that hold objects' places (5.7), and
+   removes the white space at both ends.
+2. It turns every letter into lower case, by the default lower-case mapping
+   of the Unicode Standard.
+3. It leaves out every character that is not a letter, a combining mark, a
+   digit or other number, a connecting punctuation mark such as `_`, a
+   hyphen (`-`), or white space. Letters of every script are kept:
+   `Déjà vu` gives `déjà-vu`.
+4. It turns each white-space character that is left (a space, a tab, a
+   line break) into a hyphen, one for one.
+
+A reader names the headings in the document's order. A heading whose name
+an earlier heading already has gets `-1` added to it, or `-2`, `-3` and so
+on: the first number that gives a name no earlier heading has. Names are
+compared without regard to case, as anchors' are, and where an anchor and a
+heading have the same name, a link goes to the anchor.
+
+```steam
+.link Offset=8, Length=3, Target=#qa-whats-new
+.link Offset=21, Length=11, Target=#getting-started-1
+See the Q&A, and the setup steps.
+.style Heading 1
+Getting Started
+.style Heading 2
+Q&A: what's new?
+.style Heading 3
+Getting started
+```
+
+The first heading is named `getting-started`. The second is named
+`qa-whats-new`, because its ampersand, colon, apostrophe and question mark
+are left out. The third would be `getting-started` too, which the first
+already has, so it is named `getting-started-1`, and the second link goes to
+it. A link to `#Getting-Started` goes to the first heading, because case
+does not matter.
+
+A heading's name changes when its text does, and a link to the old name
+then goes nowhere. A link that has to survive edits to its heading goes to
+an anchor instead (5.16).
+
 ### 5.7 `.object`
 
 Places an object in the next paragraph.
@@ -880,9 +1151,10 @@ covers it with no extra syntax, and it counts in every `Offset`.
 
 - **Offset** (integer, required): the position of the placeholder.
 - **Type** (name, required): the kind of object. `Image`, `CheckBox`,
-  `HorizontalRule` and `PageBreak` are defined here (below). Any other type is defined by
-  the application; a reader that does not know a type keeps the directive
-  and its keys, and shows the object as a labeled placeholder.
+  `HorizontalRule`, `PageBreak` and `Input` are defined here (below). Any
+  other type is defined by the application; a reader that does not know a
+  type keeps the directive and its keys, and shows the object as a labeled
+  placeholder.
 - **ID** (text): for an image, the picture to show (5.8); for another type,
   whatever the application says.
 
@@ -935,9 +1207,11 @@ whose type the application defines.
 A check box in the line: a control that is either checked or not, such as
 the one a task list item begins with.
 
-- **Checked** (boolean, or `Unknown`): whether the box is checked; `False`
-  if the key is left out. `Unknown` is neither: a form's box not answered
-  yet (5.22). A writer always writes it, so that the state is plain to read.
+- **Checked** (boolean, or `Unknown`; default `Unknown`): whether the box is
+  checked. `Unknown` is neither checked nor unchecked: a box not answered
+  yet, such as a form's box that no one has filled in (5.22). A key left
+  out, or a value that is none of these, is `Unknown`. A writer always
+  writes it, so that the state is plain to read.
 - **Name** (text): what a form's box is called (5.22); a box without one is
   not a form's (a task list's, say).
 - **Width**, **Height** (lengths): the size the box is laid out at. By
@@ -958,9 +1232,12 @@ state the next time it writes the file.
 ```
 
 A form's check box is the same object written as `.input Kind=CheckBox`
-(5.22): `.input Kind=CheckBox, Name=Agree, Value=True` and
-`.object Type=CheckBox, Name=Agree, Checked=True` are one box, and either may
-be written. A writer writes a box in the form it was read in.
+(5.22). Its `Value` is the box's `Checked`, with the same default,
+`Unknown`. `.input Kind=CheckBox, Name=Agree, Value=True` and
+`.object Type=CheckBox, Name=Agree, Checked=True` are one box, checked;
+`.input Kind=CheckBox, Name=Agree` and `.object Type=CheckBox, Name=Agree`
+are one box, not answered yet. Either form may be written, and a writer
+writes a box in the form it was read in.
 
 #### Type `HorizontalRule`
 
@@ -972,6 +1249,12 @@ which a writer writes, and says what its keys are.
 A page break: what follows it starts a new page, where the document is laid out on pages.
 `.pagebreak` (5.20) is its shorthand, which a writer writes.
 
+#### Type `Input`
+
+A form field: a box to type in, or a list to choose from, or a check box.
+`.input` (5.22) is its shorthand, which a writer writes, and says what its
+keys are.
+
 ### 5.8 `.image` and `.end`
 
 Defines a picture, with its data inside the file, so that the file is
@@ -979,8 +1262,8 @@ self-contained. It is a block (3.5).
 
 ```text
 .image ID=name, Type=name, Name=text
-.base64 data
-.base64 data
+.<base64 data>
+.<base64 data>
 .end Image
 ```
 
@@ -996,8 +1279,8 @@ The **data** is the picture file's bytes in base64 (the standard alphabet
 of RFC 4648, `=` padding), on the lines between `.image` and `.end Image`.
 **Every data line begins with a period**, followed by a piece of the base64
 text. Because of the period, the rule for getting the plain text (2.7)
-stays "skip the lines that start with a period", and a data line can never
-be taken for a paragraph. A writer breaks the data into lines of 76
+stays "skip the lines that start with a single period", and a data line can
+never be taken for a paragraph. A writer breaks the data into lines of 76
 characters (after the period); a reader accepts any line length and ignores
 white space in the data. A picture with no data lines is empty and is shown
 as a placeholder.
@@ -1022,33 +1305,34 @@ The next example is a real 8 × 8 PNG:
 
 ### 5.9 `.table`
 
-Says that the next paragraphs are the cells of a table.
+Says that what follows is a table: its cells, each a paragraph or another
+table.
 
 ```text
-.table Columns=n, Rows=n, HeaderRows=n, Style=name, HeaderCellStyle=name, CellStyle=name,
-       ColumnAlignments=list, ColumnWidths=list, Width=width, Alignment=word
+.table Columns=n, Rows=n, HeaderRows=n, TableStyle=name, HeaderCellStyle=name, CellStyle=name,
+       ColumnAlign=list, ColumnWidth=list, Width=width, Align=word
 ```
 
-(The parameters are written on one line.)
-
-A table is a fixed grid in which **every cell is one paragraph**. The next
-Columns × Rows paragraphs after the directive are its cells, in row order:
-the first row left to right, then the second, and so on.
+A table is a fixed grid in which **every cell is one paragraph, or one
+table**. The next Columns × Rows cells after the directive are its cells,
+in row order: the first row left to right, then the second, and so on. Each
+cell is the next paragraph, or, where a `.table` stands in its place, that
+whole table (*A table in a cell*, below).
 
 - **Columns** (integer, at least 1, required) and **Rows** (integer, at
   least 1, required): the size of the grid.
 - **HeaderRows** (integer, `0` to Rows; default `1`): how many rows, from
   the top, are header rows.
-- **Style** (name): the table style (5.12). By default, the application's.
+- **TableStyle** (name): the table style (5.12). By default, the application's.
 - **HeaderCellStyle**, **CellStyle** (names): the paragraph style of a cell
   in a header row, and in a body row, when the cell has no `.style` of its
   own. By default, the default style (5.10), which `*` names.
-- **ColumnAlignments** (list of `None`, `Left`, `Center`, `Right`,
+- **ColumnAlign** (list of `None`, `Left`, `Center`, `Right`,
   `Justify`): one per column, from the left. A column aligned `None` (and a
   missing one) has no alignment of its own: the paragraphs in it keep their
   own `Align`. Any other alignment replaces the `Align` of the paragraphs in
   it.
-- **ColumnWidths** (list of lengths, shares, or `auto`): one per column. A
+- **ColumnWidth** (list of lengths, shares, or `auto`): one per column. A
   fixed width is a length. A share is a number and `*` (`2*`, `1.5*`): the
   columns that are not fixed share the width the fixed ones leave in
   proportion to their shares; `auto` (and a missing entry) is one share,
@@ -1061,13 +1345,13 @@ the first row left to right, then the second, and so on.
   table style's left and right margins (5.12). Either way the table is
   never wider than that width. Without it (the default), the table is as
   wide as that width.
-- **Alignment** (`Left`, `Center` or `Right`; default `Left`): where the
+- **Align** (`Left`, `Center` or `Right`; default `Left`): where the
   table stands in that width when it is narrower, because of its Width or
   because its columns have fixed widths that add up to less. `Center` shares
   what is left over between its two sides.
 
 ```steam
-.table Columns=3, Rows=3, HeaderRows=1, Style=Plain, HeaderCellStyle=Table Header, CellStyle=*, ColumnAlignments=Left Right Right, ColumnWidths=auto 80 80
+.table Columns=3, Rows=3, HeaderRows=1, TableStyle=Plain, HeaderCellStyle=Table Header, CellStyle=*, ColumnAlign=Left Right Right, ColumnWidth=auto 80 80
 Item
 Qty
 Price
@@ -1079,26 +1363,96 @@ Pears
 0.95
 ```
 
-- A cell is an ordinary paragraph: it may have its own `.style`,
-  `.paragraph`, `.attribute`, `.object` and `.link` directives before it.
-  An empty line is an empty cell. A line break inside a cell is written as
-  it is in any paragraph (2.5.2); a cell can never hold more than one
-  paragraph.
+- A cell that is a paragraph is an ordinary paragraph: it may have its own
+  `.style`, `.paragraph`, `.attribute`, `.object` and `.link` directives
+  before it. An empty line is an empty cell. A line break inside a cell is
+  written as it is in any paragraph (2.5.2). A cell holds one paragraph or
+  one table, never more.
 - **A table leaves the style in effect (5.3) as it was.** A cell with no
   `.style` has HeaderCellStyle or CellStyle, never the style in effect; a
   cell's `.style` is the cell's alone; and the paragraph after the table
   has the style it would have had without the table.
 - Definitions may stand between cells, as anywhere between paragraphs. A
-  `.table` must not stand inside another table's cells.
-- Raw text extraction (2.7) gives the cells, one per line.
-- Merged cells and nested tables do not exist in this version.
+  `.tableofcontents` may not (5.23).
+- Raw text extraction (2.7) gives the cells that are paragraphs, one per
+  line, those of a table in a cell included.
+- Merged cells do not exist in this version.
+
+```steam
+.style Body
+Before the table.
+.table Columns=2, Rows=3, ColumnWidth=2* 1*, Width=50%, Align=Center
+Task
+Owner
+.link Offset=0, Length=5, Target=plan.steam
+Draft the plan
+.attribute Offset=0, Length=3, FontStyle=B
+Ann\
+and Bob
+.style Table Note
+Review it
+
+After the table.
+```
+
+The table takes half the width of the text, in the middle, and its first
+column is twice as wide as its second. Its first row is its header
+(`HeaderRows` is `1` by default). `Draft` is a link to another file in the
+document's folder, `Ann` is bold, and the cell `Ann and Bob` has a line
+break in it. `Review it` is in `Table Note`, the other cells in the
+default style, and the last cell, an empty line, is empty. `After the
+table.` is in `Body`, the style in effect before the table.
+
+**A table in a cell.** A `.table` that stands where a cell is due starts a
+table that is that cell, and its own cells come next. When they have all
+been read, the table around it goes on with its next cell. Tables nest to
+any depth this way. A table in a cell:
+
+- is laid out in the cell's width, less the cell's padding, as a table is
+  in the text's width: its `Width`, its `Align` and its table style's
+  margins are taken within the cell;
+- has its own header rows, styles and column alignments. The
+  `HeaderCellStyle`, `CellStyle` and `ColumnAlign` of the table around
+  it apply to that table's paragraphs only, not to the table in the cell or
+  to its cells;
+- leaves the style in effect as it was, as any table does.
+
+```steam
+.table Columns=2, Rows=2, ColumnWidth=1* 2*
+Region
+Sales by quarter
+North
+.table Columns=4, Rows=2, TableStyle=Plain, ColumnAlign=Right Right Right Right
+Q1
+Q2
+Q3
+Q4
+10
+12
+15
+11
+After the table.
+```
+
+The outer table has four cells, and the last of them is a table with four
+columns and two rows, whose eight cells come next. The outer table ends
+after them, and `After the table.` is a paragraph of the document again.
+
+A reader MAY limit how deep tables nest, but not to fewer than 8 levels. An
+application that cannot hold a table in a cell, or one nested deeper than
+it goes, shows the cell as the text of that table: the text of its cells,
+with a tab between two cells of a row and a line break between two rows. It
+SHOULD keep the table as it was read, as it keeps an unknown directive
+(3.4): while the cell is not edited, a writer writes the table's lines back
+unchanged. Once the cell has been edited, the cell is a paragraph like any
+other, and the table is gone.
 
 ### 5.10 `.styledef`
 
 Defines a paragraph style.
 
 ```text
-.styledef Name=text, BasedOn=name, Next=name, key=value, ...
+.styledef Name=name, BasedOn=name, Next=name, key=value, ...
 ```
 
 - **Name** (name, required): what `.style` calls it. Unique among paragraph
@@ -1117,9 +1471,9 @@ Defines a paragraph style.
   style based on it that does not say otherwise: by itself, not by its
   parent.
 - Any paragraph property (4.2) and any text property (4.1) except
-  `CharStyle`: the paragraph's look. A key that is left out is inherited
-  from the parent style, but in the definition of a style the application
-  has too, which is laid over the application's (below).
+  `CharStyle` and `Script`: the paragraph's look. A key that is left out
+  is inherited from the parent style, but in the definition of a style the
+  application has too, which is laid over the application's (below).
 
 **The default style.** A document has one default style: the style of a
 paragraph that has no `.style`, and the style that every other style is based
@@ -1151,17 +1505,16 @@ naming the application's style. A writer writes `*` for it in `.style`,
 
 **Styles live in the file.** A file carries the definitions of the styles
 it uses. A writer SHOULD write the definition of every style the document
-refers to (in `.style`, `.table`, `CharStyle` and `Style`, and through
+refers to (in `.style`, `.table`, `CharStyle` and `TableStyle`, and through
 `BasedOn` and `Next`), even one identical to the application's. **The default
 style is the exception**: a writer writes its definition only if the document
 changes it from the application's (a paragraph in it needs no `.style`, and a
-style based on it needs no `BasedOn`). It SHOULD
-also write the styles the user made or changed that nothing refers to: they
-are part of the document, and a writer that drops them loses work. A style
+style based on it needs no `BasedOn`). It SHOULD also write the styles the
+user made or changed that nothing refers to: they are part of the document,
+and a writer that drops them loses work. A style
 the file does not define comes from the application's stylesheet, so a file
-that defines no styles still opens. Names are compared without regard to
-case. The three kinds of style (paragraph, character, table) have separate
-name spaces.
+that defines no styles still opens. The three kinds of style (paragraph,
+character, table) have separate name spaces.
 
 **A file's definition is laid over the application's.** When the file and
 the application both define a style, the file's is used for that document,
@@ -1198,7 +1551,7 @@ stylesheet so laid, not against the built-in styles alone.
 Defines a character style.
 
 ```text
-.charstyledef Name=text, BasedOn=name, key=value, ...
+.charstyledef Name=name, BasedOn=name, key=value, ...
 ```
 
 - **Name** (name, required) and **BasedOn** (name): as in 5.10, in the name
@@ -1229,14 +1582,14 @@ header's bold and shading are just a paragraph style, `HeaderCellStyle`).
 Table styles have no parent.
 
 ```text
-.tablestyledef Name=text, key=value, ...
+.tablestyledef Name=name, key=value, ...
 ```
 
-- **Name** (text, required): what a table's `Style` calls it.
+- **Name** (name, required): what a table's `TableStyle` calls it.
 - **Margin** (thickness): the space outside the table. The left and right
   narrow it; the top and bottom separate it from the paragraphs around it.
-- **OuterBorder** (thickness): the frame around the table.
-- **InnerVerticalLines**, **InnerHorizontalLines** (lengths): the thickness
+- **BorderThickness** (thickness): the frame around the table.
+- **ColumnLineThickness**, **RowLineThickness** (lengths): the thickness
   of the lines between columns and between rows.
 - **BorderColor** (color): the color of the whole grid.
 - **CellPadding** (thickness): the space between a cell's edge and its
@@ -1247,7 +1600,7 @@ application's table style of the same name, which the definition is laid
 over (5.10), or else the application's default.
 
 ```steam
-.tablestyledef Name=Plain, Margin=0 4 0 4, OuterBorder=1, InnerVerticalLines=1, InnerHorizontalLines=1, BorderColor=#D9DCE1, CellPadding=3 1 3 1
+.tablestyledef Name=Plain, Margin=0 4 0 4, BorderThickness=1, ColumnLineThickness=1, RowLineThickness=1, BorderColor=#D9DCE1, CellPadding=3 1 3 1
 ```
 
 ### 5.13 `.title`, `.author`, `.organization`, `.keywords`, `.language` and `.comment`
@@ -1310,23 +1663,25 @@ above; a reader accepts them anywhere between paragraphs.
 
 ### 5.14 `.documentstyle`
 
-How wide the document's text is laid out, and where it sits in a window
-wider than that.
+How wide the document's text is laid out, where it sits in a window wider
+than that, and the colors of what an editor draws over the text: the
+selection and the caret.
 
 ```text
-.documentstyle Width=length, Alignment=Center|Left|Right,
+.documentstyle Width=length, Align=Center|Left|Right,
     SelectionColor=color, SelectionTextColor=color,
     OutlineSelectionColor=color, InsertionLineColor=color, CaretColor=color
 ```
 
-- **Width** (length, or `Auto`): the greatest width of the text. A window
-  narrower than that wins: the text is never scrolled sideways for it.
-  `Auto` lets the text be as wide as the window. It is the width of the
-  text itself: the margins of paragraphs are inside it, and whatever an
-  application draws beside the text (line numbers, say) is outside it. An
-  application may keep it within limits of its own.
-- **Alignment** (`Center`, `Left` or `Right`): where the text sits when
-  the window is wider than it: in the middle, or against one side.
+- **Width** (length, or `Auto`; default `Auto`): the greatest width of the
+  text. A window narrower than that wins: the text is never scrolled
+  sideways for it. `Auto` lets the text be as wide as the window. It is the
+  width of the text itself: the margins of paragraphs are inside it, and
+  whatever an application draws beside the text (line numbers, say) is
+  outside it. An application may keep it within limits of its own.
+- **Align** (`Center`, `Left` or `Right`; default `Center`): where the
+  text sits when the window is wider than it: in the middle, or against one
+  side.
 - **SelectionColor** (a color, as `FontColor`, 4.1): what selected text is
   shown on, under the text. Left out, the application's own.
 - **SelectionTextColor** (a color): what selected text is drawn in, its
@@ -1341,43 +1696,66 @@ wider than that.
 - **CaretColor** (a color): the color of the caret. Left out, the color
   of the text it stands in, so that it shows on any page.
 
-A `.documentstyle` says the whole layout: a key left out, or a value that
-cannot be used, is the default above (`Auto`, `Center`, the application's
-colors), not the application's. A document without one has no layout of its own, and an
-application shows it as it shows any such document: at its own default, or
-at the one its user chose.
+A `.documentstyle` sets two kinds of thing, and treats a key it leaves out
+differently for each. A key whose value cannot be used counts as left out.
 
-A document has **one**: a reader takes the first, and keeps any other as
-an unknown directive (3.4), where it stands. It is a definition (3.3): it
+- **The layout**, `Width` and `Align`, is one setting, because where
+  the text stands depends on how wide it is. A `.documentstyle` that gives
+  either key gives the whole layout. The other key, if left out, takes its
+  default (`Auto` or `Center`), never the application's, so that the
+  document is laid out the same in every application. A `.documentstyle`
+  that gives neither key has no layout of its own, and nor does a document
+  without one. An application shows such a document at its own layout, or
+  at the one its user chose.
+- **The colors** are each a setting of their own. A color left out is what
+  its key says above: the application's own, or the text's.
+
+A writer writes both `Width` and `Align` when the document has a layout
+of its own, and neither when it has not.
+
+A document has **one** `.documentstyle`. In the document's own file, a
+reader takes the first, and keeps any other as an unknown directive (3.4),
+where it stands. A stylesheet file may carry one too, for the documents
+that take their styles from it: a document uses the stylesheet's only if
+its own file has no `.documentstyle`, wherever the two stand (5.19). So a
+document whose own `.documentstyle` gives only colors has no layout of its
+own, whatever its stylesheet says. One in a file read with `.include`
+describes that file, and is not read (5.18). It is a definition (3.3): it
 may stand anywhere between paragraphs, and a writer puts it first among the
-definitions, after the header. A stylesheet file may carry one too: the
-layout of the documents that take their styles from it.
+definitions, after the header.
 
 ```steam
 .steamdoc v2.0
 .producer Name=Acme Writer, Version=1.0, Time=2026-09-22T18:00:00Z
-.documentstyle Width=800, Alignment=Center
+.documentstyle Width=800, Align=Center
 Text held to 800 pixels, in the middle of a wider window.
 ```
+
+A document whose only `.documentstyle` is `.documentstyle CaretColor=#C00000`
+sets the color of its caret and nothing else. It has no layout of its own,
+and is shown at the application's.
 
 ### 5.15 `.border`
 
 A border around the next paragraph, or on some of its sides.
 
 ```text
-.border Side=sides, Width=length, Color=color, Style=style
+.border Side=sides, Thickness=length, Color=color, Style=style
 ```
 
 - **Side** (letters, in any order and any case): `L` left, `T` top, `R`
   right, `B` bottom. Left out, or with none of them, all four.
-- **Width** (length): how wide the border is on those sides. Left out, 1.
-  `0` takes the border off those sides.
+- **Thickness** (length): how thick the border is on those sides. Left
+  out, 1. `0` takes the border off those sides.
 - **Color** (color): the color of the whole border (a paragraph's border
   has one color; the last `.border` that gives one wins). Left out, the
   color the paragraph's style gives the border, or, if that is none, the
   color of the text.
-- **Style**: `solid`, `dashed`, `dotted` or `double`. An application that
-  cannot draw a style draws it solid.
+- **Style** (enumeration): `Solid`, `Dashed`, `Dotted` or `Double`: the
+  style of the whole border, as for `Color` (a paragraph's border has one
+  style; the last `.border` that gives one wins). Left out, the style the
+  paragraph's style gives the border, or, if that is none, `Solid`. An
+  application that cannot draw a style draws it solid.
 
 `.border` with no keys puts a border of the default kind around the
 paragraph. Several may precede a paragraph, and each is laid over the
@@ -1385,16 +1763,46 @@ border as the paragraph's style, its `.paragraph` and the `.border`
 directives before it leave it, on its own sides only:
 
 ```steam
-.border Side=TB, Width=5
-.border Side=LR, Width=1
+.border Side=TB, Thickness=5
+.border Side=LR, Thickness=1
 A paragraph with a heavy rule above and below it, and a light one on either side.
 ```
 
-It is the same as the paragraph property `BorderThickness` (with
-`BorderColor`) of `.paragraph`, side by side; a writer writes a paragraph's
-own border as `.border`, the more specific: one for each width its sides
-have, in the order left, top, right, bottom, naming the sides unless all
-four have that width, the color on the first.
+It is the same as the paragraph properties `BorderThickness`,
+`BorderColor` and `BorderStyle` of `.paragraph` (4.2), side by side. A
+writer writes a paragraph's own border as `.border`, the more specific: one
+for each thickness its sides have, in the order left, top, right, bottom,
+naming the sides unless all four have that thickness, with the paragraph's
+own color and style, where it has them, on the first. A `.border` always
+sets the thickness of its sides, so the color or the style of a paragraph
+whose own border has no thickness of its own (one that only changes what
+its style draws) is written in `.paragraph` instead. So a writer writes the paragraph
+above, and one with
+`.paragraph BorderThickness=2, BorderColor=Navy, BorderStyle=Dashed`, as:
+
+```steam
+.border Side=LR, Thickness=1
+.border Side=TB, Thickness=5
+A paragraph with a heavy rule above and below it, and a light one on either side.
+.border Thickness=2, Color=Navy, Style=Dashed
+A paragraph with a dashed navy frame.
+```
+
+A style gives a border with the same properties:
+
+```steam
+.styledef Name=Warning, Padding=8 0 0 0, BorderThickness=3 0 0 0, BorderColor=#C00000, BorderStyle=Dashed
+.style Warning
+Check the figures before you send them.
+.paragraph BorderStyle=Solid
+Check them again.
+```
+
+Both paragraphs have a red bar 3 pixels wide at their left, 8 pixels from
+their text: the first dashed, as its style says, and the second solid. The
+second paragraph's own formatting changes only the style of the bar, so a
+writer writes it in `.paragraph`. A `.border` there would set the thickness
+of the sides as well.
 
 ### 5.16 `.anchor`
 
@@ -1405,7 +1813,7 @@ text.
 .anchor ID=name, Offset=n, Length=n
 ```
 
-- **ID** (text, required): the anchor's name. A link whose Target is
+- **ID** (name, required): the anchor's name. A link whose Target is
   `#name` goes to it. Names are compared without regard to case; where two
   anchors of a document have one name, the first is the one gone to.
 - **Offset** (integer): where in the paragraph, as in 5.5. Left out, `0`,
@@ -1422,7 +1830,7 @@ directives do, and goes where the paragraph goes: a writer writes it in
 front of that paragraph, wherever edits have moved it.
 
 ```steam
-.link Offset=8, Length=8, Target=#results
+.link Offset=8, Length=11, Target=#results
 Skip to the results.
 .anchor ID=results, Offset=4, Length=7
 The results, at last.
@@ -1435,7 +1843,7 @@ Following the link selects "results" in the last paragraph.
 A horizontal rule: a line across the page.
 
 ```text
-.horizontalrule Thickness=length, Color=color, Offset=n
+.horizontalrule Thickness=length, Color=color, VerticalAlign=name, Offset=n
 ```
 
 `.horizontalrule` is the shorthand of `.object Type=HorizontalRule` (5.7): an object in
@@ -1477,25 +1885,69 @@ Reads another STEAM file in its place.
 .include Source=path
 ```
 
-- **Source** (text, required): the file, by its path. The key may be left
-  out: `.include chapters/one.steam`. A relative path is relative to the
-  folder of the file the `.include` stands in, and `/` is the separator
-  writers use (readers accept `\` too).
+- **Source** (text, required): the file, by its path. A relative path is
+  relative to the folder of the file the `.include` stands in, and `/` is
+  the separator writers use (readers accept `\` too). The key may be left
+  out (*A path with no key*, below).
 
 The entries of the file are read **as though they stood in place of the
-`.include`**, except its own `.steamdoc` and `.producer` lines, which
-describe that file. What it brings is the document's like anything else:
-its paragraphs are the document's paragraphs where the `.include` stands,
-its definitions define the document's styles (the first definition of a
-name being the one used, 5.10), and its paragraph directives describe the
-next paragraph, as they would: the style in effect (5.3) goes on into its
-paragraphs and out of them. A file may include others in turn. **A file
-that is being included already is not read again** (one that includes
-itself, or two that include each other), and a reader may stop at a depth
-it chooses, not less than 16. An `.include` that cannot be read (the file
-is missing or is not a file of this computer, section 7, or the path is
-relative in a document that has no folder) is kept, as an unknown
-directive is (3.4).
+`.include`**, except those that describe that file rather than its text
+(*What describes the included file*, below). What it brings is the
+document's like anything else: its paragraphs are the document's
+paragraphs where the `.include` stands, its definitions define the
+document's styles (the first definition of a name being the one used,
+5.10), and its paragraph directives describe the next paragraph, as they
+would: the style in effect (5.3) goes on into its paragraphs and out of
+them. A file may include others in turn, within the limits below. An
+`.include` that cannot be read (the file is missing or is not a file of
+this computer, section 7, or the path is relative in a document that has no
+folder) is kept, as an unknown directive is (3.4).
+
+**Cycles and limits.** A file may include others, and they others in
+turn. A reader stops what would never end, and what would grow too large:
+
+- **Cycles.** A reader keeps track of the chain of files it is reading at
+  each point: the document, the file it includes there, the file that one
+  includes, and so on. An `.include` that names a file already in that
+  chain is a cycle, direct or not: a file that includes itself, or two that
+  include each other. The reader stops there as soon as it sees the cycle:
+  it does not bring that file in again, keeps the `.include` as it keeps
+  one that cannot be read, and goes on with the file it was reading. Files are
+  compared as files, not by the paths that name them: `a.steam` and
+  `notes/../a.steam` are one file.
+- **Repeats are not cycles.** A file may be included more than once, as
+  long as it is never inside itself: a common part, such as a legal notice,
+  may stand in many places. Each `.include` brings the file's entries into
+  its own place, where they are read as though they stood there (with the
+  style in effect there, say). How the reader gets them is its own affair:
+  it may read the file once, and use the same entries in every place.
+- **Total.** What a document brings in can still grow too large with no
+  cycle in it: a file that includes another twice, which includes another
+  twice, and so on 16 deep, brings in 65,536 copies of the last. A reader
+  counts the files it brings in, once for each `.include` or `.styles` that
+  brings one, whether it reads the file then or uses what it read before,
+  and MAY stop at a total it chooses, not less than 1024. It SHOULD also
+  cap the total size of what it brings in, counting a file as often as it
+  is brought in.
+
+An `.include` that a cycle or a limit stops brings nothing in, and is kept
+as one that cannot be read is. A reader SHOULD tell the user that part of the
+document was not read, and why.
+
+**What describes the included file.** An included file brings its text and
+the definitions its text needs, never facts about the whole document. Its
+`.steamdoc` and `.producer` (5.1, 5.2), its `.title`, `.author`,
+`.organization`, `.keywords` and `.comment` (5.13), and its
+`.documentstyle` and `.pagestyle` (5.14, 5.21) describe that file: its
+version, the programs that wrote it, what it says about itself, and how it
+is laid out and printed on its own. A reader does not read them, and the
+file keeps them, since a writer never writes it. A file that includes a
+chapter with a title of its own does not take that title.
+
+Its `.language` is the one exception. It is the language of the paragraphs
+the file brings, wherever neither the paragraph nor its style gives one: for
+them it stands in place of the document's language (4.1). A file with no
+`.language` brings paragraphs in the document's language.
 
 **Writing.** What an `.include` brought is the document's to edit. While
 it is **as it was read** (its paragraphs one after another, each as a
@@ -1505,15 +1957,99 @@ before the `.include`, so that it is the one used. Its paragraphs are as
 they were read only after the style in effect they were read after, since
 that is the style they are read with again. Once any of it has been
 edited, a writer writes it out as the document's own, and the `.include`
-is gone; the file it named is never written. What an `.include` brought
-that shares a paragraph with the file around it (a `.style` of the file
-for its first paragraph, a table that begins in one and goes on in the
+is gone; the file it named is never written. Written out, its paragraphs
+keep the included file's language as `.paragraph Language=` where they took
+it, and what describes the included file is left out. What an `.include`
+brought that shares a paragraph with the file around it (a `.style` of the
+file for its first paragraph, a table that begins in one and goes on in the
 other) cannot be told apart from the file, and is written out too.
+
+**A path with no key.** `Source` is the only key of `.include`, so it may be
+left out: `.include chapters/one.steam` is
+`.include Source=chapters/one.steam`. A reader splits the parameters as it
+splits any keyed parameters (3.1), and then:
+
+- A value with no key is the Source, as though `Source=` stood before it.
+  That is a bare value with no `=` in it, or a quoted one with no `=` in it
+  (3.1). If the Source is given more than once, with its key or without, the
+  last one is used (3.1).
+- A path that holds an equals sign cannot go without its key, quoted or
+  not: the part before the first `=` would be read as a key. `.include
+  a=b.steam` and `.include "a=b.steam"` both have an unknown key `a`, with
+  the value `b.steam`, and no Source. Each is kept, and nothing is read (6).
+- A path is quoted as any value is (3.1): when it holds a comma, or starts
+  or ends with a space or tab, or starts with a quote character. Left
+  bare, `.include Reports, 2026.steam` is two values with no key, and the
+  file read is the last one, `2026.steam`.
+
+A writer writes the path with no key, unless the path holds an equals sign.
+Then it writes `Source=` before it. Either way it quotes the path only when
+3.1 says to.
 
 ```steam
 .include chapters/one.steam
-.include "Common parts/legal notice.steam"
+.include Common parts/legal notice.steam
+.include "Reports, 2026.steam"
+.include Source=a=b.steam
+.include Source="Totals = sums, by region.steam"
 ```
+
+- The first two need neither a key nor quotes, because spaces inside a
+  value are part of it. `.include "Common parts/legal notice.steam"` reads
+  the same.
+- The third is quoted because its path holds a comma.
+- The last two name their key because their paths hold an equals sign. The
+  last is quoted too, because its path also holds a comma.
+
+`.styles` is read as `.include` is, and its path is written the same way.
+
+A file `report.steam`
+
+```steam
+.steamdoc v2.0
+.style Heading 1
+Report
+.include parts/summary.steam
+The end.
+```
+
+and the file `parts/summary.steam`
+
+```steam
+.steamdoc v2.0
+.title Summary of the quarter
+.language en-GB
+.producer Name=Acme Writer, Version=1.0, Time=2026-09-18T22:34:09Z
+.styledef Name=Summary, Margin=12 0 12 0, FontStyle=I
+.style Summary
+In short: sales rose.
+Costs stayed flat.
+```
+
+are read as this one document:
+
+```steam
+.steamdoc v2.0
+.style Heading 1
+Report
+.styledef Name=Summary, Margin=12 0 12 0, FontStyle=I
+.style Summary
+.paragraph Language=en-GB
+In short: sales rose.
+.paragraph Language=en-GB
+Costs stayed flat.
+The end.
+```
+
+The included file's `.steamdoc`, `.title` and `.producer` describe that
+file, and are not read: `report.steam` has no title, though the file it
+includes has one. Its `.language` is the language of the two paragraphs it
+brings, as the `.paragraph` lines above say; `Report` and `The end.` are in
+the document's language. `The end.` is in `Summary` too, because the style
+in effect comes out of the included file as it would out of the same lines;
+the including file says `.style *` before it to go back to the default
+style. Saved without changes to those paragraphs, `report.steam` is written
+with its `.include` line again.
 
 ### 5.19 `.styles`
 
@@ -1528,11 +2064,27 @@ exactly as `.include` is, and says what the file is for. Its definitions
 are the document's styles, and one the document changes is written before
 the `.styles` line (5.18).
 
+A stylesheet is read as an included file is in all but one thing: its
+`.documentstyle` and `.pagestyle` (5.14, 5.21) are read, since how a
+document is laid out and printed is part of its look. They count only when
+the document's own file (the one that was opened, not one it reads in) has
+none: one in that file wins over a stylesheet's, wherever the two stand.
+Where the file has none and more than one stylesheet has one, the first
+read is used. The rest of what describes the stylesheet (its `.steamdoc`,
+`.producer`, and the lines of 5.13) is not read, as for any included file
+(5.18); its `.language` has no paragraphs to apply to.
+
 ```steam
 .styles house.styles.steam
+.pagestyle Header={{Title}}
 .style Heading 1
 Quarterly report
 ```
+
+If `house.styles.steam` has a `.pagestyle`, this document's own is used
+all the same, though it stands after the `.styles` line. If the stylesheet
+has a `.documentstyle`, that one is used, because the document has none of
+its own.
 
 ### 5.20 `.pagebreak`
 
@@ -1564,6 +2116,11 @@ The end of the first chapter.
 The second chapter
 ```
 
+A page break is one break in one place. A style that starts a page before
+each of its paragraphs, every chapter's heading say, says so with the
+paragraph property `PageBreakBefore=True` (4.2) instead, and needs no
+`.pagebreak`.
+
 ### 5.21 `.pagestyle`
 
 What the document's printed pages have above and below the text: a line each, the header
@@ -1574,9 +2131,9 @@ pages); and the paper they are printed on.
 .pagestyle Header=text, Footer=text, DifferentFirstPage=True|False, FirstHeader=text,
            FirstFooter=text, DifferentEvenPages=True|False, EvenHeader=text, EvenFooter=text,
            HeaderAlign=Left|Center|Right, FooterAlign=Left|Center|Right,
-           HeaderFontName=text, HeaderFontSize=number,
+           HeaderFontName=text, HeaderFontSize=length,
            HeaderFontStyle=B|I|BI, HeaderFontColor=color,
-           FooterFontName=text, FooterFontSize=number,
+           FooterFontName=text, FooterFontSize=length,
            FooterFontStyle=B|I|BI, FooterFontColor=color,
            Paper=text, Orientation=Portrait|Landscape
 ```
@@ -1588,49 +2145,69 @@ pages); and the paper they are printed on.
 - **DifferentEvenPages** (boolean): whether the even pages have lines of their own,
   **EvenHeader** and **EvenFooter** (text; empty: none); `Header` and `Footer` are then the
   odd pages'. The first page's own, where it has them, come first.
-- **HeaderAlign**, **FooterAlign** (`Left`, `Center` or `Right`; default `Center`): where a
-  header, and a footer, of one part goes (the first page's and the even pages' too). A line
-  of several parts puts them where they say.
-- **HeaderFontName** (text; default `Segoe UI`), **HeaderFontSize** (a number of points, 4
-  to 72; default 9), **HeaderFontStyle** (the letters `B` and `I` of `FontStyle`, 4.1;
-  empty: neither, the default) and **HeaderFontColor** (a color, as `FontColor`'s; default
-  `#555555`, a dark gray): the font the headers are printed in (the first page's and the
-  even pages' too). **FooterFontName**, **FooterFontSize**, **FooterFontStyle** and
-  **FooterFontColor** are the footers', each its own. A name of no font installed prints in
-  the system's fallback font; a size that is no positive number, a style of other letters,
-  or a color that is none, is ignored (6).
+- **HeaderAlign**, **FooterAlign** (`Left`, `Center` or `Right`): where a header, and a
+  footer, of one part goes (the first page's and the even pages' too). A line of several parts
+  puts them where they say.
+- **HeaderFontName** (text), **HeaderFontSize** (length, in points if it has no unit; 4 to 72
+  points), **HeaderFontStyle** (the letters `B` and `I` of `FontStyle`, 4.1; empty: neither)
+  and **HeaderFontColor** (a color, as `FontColor`'s): the font the headers are printed in
+  (the first page's and the even pages' too). **FooterFontName**, **FooterFontSize**,
+  **FooterFontStyle** and **FooterFontColor** are the footers', each its own. A font that is
+  not installed prints in the system's fallback font. A size outside 4 to 72 points, a style
+  with other letters, or a value that is not a color is ignored (6), and the application's is
+  used.
 - **Paper** (text): the paper the pages are printed on, by the name a printer gives it
   (`Letter`, `A4`), in any case. Empty: the printer's own. A printer with no paper of that
   name prints on its own.
 - **Orientation** (`Portrait` or `Landscape`): whether the paper is upright or on its side.
   Empty: the printer's own. A value of no such name is ignored (6).
 
-A line has up to three **parts**, split at `|`: one part is in the middle of the line, two are
-at its left and its right, three at the left, in the middle and at the right.
+A line has up to three **parts**, split at `|`: one part goes where `HeaderAlign` or
+`FooterAlign` says, two go at the left and at the right, and three at the left, in the middle
+and at the right. Every `|` splits the line, so a `|` that is part of the text is written as
+the field `{{Bar}}` (below).
 
-A line may have **fields**, names between double braces, in any case and with room inside
-the braces, which are filled in on each page: `{{Page}}` the page's number, `{{Pages}}` how
-many there are, `{{Date}}` and `{{Time}}` when it is printed, `{{FileName}}` and
-`{{FilePath}}` the name and the full path of the document's file, `{{Title}}` its title
-(5.13). A field of no such name is printed as it is written.
-
-A `.pagestyle` is laid over the application's, as a style's definition is (5.10): a key left
-out is the application's (for example, no header and the footer
-`Page {{Page}} of {{Pages}}`), and one whose value is empty says there is none. A
-document without one has the application's. A document has **one**: a reader takes the
-first, and keeps any other as an unknown directive (3.4). It is a definition (3.3), and a
-writer puts it after the `.documentstyle`, with the keys that are not the application's. A
-stylesheet file may carry one too: the pages of the documents that take their styles from it.
+A header/footer line may have **fields**, names between double braces, in any case and with
+room inside the braces, which are filled in on each page: `{{Page}}` the page's number,
+`{{Pages}}` how many there are, `{{Date}}` and `{{Time}}` when it is printed, `{{FileName}}`
+and `{{FilePath}}` the name and the full path of the document's file, `{{Title}}` its title
+(5.13), and `{{Bar}}` a `|` that does not split the line. A line is split into its parts
+first, and its fields are filled in after, so nothing a field is filled in with (a title
+with a `|` in it, say) splits the line either. A field of no such name is printed as it is
+written.
 
 ```steam
-.pagestyle Header="{{Title}}|{{Date}}", Footer="{{FileName}}|page {{Page}} of {{Pages}}"
-.pagestyle DifferentFirstPage=True, FirstHeader="", FirstFooter="{{Date}}"
+.pagestyle Header=Sales {{Bar}} Q3|{{Date}}, Footer=page {{Page}} of {{Pages}}
 ```
 
-(The second is kept as an unknown directive: a document has one `.pagestyle`, which says all
-it has to say.)
+The header has two parts: `Sales | Q3` at the left, and the date at the right.
 
-### 5.22 `.input`
+A `.pagestyle` is laid over the application's page style, as a style's definition is (5.10).
+A key left out is the application's, and so is one whose value cannot be used. An empty
+`Header`, `Footer`, `FirstHeader`, `FirstFooter`, `EvenHeader` or `EvenFooter` says there is
+none. A document without a `.pagestyle` has the application's page style. The format has no
+page style of its own: the application decides what its page style is. A plain one prints no
+header, and the footer `Page {{Page}} of {{Pages}}` in the middle, in a small sans-serif font
+(9 points, a dark gray such as `#555555`).
+
+A document has **one** `.pagestyle`. In the document's own file, a reader takes the first, and
+keeps any other as an unknown directive (3.4). A stylesheet file may carry one too, for the
+documents that take their styles from it: a document uses the stylesheet's only if its own
+file has no `.pagestyle`, wherever the two stand (5.19). One in a file read with `.include`
+describes that file, and is not read (5.18). It is a definition (3.3). A writer puts it after the `.documentstyle`, and
+writes only the keys whose values are not the application's.
+
+```steam
+.pagestyle Header={{Title}}|{{Date}}, Footer=page {{Page}} of {{Pages}}, FooterAlign=Right, FooterFontStyle=I, DifferentFirstPage=True, FirstHeader=, FirstFooter=Draft, Paper=A4, Orientation=Landscape
+```
+
+Every page but the first has the document's title at the left of its header and the date at
+the right, and `page 3 of 7` (say) at the right of its footer, in italics. The first page has
+no header, because its value is empty, and `Draft` at the right of its footer. The pages are
+A4, on their side. The rest (the fonts' names, sizes and colors, and whether the headers are
+bold or italic) is the application's.
+
+### 5.22 `.input` and `.value`
 
 A form field in the line: a box to type in, a list to choose from, or a
 check box, which whoever reads the document fills in. What was filled in
@@ -1638,7 +2215,8 @@ belongs to the document, and is written the next time the file is.
 
 ```text
 .input Offset=n, Kind=Text|TextArea|CheckBox|Choice, Name=text, Value=text,
-    Width=number, Lines=n, Choices=text, ToolTip=text
+    Width=length, Lines=n, Choices=text, ToolTip=text
+.value text
 ```
 
 `.input` is the shorthand of `.object Type=Input` (5.7): an object in the
@@ -1646,26 +2224,52 @@ next paragraph, at `Offset` (`0` if the key is left out), whose placeholder
 is a period like any object's. A writer writes `.input`, and leaves `Offset`
 out when it is `0`.
 
-- **Kind** (name): `Text`, a box for a line of text; `TextArea`, a box for
-  several lines; `CheckBox`, a check box; `Choice`, a drop-down list. A
-  reader keeps a field of another kind, with its keys, as an object of a
-  type it does not know.
+- **Kind** (name; default `Text`): `Text`, a text box for a line of text;
+  `TextArea`, a box for several lines; `CheckBox`, a check box; `Choice`, a
+  drop-down list. A field whose `Kind` is left out is a text box. A reader
+  keeps a field of another kind, with its keys, as an object of a type it
+  does not know. A writer always writes `Kind`, so that the kind is plain
+  to read.
 - **Name** (text): what the field is called, which tells it from the
   others when the filled-in form is read.
-- **Value** (text): what was filled in: the text typed, or the choice made
-  (empty for none); for a check box `True`, `False`, or `Unknown`, not
-  answered yet (the default).
-- **Width** (number): how wide the box or list is, in pixels; an
-  application's own width if the key is left out.
+- **Value** (text): what was filled in: the text typed, or the choice made,
+  as it reads (empty for none). For a check box it is `True`, `False` or
+  `Unknown` (not answered yet), as a check box's `Checked` is (5.7). Left
+  out, or none of these, it is `Unknown`. A writer always writes it for a
+  check box. A text area's value of more than one line is written as
+  `.value` lines instead (below).
+- **Width** (length): how wide the box or list is; the application's own
+  width if the key is left out.
 - **Lines** (integer): how many lines a text area shows; `3` if the key is
-  left out.
-- **Choices** (text): a list's choices, separated by `|`.
+  left out. Its value may have more.
+- **Choices** (text): a list's choices, separated by `|`. A `|` that is
+  part of a choice is written as the field `{{Bar}}`, in any case and with
+  room inside the braces, as in a header (5.21). It is the only field a
+  choice has: any other text between double braces is part of the choice. A
+  writer writes `{{Bar}}` for every `|` in a choice. The choice made, in
+  `Value`, is written as it reads, with `|` itself.
 - **ToolTip** (text): shown when the pointer rests on the field.
 
-A check box written as `.input Kind=CheckBox` is the same object as an
-`.object Type=CheckBox` with the same Name, its Value being the other's
-Checked (5.7): a reader accepts either, and a writer writes a box in the
-form it was read in.
+A check box field is the same object as a check box (5.7). Its Value is the
+other's Checked, with the same default, `Unknown`.
+
+**`.value`.** A directive is one line, and a value cannot hold a line
+ending (3.1), so a text area's value of several lines is written as
+`.value` lines, one for each of its lines, directly after the `.input`. The
+text of a `.value` is inert, as in 5.13: everything after the name and the
+one space or tab that separates it, up to the end of the line, with commas,
+quotes and leading spaces included. A `.value` with no text is an empty
+line. The `.value` lines directly after an `.input` of kind `TextArea` are
+its value, joined with line breaks. They are part of the `.input`, as data
+lines are part of a block (3.5), and go wherever it goes. A `.value`
+anywhere else is an unknown directive (3.4).
+
+A writer writes a value that has line breaks as `.value` lines, and leaves
+out the `Value` key; it writes any other value as the `Value` key. If an
+`.input` has both, the `Value` key wins, and the `.value` lines are kept as
+unknown directives (3.4). A program that changes the value without knowing
+`.value` writes the `Value` key and keeps the old lines, and this way its
+change is not undone.
 
 A file that cannot hold form fields gets what was filled in: the text, or
 a box drawn checked or not. A web page gets the fields themselves.
@@ -1673,13 +2277,28 @@ a box drawn checked or not. A web page gets the fields themselves.
 ```steam
 .input Offset=6, Kind=Text, Name=FirstName, Value=Jane, Width=200
 Name: .
-.input Kind=TextArea, Name=Address, Value="1 Main St", Lines=3
+.input Kind=TextArea, Name=Address, Lines=3
+.value 1 Main St
+.value Springfield, IL 62701
 ..
 .input Kind=CheckBox, Name=Agree, Value=Unknown
 .. I agree
-.input Offset=6, Kind=Choice, Name=Size, Choices="S|M|L", Value=M
+.input Offset=6, Kind=Choice, Name=Size, Choices=S|M|L, Value=M
 Size: .
+.input Offset=11, Kind=Choice, Name=Separator, Choices="Comma (,)|Bar ({{Bar}})|Tab", Value=Bar (|)
+Separator: .
 ```
+
+The first and the last two fields stand in a line of text, after its
+label; the other two are paragraphs of their own, whose placeholder is
+written `..` because the line begins with it (2.5.1). The address is two
+lines, `1 Main St` and `Springfield, IL 62701`. The comma in the second
+needs no quotes, because the text of a `.value` is taken as it stands. The
+check box has not been answered yet, as it would be with no `Value` at all;
+a writer writes `Value=Unknown` all the same, so that the state is plain to
+read. The last list's choices are `Comma (,)`, `Bar (|)` and `Tab`. Its
+`Choices` is quoted because of the comma, and the bar in the second choice
+is written `{{Bar}}`. The choice made is written as it reads, `Bar (|)`.
 
 ### 5.23 `.tableofcontents`
 
@@ -1691,8 +2310,8 @@ stands.
 ```
 
 - **From** (integer, 1 to 6): the shallowest level of heading listed; `1`
-  if the key is left out. `From=2` leaves out the first level, a document's
-  title.
+  if the key is left out. `From=2` leaves out the first level, such as a
+  document's title.
 - **To** (integer, 1 to 6, not less than From): the deepest level listed;
   `6` if the key is left out.
 
@@ -1700,20 +2319,20 @@ A value outside those is as though the key were left out.
 
 It stands on a line of its own between paragraphs, not among a paragraph's
 directives (3.3) nor inside a table. A reader shows **a paragraph for each
-heading of the document** there, of the levels it lists, in the document's
-order: a paragraph whose style has an outline level (5.10), its text as it
-reads, **a link to that heading** (5.6: `#` and the heading's slug, the name
-a link to a heading finds it by, counted over every heading of the
-document). Each is in the style of its level counted from the shallowest
-heading it lists: `TOC` for the first, `TOC 2` to `TOC 6` for
+heading of the document** there (5.6), of the levels it lists, in the
+document's order. Each paragraph is the heading's text as it reads, and
+**a link to that heading**, whose target is `#` and the heading's name
+(*Heading names*, 5.6). Each is in the style of its level counted from the
+shallowest heading it lists: `TOC` for the first, `TOC 2` to `TOC 6` for
 the deeper ones (an application's own styles of those names, based on
 `TOC`, unless the file defines them). **A heading just before the
-`.tableofcontents`** (the paragraph before it, if its style has an outline
-level) is the table's own title, and is not listed. One with no heading to
-list has one paragraph that says so, in `TOC`.
+`.tableofcontents`** (the paragraph before it, if it is a heading) is the
+table's own title, and is not listed. A table with no heading to list has
+one paragraph that says so, in `TOC`.
 
 The paragraphs are made of the headings, not read: they are **not edited by
-hand**, and they follow the headings as the document changes. **A writer
+hand**, and they follow the headings as the document changes. They are not
+headings themselves, whatever their style, and have no names. **A writer
 writes the `.tableofcontents` line, never its paragraphs**, and the style in
 effect (5.3) goes on past it as though it were not there. One in a file
 that `.include` reads is kept as an unknown directive is (3.4).
@@ -1726,10 +2345,17 @@ Annual report
 Results
 .style Heading 3
 Sales
+.style Heading 2
+Outlook
+.style Heading 3
+Sales
 ```
 
-The table lists `Results` in `TOC` and `Sales` in `TOC 2`; `Annual report`,
-the title, is left out.
+The table lists `Results` and `Outlook` in `TOC`, and each `Sales` in
+`TOC 2`. Its links go to `#results`, `#sales`, `#outlook` and `#sales-1`:
+the second `Sales` would have the first one's name, and so gets `-1`.
+`Annual report`, the title, is not listed, but it still has a name,
+`annual-report`, and a link can go to it.
 
 ---
 
@@ -1753,31 +2379,65 @@ what it cannot use. In particular:
   entry always gives it a Version.
 - **A range** that reaches past the end of its paragraph is cut off there;
   one that starts past the end is ignored.
+- **A negative `Offset` or `Length`** does not fit its type: no position,
+  and no number of positions, is negative. It is as though the key were
+  left out (3.2), so a directive that needs it is ignored and kept, and one
+  that has a default for it (an anchor's `Offset`, say) takes the default.
 - **An `.object` whose Offset holds neither a period nor U+FFFC nor ESC,
   or names a position another `.object` has named**, is bound to the
   *nearest U+FFFC or ESC in the paragraph that no directive names*. If
   there is none, it is bound to *whatever character is at its Offset*, if
   the paragraph has one there that no other directive has (a file mended
-  by hand); otherwise the directive is ignored and kept. (One paragraph of
-  the original description is off by one in exactly this way, and so its
-  object stays on its U+FFFC.)
+  by hand); otherwise the directive is ignored and kept. (This is how the
+  off-by-one object of the original description, section 8, stays on its
+  U+FFFC.)
 - **A U+FFFC or ESC that no `.object` names** is an object of unknown type.
-- **A `.table` with fewer paragraphs after it than it needs** has its
-  missing cells empty.
+- **A `.table` with fewer cells after it than it needs** has its missing
+  cells empty. Where the file ends inside a table in a cell, the tables
+  around it end there too, each with its missing cells empty.
+- **A table nested deeper than a reader goes** is shown and kept as 5.9
+  says.
+- **A `.tableofcontents` inside a table, or among a paragraph's
+  directives,** is kept as an unknown directive is (3.4), and lists
+  nothing.
 - **An `.image` block with no `.end Image`** ends at the end of the file or
   at the first line that does not start with a period, whichever comes
   first, so that it does not swallow the paragraphs after it.
 - **A picture that cannot be decoded**, or that is missing, is shown as a
   labeled placeholder (`Alt`, or the `Name`).
-- **A continuation backslash at the end of the file** ends the paragraph
-  with the line break kept. **A continuation followed by a directive line**
-  ends the paragraph at the backslash, and the line is read as a directive.
+- **A continuation mark with no text line after it** ends the paragraph
+  with its line break kept, as though the empty line that should follow it
+  (2.5.2) were there. This holds at the end of the file, and before a
+  directive line, which is then read as a directive. Either way the reader
+  loses nothing the file says, and a writer writes the paragraph back with
+  the empty line after the backslash.
 - **A quote with no closing quote** is not a quote: the opening quote
   character is part of the value.
 - **A duplicate definition**: the first is used, the later ones are kept.
   **A style that is based on itself**, directly or not, has no parent.
 - **A name that nothing defines** (a style, a table style, a picture) is
   dealt with as the directive that uses it says.
+
+```steam
+.attribute Offset=0, Length=99, FontStyle=B
+Short.
+.attribute Offset=50, Length=2, FontStyle=I
+Also short.
+.image ID=dot, Type=png
+.iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR42mMwmPAAAAKUAaHhKTGeAAAAAElFTkSuQmCC
+A line that ends with a continuation mark\
+.style Heading 1
+Title
+```
+
+- `Short.` is bold: the range is cut off at the end of its paragraph.
+- The range before `Also short.` starts past its end, and is ignored.
+- The picture has no `.end Image`. It ends at the first line that does not
+  start with a period, so that line is still a paragraph.
+- That paragraph's continuation mark is followed by a directive line, so
+  the paragraph ends there, with its line break kept, and `Title` is a
+  heading. A writer writes the paragraph back with an empty line after the
+  backslash.
 
 ---
 
@@ -1799,7 +2459,13 @@ untrusted.
 - **Included files** (`.include`, `.styles`) name a file as a linked
   picture does, with the same risks. A reader SHOULD read one only from a
   local path, SHOULD cap its size, and MAY refuse them altogether in a file
-  it does not trust (it keeps them, 3.4).
+  it does not trust (it keeps them, 3.4). A file that includes itself,
+  directly or not, would be read without end; a reader tracks the chain of
+  files it is reading and stops at a cycle as soon as it sees one (5.18).
+  A file can also include another many times, and each of those another
+  many times: such a tree has no cycle, and can still grow to millions of
+  copies, so a reader also counts what it brings in, read again or not
+  (5.18).
 - **Link targets** are opaque text. A reader MUST NOT act on a target
   without the user's action, and the application, not the file, decides
   what a target means. In particular it MUST NOT run programs or commands
@@ -1832,27 +2498,34 @@ recovers.)
    original way of quoting each `Key=Value` pair as one string is still
    read (3.1). The separator between a directive's name and its parameters
    may be a space.
-4. **The object placeholder** is now whatever character an `.Object`'s
+4. **The object placeholder** is now whatever character an `.object`'s
    Offset names, and a writer writes a period; U+FFFC and ESC are still
    read, wherever they are (5.7). The original description does not say
    that an object takes a position, but its own sample does.
 5. **The scope clause.** The original said that a directive applies to the
    next paragraph "or, if applicable, to the entire document from the point
-   of directive onwards". Only `.Style` has that scope now, until the next
-   `.Style`, or for one paragraph when the style names a next style (5.3);
+   of directive onwards". Only `.style` has that scope now, until the next
+   `.style`, or for one paragraph when the style names a next style (5.3);
    definitions are document-wide wherever they stand, and
-   `.Table` counts paragraphs (3.3).
+   `.table` counts its cells (3.3).
 6. **Encoding and offsets.** Files are UTF-8, not the ANSI code page, and
    `FontCharset` is ignored. An offset is a position in the decoded text,
    counted in code points (2.6).
 7. **`FontSize`** is in points, as the original's examples were, and other
    lengths are in device-independent pixels unless they carry a unit (3.2).
-8. **New directives and keys**: `.SteamDoc`, `.Producer`, `.Paragraph`,
-   `.Link`, `.Image`, `.End`, `.Table`, `.StyleDef`, `.CharStyleDef` and
-   `.TableStyleDef`; the `Bold`, `Italic`, `Underline`, `Strikethrough`,
-   `UnderlineColor`, `SmallCaps`, `AllCaps`, `Hidden` and `CharStyle` keys
-   of `.Attribute`; and `Type=Image` for `.Object`.
-9. **A version 1.0 file has no `.SteamDoc` and no `.Producer`.** A reader
+8. **New directives and keys**: every directive but `.style`,
+   `.attribute` and `.object` is new: `.steamdoc`, `.producer`,
+   `.paragraph`, `.link`, `.image`, `.end`, `.table`, `.styledef`,
+   `.charstyledef`, `.tablestyledef`, `.title`, `.author`,
+   `.organization`, `.keywords`, `.language`, `.comment`,
+   `.documentstyle`, `.border`, `.anchor`, `.horizontalrule`, `.include`,
+   `.styles`, `.pagebreak`, `.pagestyle`, `.input`, `.value` and
+   `.tableofcontents`. So are the `Bold`, `Italic`, `Underline`,
+   `Strikethrough`, `UnderlineColor`, `SmallCaps`, `AllCaps`, `Hidden`,
+   `Script`, `Language` and `CharStyle` keys of `.attribute`, and the
+   object types `Image`, `CheckBox`, `HorizontalRule`, `PageBreak` and
+   `Input`.
+9. **A version 1.0 file has no `.steamdoc` and no `.producer`.** A reader
    accepts it (5.1); a program that changes it and writes it back adds
    both.
 
@@ -1860,30 +2533,50 @@ recovers.)
 
 ## Appendix A. Grammar summary
 
-This summarizes sections 2 and 3. Where it and the text differ, the text is
-right.
+This summarizes sections 2 and 3 in the notation of RFC 5234 (ABNF), with
+its core rules `ALPHA`, `DIGIT`, `WSP`, `CR`, `LF` and `DQUOTE`. A
+character is a Unicode code point, written `%x` and its number. Where the
+grammar and the text differ, the text is right.
 
 ```text
-file            = *( line EOL ) [ line ]
-EOL             = CR LF / LF / CR
+file            = [ BOM ] *( line EOL ) [ line ]                   ; the last line, if empty, is no line (2.4)
+BOM             = %xFEFF                                           ; accepted, not written (2.1)
+EOL             = CR LF / LF / CR                                  ; CR LF is one line ending, not two
 
-line            = directive-line / data-line / text-line
-directive-line  = "." [ name [ separator [ parameters ] ] ]      ; and not ".."
-text-line       = *CHAR                                            ; the escapes are in 2.5
-data-line       = "." *CHAR                                        ; only inside a block
+line            = directive-line / text-line                       ; inside a block, a directive line is a data line
+directive-line  = "." [ not-period *uchar ]                        ; a period not followed by another (2.3)
+text-line       = [ not-period *uchar / ".." *uchar ]              ; the escapes are in 2.5
 
-name            = ALPHA *( ALPHA / DIGIT )   ; any case, written lower case
-separator       = *WSP "=" *WSP / 1*WSP
-parameters      = inert / positional / keyed
-inert           = *CHAR                                            ; the directives of 5.13 only: as it stands
-positional      = value                                            ; .steamdoc, .style and .end only
-keyed           = parameter *( *WSP "," *WSP parameter )
-parameter       = key *WSP "=" *WSP value / quoted                 ; a bare quoted string is Key=Value
+directive       = "." name [ separator [ parameters ] ]            ; a directive line that is not one is kept (3.4, 6)
+name            = ALPHA *( ALPHA / DIGIT )                         ; any case, written lower case
+separator       = *WSP "=" *WSP / 1*WSP                            ; before an inert text: one WSP, or "=" (5.13)
+parameters      = inert / positional / keyed                       ; the directive's name says which (3.1)
+inert           = *uchar                                           ; the directives of 5.13, and .value: as it stands
+positional      = quoted *WSP / *uchar                             ; .steamdoc, .style and .end only: trimmed, and
+                                                                   ; quoted only if its closing quote ends the line (3.1)
+keyed           = parameter *( "," parameter )
+parameter       = *WSP ( key *WSP "=" *WSP value / quoted / keyless ) *WSP
+                                                                   ; a quoted string with no key is Key=Value (3.1);
+                                                                   ; with no "=", like keyless, it is the Source of 5.18
 key             = ALPHA *( ALPHA / DIGIT / "_" )
 value           = quoted / bare
-bare            = *( any character but "," )                       ; trimmed; not starting with a quote
-quoted          = DQUOTE *( any but DQUOTE / DQUOTE DQUOTE ) DQUOTE
-                / "'" *( any but "'" / "''" ) "'"
+bare            = *bare-char                                       ; trimmed; not starting with a quote
+keyless         = 1*keyless-char                                   ; trimmed; not starting with a quote
+quoted          = DQUOTE *( dq-char / 2DQUOTE ) DQUOTE
+                / "'" *( sq-char / "''" ) "'"
+
+block           = image-line EOL *( data-line EOL ) end-line       ; a run of lines (3.5)
+image-line      = "." "image" separator keyed
+data-line       = "." *uchar                                       ; any line but an end-line
+end-line        = "." "end" separator "image" *WSP                 ; names the block it closes, in any case
+value-lines     = 1*( EOL "." "value" [ separator inert ] )        ; directly after an .input of kind TextArea (5.22)
+
+uchar           = %x00-09 / %x0B-0C / %x0E-D7FF / %xE000-10FFFF    ; any character but LF and CR
+not-period      = %x00-09 / %x0B-0C / %x0E-2D / %x2F-D7FF / %xE000-10FFFF                ; not "."
+bare-char       = %x00-09 / %x0B-0C / %x0E-2B / %x2D-D7FF / %xE000-10FFFF                ; not ","
+keyless-char    = %x00-09 / %x0B-0C / %x0E-2B / %x2D-3C / %x3E-D7FF / %xE000-10FFFF      ; not "," or "="
+dq-char         = %x00-09 / %x0B-0C / %x0E-21 / %x23-D7FF / %xE000-10FFFF                ; not DQUOTE
+sq-char         = %x00-09 / %x0B-0C / %x0E-26 / %x28-D7FF / %xE000-10FFFF                ; not "'"
 ```
 
 To read a text line: if it begins with two periods, remove the first. Then
@@ -1895,22 +2588,32 @@ count means each pair is one backslash and there is no continuation.
 
 ## Appendix B. A complete example
 
-A whole document that uses every directive: the header first, then the
-definitions, and the picture at the end.
+A document in three files, which between them use every directive: the
+report, the stylesheet it takes its styles from, and a chapter it includes.
+Each file is shown as a writer writes it: its header first, then its
+definitions, and its pictures at the end. `report.steam` and
+`house.styles.steam` stand in one folder, and the chapter in the folder
+`chapters` inside it.
+
+`report.steam`, the document:
 
 ```steam
 .steamdoc v2.0
+.title Quarterly report
+.author Jane Doe
+.organization Acme, sales
+.keywords sales Q3 forecast
+.language en-US
+.comment Figures from the September export.
 .producer Name=Acme Writer, Version=1.0, Time=2026-09-18T22:34:09Z
-.documentstyle Width=800, Alignment=Center
-.styledef Name=Normal, FontName=Segoe UI, FontSize=11
-.styledef Name=Heading 1, Next=*, FontSize=20, FontStyle=B, OutlineLevel=1
-.styledef Name=Table Header, FontStyle=B, BackColor=#F0F2F5
-.charstyledef Name=Hyperlink, FontColor=#0563C1, FontStyle=U
-.charstyledef Name=Emphasis, FontStyle=I
-.tablestyledef Name=Plain, Margin=0 4 0 4, OuterBorder=1, InnerVerticalLines=1, InnerHorizontalLines=1, BorderColor=#D9DCE1, CellPadding=3 1 3 1
+.documentstyle Width=800, Align=Center
+.charstyledef Name=Emphasis, FontStyle=I, FontColor=#7A2E8E
+.styles house.styles.steam
 .style Heading 1
 Quarterly report
-.style *
+.tableofcontents From=2
+.style Heading 2
+Summary
 .link Offset=9, Length=7, Target=https://example.com, Title=Example
 .attribute Offset=17, Length=8, CharStyle=Emphasis
 .attribute Offset=26, Length=6, FontStyle=B, FontColor=Red
@@ -1919,8 +2622,8 @@ Read the company handbook before you start.
 Sales rose 12%.\
 Costs stayed flat.
 ..and a paragraph that begins with a period.
-.object Offset=9, Type=Image, ID=swatch, Width=16, Height=16, VerticalAlign=Middle, Alt=Orange swatch
-Our logo:. is here.
+.object Offset=9, Type=Image, ID=swatch, Width=16, Height=16, VerticalAlign=Middle, Alt=Blue swatch
+A swatch . in a line of text.
 .object Offset=0, Type=Image, Source=pics/banner.png, Sizing=FillWidth, Height=60, Alt=Banner
 .link Offset=0, Length=1, Target=https://example.com, Title=Example home page
 ..
@@ -1928,7 +2631,59 @@ Our logo:. is here.
 A centered paragraph, indented on the left.
 .horizontalrule Thickness=1, Color=#D9DCE1
 ..
-.table Columns=3, Rows=3, HeaderRows=1, Style=Plain, HeaderCellStyle=Table Header, CellStyle=*, ColumnAlignments=Left Right Right, ColumnWidths=auto 80 80
+.pagebreak
+..
+.include chapters/figures.steam
+.input Offset=13, Kind=Text, Name=Reviewer, Width=200
+Reviewed by: .
+.input Kind=TextArea, Name=Notes, Lines=2
+.value Checked against the September export.
+.value No changes needed.
+..
+.note A directive this specification does not define, kept in place.
+.border Side=T, Color=#D9DCE1, Style=Dashed
+The last paragraph.
+.image ID=swatch, Type=png, Name=swatch.png
+.iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAAXNSR0IArs4c6QAAAARnQU1BAACx
+.jwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAAXSURBVChTYzSY8OA/Ax7AhC6ADoaHAgC1cgKv
+.1W0k7wAAAABJRU5ErkJggg==
+.end Image
+```
+
+`house.styles.steam`, the stylesheet, which has definitions and no
+paragraphs (5.10):
+
+```steam
+.steamdoc v2.0
+.producer Name=Acme Writer, Version=1.0, Time=2026-09-01T09:00:00Z
+.pagestyle Header={{Title}}|{{Date}}, Footer=page {{Page}} of {{Pages}}, Paper=Letter
+.styledef Name=Normal, FontName=Segoe UI, FontSize=11
+.styledef Name=Heading 1, Next=*, FontSize=20, FontStyle=B, OutlineLevel=1
+.styledef Name=Heading 2, BasedOn=Heading 1, FontSize=15, OutlineLevel=2
+.styledef Name=List Bullet, Margin=24 0 0 0, ListKind=Bullet
+.styledef Name=Table Header, FontStyle=B, BackColor=#F0F2F5
+.charstyledef Name=Hyperlink, FontColor=#0563C1, FontStyle=U
+.charstyledef Name=Emphasis, FontStyle=I
+.tablestyledef Name=Plain, Margin=0 4 0 4, BorderThickness=1, ColumnLineThickness=1, RowLineThickness=1, BorderColor=#D9DCE1, CellPadding=3 1 3 1
+```
+
+`chapters/figures.steam`, the chapter:
+
+```steam
+.steamdoc v2.0
+.title Figures for the third quarter
+.language en-GB
+.producer Name=Acme Writer, Version=1.0, Time=2026-09-17T16:20:00Z
+.style Heading 2
+Figures
+.style List Bullet
+.link Offset=22, Length=9, Target=#total
+Apples and pears: see the total.
+Plums: none this quarter.
+.style *
+.object Offset=0, Type=CheckBox, Checked=True
+.. Counted twice
+.table Columns=3, Rows=3, TableStyle=Plain, HeaderCellStyle=Table Header, ColumnAlign=Left Right Right, ColumnWidth=auto 80 80
 Item
 Qty
 Price
@@ -1938,21 +2693,49 @@ Apples
 Pears
 2
 0.95
-.anchor ID=total
-The total is on the next line.
-.note A directive this specification does not define, kept in place.
-.border Side=T, Color=#D9DCE1
-The last paragraph.
-.image ID=swatch, Type=png, Name=swatch.png
-.iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAAXNSR0IArs4c6QAAAARnQU1BAACx
-.jwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAAXSURBVChTYzSY8OA/Ax7AhC6ADoaHAgC1cgKv
-.1W0k7wAAAABJRU5ErkJggg==
-.end Image
+.anchor ID=total, Length=5
+Total: 5 pieces, for 5.50.
 ```
+
+A reader that opens `report.steam` reads it as follows.
+
+- It reads `house.styles.steam` where the `.styles` line stands, and
+  `chapters/figures.steam` where the `.include` line stands (5.18, 5.19).
+  The `.steamdoc` and `.producer` lines of those two files describe them,
+  and are not read. Nor is the chapter's `.title`: the report's title is
+  still `Quarterly report`, in the pages' headers too.
+- The chapter's `.language` is read, as the language of the paragraphs it
+  brings (5.18). `Figures`, its list, its table and its total are in
+  British English, `en-GB`, and a spelling checker checks them so; the
+  report's own paragraphs are in the report's language, `en-US`.
+- The report's own `Emphasis` comes before the `.styles` line, and the
+  first definition of a name is the one used (5.10), so `handbook` is
+  purple as well as italic. Every other style comes from the stylesheet,
+  `Normal` being the default style of the application that wrote it.
+  So does the page style: each page is printed with the report's title and
+  the date above it, and its number below.
+- The table of contents lists `Summary` and `Figures`, with links to
+  `#summary` and `#figures` (5.6). `Quarterly report`, its title, is left
+  out. `Figures` comes from the chapter, and is a heading of the document
+  like any other.
+- The page break puts the chapter on a new page. The link in the chapter's
+  list goes to the anchor on `Total`, in the same chapter. The chapter's
+  `.style *` ends the list, and the style in effect comes out of the
+  chapter into the report (5.18), so `Reviewed by: .` has the default style
+  without a `.style` of its own. The paragraphs after the headings have the
+  default style through `Heading 1`'s `Next`, which `Heading 2` inherits.
+- The `.note` line is a directive this specification does not define. A
+  reader keeps it where it stands (3.4).
+- The picture `pics/banner.png` is linked, not held in the report: it is a
+  fourth file, not shown here.
+
+A writer that saves the report without changing what the stylesheet and
+the chapter brought writes the `.styles` and `.include` lines again, and
+never writes those two files.
 
 ---
 
-## Appendix C. Notes for Editor Apps (informative)
+## Appendix C. Notes for editor applications (informative)
 
 How an editor's document model can map onto STEAM. None of this is
 required; it is what has been found to work.
@@ -1973,31 +2756,33 @@ required; it is what has been found to work.
   (`.paragraph`) can be kept as an automatic paragraph style based on the
   named one. Named paragraph styles are `.styledef`: a name, the style it
   is based on, the next style, and the properties it sets.
-- **Objects.** A picture, a check box, a horizontal rule and a page break
-  can all be objects in the text, one position each (5.7). A check box
-  keeps whether it is checked with the document, not in whatever control
-  draws it; a click on it is a change to the document, and one step to
-  undo. A horizontal rule and a page break fill the width of the text, and
-  are written as `.horizontalrule` and `.pagebreak`.
+- **Objects.** A picture, a check box, a horizontal rule, a page break and
+  a form field can all be objects in the text, one position each (5.7). A
+  check box keeps whether it is checked with the document, not in whatever
+  control draws it; a click on it is a change to the document, and one
+  step to undo. A horizontal rule and a page break fill the width of the
+  text, and are written as `.horizontalrule` and `.pagebreak`.
 - **Tables.** A table (its columns, rows, header rows, styles, column
-  alignments and widths) and one paragraph per cell, each knowing its
-  cell, are `.table` and the paragraphs after it (5.9). Table styles are
+  alignments and widths) and one paragraph or table per cell, each knowing
+  its cell, are `.table` and the cells after it (5.9). Table styles are
   `.tablestyledef`.
 - **Units.** A model that measures in device-independent pixels (1/96
-  inch) converts `FontSize`, which is in points, by 96 / 72.
+  inch) converts the sizes of fonts, which are in points, by 96 / 72.
 - **Includes.** `.include` and `.styles` are read from local files only,
-  relative to the folder of the file that names them, with limits on their
-  size and on how deep they nest (for example 64 MB and 16 levels;
-  section 7). What each one brought is remembered with the document (its
-  paragraphs as a writer would write them, the definitions it gave, the
-  entries it kept), so that a writer can tell whether it is still as it
-  was read (5.18).
+  relative to the folder of the file that names them. A stack of the files
+  being read finds a cycle the moment it closes, and limits on their size
+  and on how many are brought in all (for example 64 MB and 1024 files)
+  stop the rest (5.18, section 7). A file included in several places can
+  be read once, and its entries used again for each. What each one
+  brought is remembered with the document (its paragraphs as a writer
+  would write them, the definitions it gave, the entries it kept), so that
+  a writer can tell whether it is still as it was read (5.18).
 - **View settings.** What only changes how a document is shown, such as
   gutters or a zoom, is a setting of the application, not content of the
   document, and is not written in the file.
-- **The layout.** `.documentstyle` (5.14) is the width of the text and
-  where it sits. A document without one is shown at the application's own
-  layout.
+- **The layout.** The `Width` and `Align` of `.documentstyle` (5.14) are
+  the width of the text and where it sits. A document with neither is
+  shown at the application's own layout.
 - **The header.** A writer writes `.steamdoc v2.0` and its own
   `.producer` entry (5.2): its name, its version and the time in UTC.
   Because a file that has not been edited stays byte for byte as it was,
