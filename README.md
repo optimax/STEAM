@@ -6,7 +6,7 @@ read and change it, and a word processor can keep everything it knows in it: fon
 styles, links, tables and pictures.
 
 - **Specification:** [Documents/steam-document-format.md](Documents/steam-document-format.md),
-  version 2.0
+  version 2.0, still a draft
 - **File name extension:** `.steam`
 - **First line of a file:** `.steamdoc v2.0`
 - **Encoding:** UTF-8, with any line endings (CR LF, LF or CR)

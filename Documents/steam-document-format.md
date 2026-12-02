@@ -1,7 +1,12 @@
 # STEAM: Simple Text Embedding Advanced Markup
 
-**Format specification, version 2.0** · 2026-09-19. Canonical file
+**Format specification, version 2.0 — DRAFT** · 2026-12-02. Canonical file
 extension: `.steam`.
+
+**Status: draft.** This specification is still being changed, and a later
+draft may change what it says, in ways that are not compatible with this
+one. Programs and files that follow it may have to change with it. The
+version stays 2.0 until the specification is final.
 
 STEAM is a plain-text format for rich text. A STEAM file is the text of a
 document, one paragraph per line, with formatting directives on lines of
