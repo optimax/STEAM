@@ -51,7 +51,8 @@ and a chapter it includes, which between them use every directive.
 - **Rich:** fonts, colors, paragraph, character and table styles, links, anchors, tables,
   pictures, borders, page styles and breaks, form fields, a table of contents, and the
   document's title, author and language.
-- **Self-contained:** pictures and style definitions are inside the file.
+- **Self-contained:** pictures and style definitions can be inside the file, so that one file
+  is the whole document; a picture, a stylesheet or a chapter can also come from another file.
 - **Forward-compatible:** a reader keeps the directives it does not understand, so a file
   written by a newer program survives being opened and saved by an older one.
 - **Neutral about line endings:** a file means the same on Windows, Linux and macOS.
