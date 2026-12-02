@@ -524,8 +524,9 @@ Directives come in six kinds.
   a paragraph directive and its paragraph), and they do not change which
   paragraph the pending directives belong to.
 - **Includes**, `.include` and `.styles`, stand for **the entries of
-  another file**, which are read in their place (5.18): all of them for
-  `.include`, and only its definitions for `.styles` (5.19).
+  another file**, which are read in their place (5.18): all but those that
+  describe that file for `.include`, and only its definitions for `.styles`
+  (5.19).
 - **`.tableofcontents`** stands for **paragraphs made of the document's
   headings**, between the paragraphs it stands between (5.23).
 
@@ -558,7 +559,9 @@ and bold. On `brown` both ranges set the color, and the later one wins.
 they set the same property.
 
 **Directives with no paragraph.** Paragraph directives at the very end of a
-file, with no paragraph after them, apply to a final empty paragraph.
+file, with no paragraph after them, apply to a final empty paragraph. At
+the end of a file that `.include` reads, they describe the next paragraph
+after the `.include`, as though they stood in its place (5.18).
 
 ### 3.4 Unknown directives
 
@@ -1544,9 +1547,9 @@ the application's like any other style's (below).
 Enter at the end of a `Heading 1` paragraph makes one in the default style,
 `*`, which here is `Normal`.)
 
-**`*` is the default style.** Wherever a paragraph style is named -- in
+**`*` is the default style.** Wherever a paragraph style is named, in
 `.style` (5.3), `BasedOn`, `Next`, and a table's `HeaderCellStyle` and
-`CellStyle` (5.9) -- the name `*` stands for the document's default style,
+`CellStyle` (5.9), the name `*` stands for the document's default style,
 whatever the application calls it, so that a file can name it without
 naming the application's style. A writer writes `*` for it in `.style`,
 `Next`, `HeaderCellStyle` and `CellStyle`. No paragraph style can be called `*`: a
@@ -1556,14 +1559,16 @@ naming the application's style. A writer writes `*` for it in `.style`,
 it uses. A writer SHOULD write the definition of every style the document
 refers to (in `.style`, `.table`, `CharStyle` and `TableStyle`, and through
 `BasedOn` and `Next`), even one identical to the application's. **The default
-style is the exception**: a writer writes its definition only if the document
+style is an exception**: a writer writes its definition only if the document
 changes it from the application's (a paragraph in it needs no `.style`, and a
-style based on it needs no `BasedOn`). It SHOULD also write the styles the
-user made or changed that nothing refers to: they are part of the document,
-and a writer that drops them loses work. A style the file does not define
-comes from the application's stylesheet, so a file that defines no styles
-still opens. The three kinds of style (paragraph, character, table) have
-separate name spaces.
+style based on it needs no `BasedOn`). **So is a style that a `.styles` or
+`.include` line gives**: a writer that writes the line again writes the style
+only if the document changes it, before the line (5.18, 5.19). It SHOULD
+also write the styles the user made or changed that nothing refers to: they
+are part of the document, and a writer that drops them loses work. A style
+the file does not define comes from the application's stylesheet, so a file
+that defines no styles still opens. The three kinds of style (paragraph,
+character, table) have separate name spaces.
 
 **A file's definition is laid over the application's.** When the file and
 the application both define a style, the file's is used for that document,
@@ -1758,7 +1763,7 @@ than that, and the colors of what an editor draws over the text: the
 selection and the caret.
 
 ```text
-.documentstyle Width=length, Align=Center|Left|Right,
+.documentstyle Width=length|Auto, Align=Center|Left|Right,
     SelectionColor=color, SelectionTextColor=color,
     OutlineSelectionColor=color, InsertionLineColor=color, CaretColor=color
 ```
@@ -1953,7 +1958,7 @@ like no other directive; `.HR` is now an unknown directive, 3.4.)
 
 A rule is usually a line of its own: a paragraph whose only character is
 the rule's placeholder, a period, which a text line writes as `..` (2.5.1).
-So that a rule written by hand needs only an empty line after it, **an
+So that a rule written by hand needs only an empty line after it, **a
 `.horizontalrule` at Offset 0 whose paragraph is empty** makes that paragraph the rule,
 as though its placeholder were there; so does one with no paragraph after
 it at the end of the file. A writer writes the placeholder.
@@ -2275,8 +2280,8 @@ pages); and the paper they are printed on.
            FooterFontName=text, FooterFontSize=length, FooterFontStyle=B|I|BI, FooterFontColor=color
 ```
 
-These are three `.pagestyle` lines (each wrapped here, as 1.3 allows): the page, the headers and
-the footers, as a writer writes them (below). A reader takes any of the keys in any
+These are three `.pagestyle` lines (each wrapped here, as 1.3 allows): the page, the headers
+and the footers, as a writer writes them (below). A reader takes any of the keys in any
 `.pagestyle` line, and the lines combine into one page style.
 
 - **Header** (text): the line above the text of each page. Empty: none.
@@ -2446,15 +2451,16 @@ Separator: .
 ```
 
 The first and the last two fields stand in a line of text, after its
-label; the other two are paragraphs of their own, whose placeholder is
-written `..` because the line begins with it (2.5.1). The address is two
-lines, `1 Main St` and `Springfield, IL 62701`. The comma in the second
-needs no quotes, because the text of a `.value` is taken as it stands. The
-check box has not been answered yet, as it would be with no `Value` at all;
-a writer writes `Value=Unknown` all the same, so that the state is plain to
-read. The last list's choices are `Comma (,)`, `Bar (|)` and `Tab`. Its
-`Choices` is quoted because of the comma, and the bar in the second choice
-is written `{{Bar}}`. The choice made is written as it reads, `Bar (|)`.
+label. The other two begin their lines, so their placeholder is written
+`..` (2.5.1): the text area is a paragraph of its own, and the check box
+has its label after it. The address is two lines, `1 Main St` and
+`Springfield, IL 62701`. The comma in the second needs no quotes, because
+the text of a `.value` is taken as it stands. The check box has not been
+answered yet, as it would be with no `Value` at all; a writer writes
+`Value=Unknown` all the same, so that the state is plain to read. The last
+list's choices are `Comma (,)`, `Bar (|)` and `Tab`. Its `Choices` is
+quoted because of the comma, and the bar in the second choice is written
+`{{Bar}}`. The choice made is written as it reads, `Bar (|)`.
 
 ### 5.23 `.tableofcontents`
 
@@ -2559,7 +2565,9 @@ what it cannot use. In particular:
   the paragraph has one there that no other directive has (a file mended
   by hand); otherwise the directive is ignored and kept. (This is how the
   off-by-one object of the original description, section 8, stays on its
-  U+FFFC.)
+  U+FFFC.) A rule or a page break at Offset 0 whose paragraph is empty is
+  not such a directive: that paragraph is the rule or the break (5.17,
+  5.20).
 - **A U+FFFC or ESC that no `.object` names** is an object of unknown type.
 - **A `.table` with fewer cells after it than it needs** has its missing
   cells empty. Where the file ends inside a table in a cell, the tables
@@ -2586,8 +2594,10 @@ what it cannot use. In particular:
   as a bare value goes (to the next comma), or, for a positional value, to
   the end of the line (3.1).
 - **A duplicate definition**: the first is used, the later ones are kept.
+  `.pagestyle` lines are not duplicates of each other: they combine (5.21).
   **A style that is based on itself**, directly or not, is based on the
-  default style instead, and so is every other style of the cycle (5.10).
+  default style instead, and so is every other style of the cycle (5.10);
+  a character style has no parent instead (5.11).
 - **A name that nothing defines** (a style, a table style, a picture) is
   dealt with as the directive that uses it says.
 
@@ -2678,9 +2688,10 @@ recovers.)
    that an object takes a position, but its own sample does.
 5. **The scope clause.** The original said that a directive applies to the
    next paragraph "or, if applicable, to the entire document from the point
-   of directive onwards". Only `.style` has that scope now, until the next
-   `.style` (5.3); definitions are document-wide wherever they stand, and
-   `.table` counts its cells (3.3).
+   of directive onwards". Only `.style`, and `.language` after a paragraph,
+   have that scope now, each until the next of its kind (5.3, 5.13);
+   definitions are document-wide wherever they stand, and `.table` counts
+   its cells (3.3).
 6. **Encoding and offsets.** Files are UTF-8, not the ANSI code page, and
    `FontCharset` is ignored. An offset is a position in the decoded text,
    counted in code points (2.6).
