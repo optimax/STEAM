@@ -336,7 +336,8 @@ A value is **bare** or **quoted**.
 
 A writer SHOULD write bare values, and quote only when it must: when the
 value contains a comma, or starts or ends with a space or tab, or starts
-with a quote character. To quote, it uses `"`, unless the value contains
+with a quote character (or, for a positional value, with an equals sign:
+*Positional values*, below). To quote, it uses `"`, unless the value contains
 `"` and not `'`, in which case it uses `'`; a value that contains both
 kinds doubles the quote it wraps in.
 
@@ -372,7 +373,11 @@ not a quote: it is part of the value, as in section 6.
 A writer quotes a positional value by the same rule as any other value: when
 it contains a comma, starts or ends with a space or tab, or starts with a
 quote character. A reader does not need the quotes for a comma. A writer
-writes them anyway, so that one rule decides when to quote every value.
+writes them anyway, so that one rule decides when to quote every value. A
+positional value that starts with an equals sign is quoted too: unquoted, a
+reader would take the sign as part of the separator (above), so that
+`.style =Draft` names the style `Draft`, and `.style "=Draft"` names
+`=Draft`.
 
 Each of these lines, read on its own:
 
@@ -383,6 +388,8 @@ Each of these lines, read on its own:
 .style 'Say "hi"'
 .style "Say ""hi"""
 .style " Indented "
+.style =Draft
+.style "=Draft"
 .style "Draft" copy
 .style "Unfinished
 ```
@@ -394,6 +401,8 @@ Each of these lines, read on its own:
 - The fourth and fifth both name the style `Say "hi"`.
 - The sixth keeps a space at each end of `Indented`, because quotes hold
   them.
+- The seventh names the style `Draft`: its equals sign is part of the
+  separator. The eighth names `=Draft`, and is how a writer writes it.
 - The last two are not quoted values. One has text after its closing quote
   and the other has no closing quote, so each is taken as it stands, quote
   characters and all: `"Draft" copy` and `"Unfinished`.
