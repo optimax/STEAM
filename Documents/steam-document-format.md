@@ -1108,8 +1108,9 @@ Makes a range of the next paragraph a hyperlink.
   exceptions. A target that starts with `#` names a place in the same
   document: the anchor of that name (5.16) if the document has one, or else
   the heading of that name (*Heading names*, below). A file path that is
-  not absolute is taken from the folder of the document, and
-  `file.steam#name` is the place `name` of that file, found the same way.
+  not absolute is taken from the folder of the file the link stands in
+  (*Relative paths*, 5.18), and `file.steam#name` is the place `name` of
+  that file, found the same way.
 - **Title** (text, optional): a description, such as a tooltip.
 
 A link is independent of formatting: bold or colored text inside it,
@@ -1234,8 +1235,9 @@ A picture in the line, like a very large character.
 - **ID** (name): a picture defined with `.image` (5.8), which may be placed
   any number of times. **Source** (text): the path of a picture file, for a
   *linked* picture. Give exactly one of them; if both are given, ID wins. A
-  relative Source is relative to the folder that holds the STEAM file, and
-  `/` is the separator writers use (readers accept `\` too). A file that is
+  relative Source is relative to the folder of the file the `.object`
+  stands in (*Relative paths*, 5.18), and `/` is the separator writers use
+  (readers accept `\` too). A file that is
   missing or is not a picture is not an error: it is shown as a
   placeholder, labeled with `Alt`.
 - **Width**, **Height** (lengths): the size the picture is laid out at. By
@@ -2026,6 +2028,14 @@ paragraphs: a document has at least one paragraph (2.4), but a file it
 reads in need not. (A stylesheet that `.styles` reads brings none in any
 case, 5.19.)
 
+**Relative paths.** Every relative path is relative to the folder of the
+file it stands in, as `Source` is: in an included file, that file's own
+folder, not the document's. So it is for a picture's `Source` (5.7), a
+link's file path (5.6), and the `Source` of an `.include` or `.styles` in
+it. An included file then means the same whether it is opened on its own
+or read into another. A link whose target is `#` and a name alone still
+goes to a place in the whole document (5.6).
+
 **Cycles and limits.** A file may include others, and they others in
 turn. A reader stops what would never end, and what would grow too large:
 
@@ -2093,14 +2103,16 @@ so that it is the one used. Its paragraphs are as
 they were read only after the style in effect they were read after, since
 that is the style they are read with again. Once any of it has been
 edited, a writer writes it out as the document's own, and the `.include`
-is gone; the file it named is never written. Written out, its paragraphs
-keep the languages they were read in, written as any run of paragraphs in
-another language is (5.13): a `.language` before them, and one after them
-that goes back to the language in effect around the `.include`. What
-describes the included file is left out. What an `.include`
-brought that shares a paragraph with the file around it (a `.style` of the
-file for its first paragraph, a table that begins in one and goes on in the
-other) cannot be told apart from the file, and is written out too.
+is gone; the file it named is never written. A relative path in it is
+written relative to the document's folder, so that it still names the same
+file. Written out, its paragraphs keep the languages they were read in,
+written as any run of paragraphs in another language is (5.13): a
+`.language` before them, and one after them that goes back to the language
+in effect around the `.include`. What describes the included file is left
+out. What an `.include` brought that shares a paragraph with the file
+around it (a `.style` of the file for its first paragraph, a table that
+begins in one and goes on in the other) cannot be told apart from the file,
+and is written out too.
 
 **A path with no key.** `Source` is the only key of `.include`, so it may be
 left out: `.include chapters/one.steam` is
@@ -3198,7 +3210,8 @@ required; it is what has been found to work.
 - **Units.** A model that measures in device-independent pixels (1/96
   inch) converts the sizes of fonts, which are in points, by 96 / 72.
 - **Includes.** `.include` and `.styles` are read from local files only,
-  relative to the folder of the file that names them. A stack of the files
+  relative to the folder of the file that names them, as every relative
+  path in an included file is (5.18). A stack of the files
   being read finds a cycle the moment it closes, and limits on their size
   and on how many are brought in all (for example 64 MB and 1024 files)
   stop the rest (5.18, section 7). A file included in several places can
