@@ -1563,12 +1563,15 @@ style is an exception**: a writer writes its definition only if the document
 changes it from the application's (a paragraph in it needs no `.style`, and a
 style based on it needs no `BasedOn`). **So is a style that a `.styles` or
 `.include` line gives**: a writer that writes the line again writes the style
-only if the document changes it, before the line (5.18, 5.19). It SHOULD
-also write the styles the user made or changed that nothing refers to: they
-are part of the document, and a writer that drops them loses work. A style
-the file does not define comes from the application's stylesheet, so a file
-that defines no styles still opens. The three kinds of style (paragraph,
-character, table) have separate name spaces.
+only if the document changes it, before the line (5.18, 5.19). A writer
+MAY write every style the document uses all the same, when its user asks it
+to: a style that a `.styles` or `.include` line gives is then written before
+that line, so that it is the one used. It SHOULD also write the styles the
+user made or changed that nothing refers to: they are part of the document,
+and a writer that drops them loses work. A style the file does not define
+comes from the application's stylesheet, so a file that defines no styles
+still opens. The three kinds of style (paragraph, character, table) have
+separate name spaces.
 
 **A file's definition is laid over the application's.** When the file and
 the application both define a style, the file's is used for that document,
@@ -2064,8 +2067,9 @@ where the `.include` stands.
 **Writing.** What an `.include` brought is the document's to edit. While
 it is **as it was read** (its paragraphs one after another, each as a
 writer would write it), a writer writes the `.include` again, not what it
-brought, and writes a definition it gave only if the document changed it:
-before the `.include`, so that it is the one used. Its paragraphs are as
+brought, and writes a definition it gave only if the document changed it
+(or, when its user asks, every style it gave, 5.10): before the `.include`,
+so that it is the one used. Its paragraphs are as
 they were read only after the style in effect they were read after, since
 that is the style they are read with again. Once any of it has been
 edited, a writer writes it out as the document's own, and the `.include`
@@ -2180,9 +2184,10 @@ the same cycles and limits apply. But `.styles` reads **only the
 stylesheet's definitions** (3.3): its paragraph, character and table styles,
 its pictures, and its `.documentstyle` and `.pagestyle`. Its styles are the
 document's styles. A writer writes the `.styles` line again, and a style
-the document changes is written before it, so that it is the one used
-(5.18). A `.styles` in a stylesheet reads another stylesheet
-in turn, so that one can build on another.
+the document changes (or, when its user asks, every style it gives, 5.10)
+is written before it, so that it is the one used (5.18). A `.styles` in a
+stylesheet reads another stylesheet in turn, so that one can build on
+another.
 
 Nothing else in a stylesheet is read: not its paragraphs, nor the
 directives that describe them (so a `.style` in it does not change the
