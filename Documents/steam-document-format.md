@@ -736,7 +736,14 @@ then the border, then the padding, then the text.
   paragraphs in the style (lines of code, say) is one padded box: padded
   above its first paragraph and below its last, and not between two of
   them. Borders and margins are not affected.
-- `OutlineLevel` (integer): `0` for body text, `1` and up for headings.
+- `OutlineLevel` (integer, `0` to `6`): `0` for body text, and `1` to `6`
+  for the six levels of heading, `1` the top. A paragraph whose outline
+  level is `1` or more is a **heading**, whether its style gives it the
+  level or its own `.paragraph` does (4.3): a `.paragraph OutlineLevel=0`
+  makes a paragraph in a heading's style body text. Headings are what a
+  link can find by name (5.6) and what a table of contents lists (5.23). A
+  level above `6` is read as `6`, so that a deeper heading from another
+  format stays a heading; a writer writes no level above `6`.
 - `ListKind` (enumeration): `None`, `Bullet` or `Number`. A paragraph of
   `Bullet` is marked with its `Bullet`, left of its first line; one of
   `Number` with its number in the run of paragraphs of the same style
@@ -1081,9 +1088,10 @@ doubled because the line begins with one: 2.5.1.)
 ..
 ```
 
-**Heading names.** A heading is a paragraph whose style gives it an outline
-level of 1 or more (4.2). Every heading has a name made from its text, so
-that a link can go to it without an anchor. A reader makes the name from
+**Heading names.** A heading is a paragraph whose outline level is 1 or
+more, from its style or its own `.paragraph` (`OutlineLevel`, 4.2). Every
+heading has a name made from its text, so that a link can go to it without
+an anchor. A reader makes the name from
 the heading's decoded text (2.6), in four steps:
 
 1. It leaves out the characters that hold objects' places (5.7), and
@@ -2309,11 +2317,11 @@ stands.
 .tableofcontents From=n, To=n
 ```
 
-- **From** (integer, 1 to 6): the shallowest level of heading listed; `1`
-  if the key is left out. `From=2` leaves out the first level, such as a
-  document's title.
+- **From** (integer, 1 to 6): the shallowest level of heading listed
+  (`OutlineLevel`, 4.2); `1` if the key is left out. `From=2` leaves out
+  the first level, such as a document's title.
 - **To** (integer, 1 to 6, not less than From): the deepest level listed;
-  `6` if the key is left out.
+  `6`, the deepest there is, if the key is left out.
 
 A value outside those is as though the key were left out.
 
@@ -2349,11 +2357,21 @@ Sales
 Outlook
 .style Heading 3
 Sales
+.style *
+.paragraph OutlineLevel=2, FontStyle=B
+Appendix
+.style Heading 2
+.paragraph OutlineLevel=0
+Notes for the printer
 ```
 
-The table lists `Results` and `Outlook` in `TOC`, and each `Sales` in
-`TOC 2`. Its links go to `#results`, `#sales`, `#outlook` and `#sales-1`:
-the second `Sales` would have the first one's name, and so gets `-1`.
+The table lists `Results`, `Outlook` and `Appendix` in `TOC`, and each
+`Sales` in `TOC 2`. Its links go to `#results`, `#sales`, `#outlook`,
+`#sales-1` and `#appendix`: the second `Sales` would have the first one's
+name, and so gets `-1`. `Appendix` is a heading of the second level because
+its own `.paragraph` makes it one, though its style is the default style.
+`Notes for the printer` is not a heading, because its `.paragraph` takes
+away the level its style gives: it is not listed, and has no name.
 `Annual report`, the title, is not listed, but it still has a name,
 `annual-report`, and a link can go to it.
 
