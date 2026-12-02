@@ -69,8 +69,8 @@ These hold for every change to `Documents/steam-document-format.md`:
   - section 8's list of differences from version 1.0;
   - the README's lists.
 - **Examples are `steam` code blocks.** A directive is one line, and a STEAM line cannot be
-  wrapped, so a directive in an example may be longer than 80 characters (`AGENTS.md`, Rule
-  3).
+  wrapped, so a directive in an example may be longer than the 75 characters a line of a code block may have (`AGENTS.md`,
+  Rule 4).
 - **A reader keeps what it does not understand,** and a file means the same with any line
   endings. A change must not weaken either.
 - **What the format allows** is not removed or narrowed merely to make a rule easier to state.
@@ -79,7 +79,7 @@ These hold for every change to `Documents/steam-document-format.md`:
 
 # 5. Things Not to Change Without Asking
 
-Besides those in `AGENTS.md`, section 10:
+Besides those in `AGENTS.md`, section 13, and those in section 7, "Things Not to Change in the Documents Without Asking":
 
 - the file name extension (`.steam`) and the first line (`.steamdoc v2.0`);
 - the version number, and the specification's status (draft or final);
@@ -97,3 +97,128 @@ Besides those in `AGENTS.md`, section 10:
   CR LF, whatever it was written with, while one written since may still have LF: `TO-DO.md`
   went from LF to CR LF when a commit and a branch switch touched it. A script that edits a
   file keeps the line endings it finds there, and searches the text with them in mind.
+
+------
+
+# 7. Rules for Changing the Documents
+
+Until 2026-12-02 this repository had an `AGENTS.md` of its own, written for a repository of documents. `AGENTS.md` is now the master that every project shares, and it is written for code; this repository will hold code eventually (the user, 2026-12-02). What the old file said about documents, and the master does not say, is kept here, its wording unchanged but for its headings and its references.
+
+## General Principles
+
+### Keep Documents Plain
+
+Say a thing in the fewest words that say it exactly. Do not add structure, terms or
+indirection merely for completeness or symmetry.
+
+Introduce a new term, section or example when it solves a real problem, such as:
+
+- a rule that is stated in several places and drifts apart,
+- a case a reader would otherwise get wrong,
+- a term that is used before it is defined.
+
+### State Each Thing Once
+
+Each rule is stated in one place, and other places refer to it. Before adding a rule, look
+for an existing statement of it, and refer to that instead of stating it again.
+
+Use the terms the documents already use for the same thing. Do not introduce a second name for
+something that already has one.
+
+### Separate What Is Required From What Explains It
+
+Keep what a document requires apart from its examples, notes and rationale, so that a reader
+can tell which is which. An example shows what the text says; it never adds a rule of its own.
+
+## Version-Sensitive References
+
+Do not quote or rely on another standard, specification or library from memory. Check the
+version the documents refer to, and its actual text, before relying on it.
+
+Do not confuse things that share a name or a purpose across standards and versions.
+
+## What Readers Rely On
+
+A published or shared document is a contract: people and programs already act on what it
+says. A change that alters what someone who follows the document must do is a change of
+behavior, not of wording, and is the user's to decide ("Things Not to Change in the Documents Without Asking", below).
+
+When such a change is made, say plainly what changes for those who follow the document.
+
+## Modification Rules
+
+These rules are mandatory when changing documents.
+
+### Identify the Place
+
+For every change, explicitly identify:
+
+- the exact file,
+- the section, by its number and title where it has them,
+- the passage being changed.
+
+### Provide Complete Passages
+
+When a passage is changed in chat, provide the **complete replacement passage**: the whole
+paragraph, list or example.
+
+Do not provide fragments such as:
+
+> Insert these three words after...
+
+unless explicitly requested.
+
+### American Spelling
+
+Write American spelling in every document, note and commit message: color, gray, labeled,
+recognize, summarize, neighboring. Where a document has British spelling, correct it as you
+change the passage that holds it.
+
+## Verification
+
+After changing a document, check it whenever the environment permits: its cross-references,
+its examples, and whatever reads it (section 2 says what does).
+
+Report separately:
+
+- what was checked, and how,
+- what was found wrong,
+- what could not be checked.
+
+Do not claim that a check was made unless it was actually made.
+
+## Consistency
+
+A small change in one place can contradict another place far away. Before changing a rule,
+search every document for each place that states it, assumes it, or shows it in an example,
+and keep them all in step.
+
+Do not stop after changing only the sentence that was asked about.
+
+## Things Not to Change in the Documents Without Asking
+
+Do not make the following changes merely because another arrangement seems preferable:
+
+- what a document requires of those who follow it ("What Readers Rely On", above),
+- a document's version, status or name,
+- where a document is published, and its license,
+- file names and paths that others refer to,
+- the numbering of sections that others cite,
+- broad reorganization of a document.
+
+Section 5 names the current choices.
+
+Ask before making changes with significant impact on those who rely on the documents.
+
+------
+
+# 8. After Each Task
+
+There is nothing to build or publish here. After changing a document, check it as "Verification" (section 7) says. MarkdownTools' `MaxWrite.Tests` (the folder beside this one) read the specification: where a task changes one of its examples, say so in the task's notes, since some of those tests may then change result. Say in the task's notes which checks could not be run.
+
+------
+
+# 9. Working the TO-DO
+
+- The parts of a task too large to land in one piece are defined in a document of its own in `Documents` (`TO-DO-INSTRUCTIONS.md`, "Large Tasks").
+- A guess never changes what the specification has already settled, or settles a decision about the format that is the user's: ask about those (`TO-DO-INSTRUCTIONS.md`, "Proceed Autonomously").

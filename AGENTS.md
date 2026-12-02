@@ -2,21 +2,18 @@
 
 ## Purpose
 
-This file holds the general rules for agents working in this repository: how to start and end
-a session, how to change its documents, how to verify and deliver changes, and when to ask.
-Nothing in it is specific to this repository.
+This file holds the general rules for coding agents working in this repository: how to start and end a session, how to change source, how to verify and deliver changes, and when to ask. Nothing in it is specific to this repository's project: it is a copy of one master, the same in every project of the user's (section 14, "This File Is a Copy").
 
-What is specific lives beside the documents:
+What is specific lives beside the code:
 
-- `implementation.md` at the root describes the repository as a whole: its product, its
-  documents, their conventions, the user's decisions, and known traps.
-- `HANDOFF.md` at the root, when present, records the current state of the work and its next
-  steps.
+- `implementation.md` at the root describes the project as a whole: what it is, its documents, its layout and projects, its development environment, its design decisions and conventions, how it is built and tested, what to do after each task, its known traps, and the choices not to change without asking.
+- An `implementation.md` in a project's folder, where there is one, describes that project: its conventions, the user's requirements for it, and how it is built.
+- `HANDOFF.md` at the root, and in a project's folder where there is one, records the current state of the work and its next steps.
+- `TO-DO.md` holds the tasks in order of priority, worked as `TO-DO-INSTRUCTIONS.md` describes; `DONE.md` holds the tasks that are done.
 
-Every agent working on this repository should read this file completely before modifying
-anything.
+Every coding agent working on this repository should read this file completely before modifying the project.
 
-The current files are authoritative if notes about them and the files disagree.
+The current source tree is authoritative regarding what is actually implemented. The design documents that `implementation.md` names are authoritative regarding what was decided. If documentation and source disagree, identify the conflict rather than silently guessing which is correct.
 
 ------
 
@@ -25,262 +22,397 @@ The current files are authoritative if notes about them and the files disagree.
 Before making changes:
 
 1. Read this `AGENTS.md` completely.
-2. Read the root `implementation.md`.
-3. Read the root `HANDOFF.md`, if present.
-4. Read the current files involved in the request.
-5. Read the related parts of the same documents where useful: other sections that state,
-   assume or show the same thing.
-6. Look at `git log` for how the parts involved came to be, when it helps.
-7. Treat the current files as authoritative.
-8. Do not redo work that a `HANDOFF.md` identifies as completed.
+2. Read the root `implementation.md`, and the `implementation.md` of each project you will work on, if present.
+3. Read the root `HANDOFF.md`, and the `HANDOFF.md` of each project you will work on, if present.
+4. Read the parts of the design documents that bear on the task, as `implementation.md` describes.
+5. Inspect the current solution and project structure.
+6. Inspect the current source files involved in the request, and related implementations elsewhere in the solution where useful.
+7. Inspect the relevant tests before changing behavior.
+8. Build the current baseline when practical.
+9. Treat the current source tree as authoritative over previous chats and stale notes.
+10. Do not redo work that a `HANDOFF.md` or `DONE.md` identifies as completed.
 
-If a note conflicts with what the current files say, identify the conflict rather than
-silently guessing which is correct.
+Do not begin implementing a fix based solely on a previous agent's description of the code.
+
+## During the Session
+
+Report to the user at least once every five minutes, in every session. Run long tasks in the background so that you stay responsive: the user will assume that you have hung if they do not hear from you for longer than that.
 
 ------
 
 # 2. General Principles
 
-## 2.1 Keep Documents Plain
+## 2.1 Keep It Lightweight
 
-Say a thing in the fewest words that say it exactly. Do not add structure, terms or
-indirection merely for completeness or symmetry.
+Do not introduce large frameworks, dependency-injection containers, or other architectural layers merely for architectural purity.
 
-Introduce a new term, section or example when it solves a real problem, such as:
+Introduce abstractions when they solve a real problem such as:
 
-- a rule that is stated in several places and drifts apart,
-- a case a reader would otherwise get wrong,
-- a term that is used before it is defined.
+- code duplication,
+- testability,
+- reuse across components or applications,
+- a clear separation of calculation from presentation,
+- an architectural boundary that the design documents require.
 
-## 2.2 State Each Thing Once
+Prefer straightforward, maintainable code over unnecessary abstraction.
 
-Each rule is stated in one place, and other places refer to it. Before adding a rule, look
-for an existing statement of it, and refer to that instead of stating it again.
+## 2.2 Reuse Existing Infrastructure
 
-Use the terms the documents already use for the same thing. Do not introduce a second name for
-something that already has one.
+Before implementing functionality, inspect the rest of the solution for an existing implementation.
 
-## 2.3 Separate What Is Required From What Explains It
+Common functionality should behave consistently where appropriate. Do not independently reinvent functionality that already exists elsewhere in the solution without a reason.
 
-Keep what a document requires apart from its examples, notes and rationale, so that a reader
-can tell which is which. An example shows what the text says; it never adds a rule of its own.
+Then look beyond the solution. Prefer designs, libraries, components, source code and assets from the user's other projects over reinventing them, and over downloading new packages or libraries:
 
-------
+- The other projects are the folders beside this repository, inside the user's `PROJECTS` folder. You may read them. Do not change them as part of work here: a change to another project is made in that project, by its rules.
+- Look in the shared libraries first: `Optimax.Shared.Lib` for .NET, `Delphi\Lib` and `Delphi\CompLib` for Delphi. Then look in the other projects.
+- To use something means to refer to a shared library where one holds it. Copy source only between products with the same license (section 5, "Licensing"), and say in the commit message where it came from.
 
-# 3. Version-Sensitive References
+## 2.3 Separate Calculation From Presentation
 
-Do not quote or rely on another standard, specification or library from memory. Check the
-version the documents refer to, and its actual text, before relying on it.
+Calculations should not depend on how their results are presented: on UI objects, on a host, on output formatting. For example, a layout calculation should produce logical placement information independently of rendering.
 
-Do not confuse things that share a name or a purpose across standards and versions.
+This improves:
 
-------
+- testability,
+- reuse,
+- debugging,
+- future presentation, export or hosting capabilities.
 
-# 4. What Readers Rely On
+Always separate presentation from program logic. Do not clutter the presentation layer with logic or code that accesses the disk, network, database, or other resources. These capabilities need to be abstracted out into their respective services, separate from presentation.
 
-A published or shared document is a contract: people and programs already act on what it
-says. A change that alters what someone who follows the document must do is a change of
-behavior, not of wording, and is the user's to decide (section 10).
-
-When such a change is made, say plainly what changes for those who follow the document.
+"Presentation" is meant in a general sense, not just GUI. A printed report, a displayed report, a saved file, are all forms of presentation.
 
 ------
 
-# 5. Modification Rules
+# 3. Decisions
 
-These rules are mandatory when changing documents.
+The design of a project, and who decided what, is recorded in its design documents, which `implementation.md` names along with how they mark the status of a decision.
 
-## Rule 1 — Identify the Place
+- Implement what the user has approved. Do not change an approved decision, or work around it, without the user's explicit approval.
+- Do not treat a proposal, a recommendation, or a deliberately open question as decided: not in code, in tests, in comments, or in documents. Where a task needs one settled, ask (`TO-DO-INSTRUCTIONS.md` says how). Until it is answered, build so that the choice stays easy to change, and say which choice you made.
+- Where the design documents are silent and the work needs a decision that users or other components will depend on (semantics, file and wire formats, protocols, public interfaces), do not invent it: ask. Record a choice made only to unblock work as a proposal, where `implementation.md` says.
+- Before asking which way to do something, check that it can be done at all: walk each option through every host, platform and mode the project supports, and against what its platforms fix (what is decided only when a process starts, what is shared between sites or users). Where the premise itself fails, say so in the question, why, and offer what would work instead, as one of its options, rather than options that each fail.
+- When the user approves a decision, record it in the design documents in the same change, with the date.
 
-For every change, explicitly identify:
+------
 
-- the exact file,
-- the section, by its number and title where it has them,
-- the passage being changed.
+# 4. Version-Sensitive Technologies
 
-## Rule 2 — Provide Complete Passages
+Do not assume APIs or syntax from older framework or library versions. `implementation.md` names the versions in use.
 
-When a passage is changed in chat, provide the **complete replacement passage**: the whole
-paragraph, list or example.
+For version-sensitive technologies (frameworks, languages, UI toolkits, test frameworks and their runners, wrappers of native libraries, installer toolsets, CI services, IDE tooling), verify that the proposed syntax applies to the version actually used by the project.
 
-Do not provide fragments such as:
+Before using a library's API, inspect the actual package and version used by the project rather than assuming an API from another version or from a similar library.
 
-> Insert these three words after...
+Do not confuse types that share a name or a purpose across libraries.
+
+------
+
+# 5. Behavior Users Rely On
+
+## Interfaces
+
+Whatever users or other programs rely on is part of the project's contract: commands, options, output and exit codes of a command line; public APIs; file and wire formats; error codes and messages that others may match; keyboard shortcuts; settings and their formats.
+
+Before adding to one of them, inspect what exists for conflicts. Before changing one, ask.
+
+## Settings
+
+Avoid introducing additional settings files when settings naturally belong to an existing configuration.
+
+Settings may be externally edited. Preserve existing reload/watch behavior where implemented.
+
+## User Data
+
+Never allow unsaved user data, such as a dirty editable document, to be silently discarded unless that behavior has explicitly been requested.
+
+When closing a dirty document:
+
+- Save should save and continue the requested operation.
+- Don't Save/No should discard changes and continue the requested operation.
+- Cancel should abort the requested operation.
+
+## Consistency
+
+Components and applications of one solution or suite should look and behave as related.
+
+When introducing a user-visible element, inspect corresponding implementations elsewhere in the solution, and prefer consistency with them. Do not copy blindly if the workflow requires different behavior.
+
+## Licensing
+
+Respect each product's licensing as `implementation.md` records it. Do not add license text, license files, license headers, or license metadata that a product does not have, including when copying code from a product licensed differently. Rule 10 (section 9) covers third-party notices.
+
+------
+
+# 6. Text, Platforms and Culture
+
+Unless `implementation.md` says otherwise:
+
+- Code that reads text should work equally with Windows (CRLF), Linux and Unix (LF only), and old Mac (CR only) line endings, and should not depend on the platform's line ending (`Environment.NewLine` and the like).
+- Code meant for more than one platform must not depend on one platform's path separator, file-name case rules, or drive letters.
+- Parsing and formatting of data must not depend on the current culture.
+
+Be especially careful when translating between different measures of a position in text: string indices, byte offsets in an encoding, Unicode scalar values, user-perceived characters, and line and column numbers.
+
+------
+
+# 7. Testing
+
+Run tests as `implementation.md` describes. Do not assume a test framework's or runner's older behavior, adapters, or command-line conventions without checking the current project configuration.
+
+- Run only tests whose results the change could affect. Include indirect effects through callers, shared dependencies, build settings, fixtures, and test inputs. Use the full suite only when the possible impact extends across the suite.
+- If no test result could change, skip automated tests. For example, verify a new batch file that invokes an existing build by running the batch file and checking its output and exit code.
+- Report failures accurately.
+- Do not change tests merely to make a regression appear to pass. When a test fails because the intended behavior has deliberately changed, update the test only after confirming that the new behavior is correct.
+- When fixing a bug, consider whether an automated test is practical. Tests are particularly valuable for calculations, parsing of input, serialization, formats, and anything independent of a UI.
+- A test of bad input checks the error it reports, not only that it failed.
+- Tests must not depend on the machine they run on: its paths, its line endings, its culture, its screen size, or its speed. Where the project runs on more than one platform, tests must pass on each.
+- Do not introduce fragile UI automation merely to claim test coverage.
+
+------
+
+# 8. Regression Discipline
+
+A small change can affect apparently unrelated behavior, even in a different component or application.
+
+Before modifying behavior, inspect all applicable layers. When changing code, consider regression effects on what the project's users and its other components rely on (section 5). The root `implementation.md`, and a project's own `implementation.md`, list further areas specific to them.
+
+Do not stop after verifying only the originally reported symptom.
+
+------
+
+# 9. Source Modification Rules
+
+These rules are mandatory for coding-agent work.
+
+## Rule 1 — Verify Version-Sensitive Syntax
+
+Check APIs and syntax against the actual framework and package versions the repository uses (section 4).
+
+Do not provide obsolete syntax and correct it later.
+
+## Rule 2 — Identify File and Method
+
+For every code change delivered directly to chat, explicitly identify:
+
+- the exact file path,
+- the class where useful,
+- the exact method being modified.
+
+## Rule 3 — Complete Replacement Methods
+
+When an existing method must be modified interactively in chat, provide the complete replacement method.
+
+Do not provide fragments with instructions such as:
+
+> Add this after line X.
 
 unless explicitly requested.
 
-## Rule 3 — Keep Lines Short
+The same holds for anything else delivered in chat. A change to a Markdown document, for example, is delivered a full section at a time, a heading with its text, not as separate runs that have to be carefully spliced into the document.
 
-Markdown (`.md`) files that you generate: keep every line under 96 characters long, wrapping
-prose at word boundaries. Where wrapping would break the content (a table row, a URL), leave
-that line as it is.
+Rules 2 and 3 are for what is shown in chat instead of being written to a file. When you edit files yourself, edit them in place; you need not repeat whole methods or sections in the chat.
 
-Code blocks inside Markdown files must be kept down to less than 80 characters per line,
-unless their content cannot be wrapped without changing what it means.
+## Rule 4 — Line Lengths
 
-When re-generating .md files, re-wrap them in their entirety to the then-current standard,
-since they may have been changed or they reflect legacy standards.
+Do not unnecessarily wrap generated source lines.
 
-## Rule 4 — American Spelling
+Keep generated lines of code under the length the project's `implementation.md` gives, and under approximately 125 characters where it gives none.
 
-Write American spelling in every document, note and commit message: color, gray, labeled,
-recognize, summarize, neighboring. Where a document has British spelling, correct it as you
-change the passage that holds it.
+Do not wrap Markdown (`.md`) files: a paragraph is one line, however long. There are two exceptions:
 
-## Rule 5 — One Considered Change
+- Inside a code block, its fences included, keep every line to at most 75 characters, so that the block stays readable and does not wrap in an editor.
+- A row of a pipe table stays on one line.
 
-Before presenting a change, reason it through and provide one considered version.
+## Rule 5 — One Considered Implementation
 
-Do not present an initial wording and immediately revise it in the same step.
+Validate the approach before presenting it.
 
-## Rule 6 — Inspect Current Files
+Provide one considered implementation for each development step rather than proposing code and immediately revising it.
 
-Never assume that the files still match an earlier conversation, ZIP file, or previous agent's
-memory.
+## Rule 6 — Inspect Current Source
 
-Read the current files before modifying them. The user may change them even while you are
-working, so always monitor the files you are changing.
+Always inspect the current source before making changes.
+
+Do not assume the source matches an earlier conversation, ZIP, or handoff.
+
+The user may introduce changes even while you are working on something, so always monitor the files you are changing.
 
 ## Rule 7 — Minimal Changes
 
-Change only what the requested work needs.
+Change only the files necessary for the requested work.
 
-Avoid unrelated rewording, reformatting, renumbering or reorganizing.
+Avoid unrelated:
 
-Do not turn a focused change into a broad rewrite. Feel free to suggest improvements, but
-first complete the task at hand, then present them and wait for approval before making them.
+- refactoring,
+- formatting,
+- renaming,
+- cleanup,
+- dependency changes.
 
-## Rule 8 — Do Not Clobber Changes by Others
+Do not turn a focused change into a broad refactoring exercise. Feel free to suggest code improvements and refactorings, but first complete the task at hand, then present them and wait for approval before making them.
 
-Other agents or the user may be making changes concurrently to you. Never blindly overwrite
-files that have changed since you last read them. Attempt to reconcile the differences and
-come up with a consistent merge if possible. Otherwise alert the user, describing the problem,
-proposing solution or solutions, and let them decide what to do.
+## Rule 8 — Preserve Existing Behavior
+
+Do not remove or simplify existing features or contracts merely to make a new feature easier to implement. Always ask for the rationale behind something that may seem like overkill or overengineering: it may exist for a decision already made.
+
+## Rule 9 — Do NOT Clobber Changes by Others
+
+Be aware that other agents or the user you interact with may be making changes concurrently to you.
+
+Sometimes these changes may conflict with what you are trying to do. Never blindly overwrite files that have changed since you last read them. Attempt to reconcile the differences and come up with a consistent merge if possible. Otherwise alert the user, describing the problem, proposing a solution or solutions, and let them decide what to do.
+
+## Rule 10 — Keep the Third-Party Notices Current
+
+Whenever a third-party package that ships with a product is added, upgraded or removed (its own dependencies included), update the project's third-party notices or dependency inventory in the same change: the component, its version, which product uses it, and its license as it is at that version. `implementation.md` says where they are kept; where the project has none yet, ask before creating one.
 
 ------
 
-# 6. Deliverable Rules
+# 10. Deliverable Rules
 
-When changes are delivered as a ZIP:
+When returning source changes as a ZIP:
 
-1. Include only files changed for the requested work unless the whole repository was
-   explicitly requested. Files to be deleted are present in the archive with `_DELETE`
-   appended to their name (before the extension, so that the extension does not change).
-2. Preserve the complete directory hierarchy.
-3. Include the repository's root directory itself in the archive.
+1. Include only changed files unless a complete solution was explicitly requested. Files to be deleted should also be present in the archive with `_DELETE` appended to their file name (before the extension, so that the extension does not change).
+2. Preserve the complete folder hierarchy in the archive being delivered.
+3. Include the **repository's root directory itself** in the archive.
 
-For example, for a repository named `Repository`:
+For example, for a repository named `Solution`:
 
 ```text
-Repository.202609171130.zip
-└── Repository/
-    └── Documents/
-        └── specification.md
+Solution.202609171130.zip
+└── Solution/
+    └── Project/
+        ├── ChangedFile.cs
+        └── AnotherChangedFile.cs
 ```
 
 Do **not** produce:
 
 ```text
-Repository.202609171130.zip
-└── specification.md
+Solution.202609171130.zip
+├── ChangedFile.cs
+└── AnotherChangedFile.cs
 ```
 
-The root directory is deliberately included so that the archive can be extracted over the
-working tree safely.
+The root directory is deliberately included so that the archive can be extracted over the working tree safely.
 
-Generated archives exclude repository artifacts unless explicitly needed: `.git` and
-`.claude`.
+Exclude generated, build and repository directories unless explicitly required:
+
+- `bin`
+- `obj`
+- `publish`
+- `TestResults`
+- `.vs`
+- `.git`
+- `.claude` (Claude Code's local settings and its worktrees, whole copies of the repository)
 
 ------
 
-# 7. Verification
+# 11. Build and Verification
 
-After changing a document, check it whenever the environment permits: its cross-references,
-its examples, and whatever reads it (`implementation.md` says what does).
+After modifying source, build the relevant project whenever the environment permits. Prefer building the complete solution when changes could affect shared code or several components.
+
+Apply section 7 when selecting tests before delivery and after landing on the target branch. A fast-forward to an already verified tree can reuse its test results.
+
+Do not suppress a compiler or analyzer warning (`#pragma warning disable`, `NoWarn`, and the like) to get a build through without saying so and why.
 
 Report separately:
 
-- what was checked, and how,
-- what was found wrong,
-- what could not be checked.
+- compiler errors,
+- compiler warnings,
+- test failures.
 
-Do not claim that a check was made unless it was actually made.
+Do not claim a successful build unless the build was actually run and was successful.
+
+Do not claim that something works on a platform unless it was built and tested on that platform. If only one platform was tried, say so.
+
+Do not claim that interactive behavior, or a program's behavior from the command line, was tested unless the program was actually exercised.
+
+If only compilation and automated tests were performed, say so. If testing could not be performed, state that explicitly.
+
+## Exercising a Program Without a Person
+
+A desktop program can be driven through UI Automation, but **a window started that way takes the keyboard focus**. While the user works on the same PC, what they type lands in the test window instead. Prefer driving the program's windows inside a test process, off-screen and never activated; where a project has such tests, its `implementation.md` describes how.
 
 ------
 
-# 8. Consistency
+# 12. Lessons Learned and Known Traps
 
-A small change in one place can contradict another place far away. Before changing a rule,
-search every document for each place that states it, assumes it, or shows it in an example,
-and keep them all in step.
+Record durable lessons where they apply: a trap of the project or of a technology it uses in the root `implementation.md`, a trap of one component in that component's `implementation.md`, and a trap of working in any repository here in the master of this `AGENTS.md` (section 14, "This File Is a Copy").
 
-Do not stop after changing only the sentence that was asked about.
+### IDE Build Directories
 
-------
-
-# 9. Lessons Learned and Known Traps
-
-Record durable lessons in the root `implementation.md`: a trap of the documents, of their
-conventions, or of the tools that read them.
+An IDE may recreate `bin`, `obj`, or similar directories immediately after a cleanup script removes them. The reappearance of those directories does not necessarily mean the cleanup command failed.
 
 ### File Locks
 
-Windows Explorer preview handlers, editors, or other processes may temporarily lock files.
+Antivirus scanning, Explorer preview handlers, an IDE, a test host, or a still-running program may temporarily lock files, built assemblies and documents included. Consider file locking before modifying code to work around what appears to be a filesystem failure.
 
-Consider file locking before working around what appears to be a filesystem failure.
+### Git Bash Rewrites Arguments That Look Like Paths
 
-------
-
-# 10. Things Not to Change Without Asking
-
-Do not make the following changes merely because another arrangement seems preferable:
-
-- what a document requires of those who follow it (section 4),
-- a document's version, status or name,
-- where a document is published, and its license,
-- file names and paths that others refer to,
-- the numbering of sections that others cite,
-- broad reorganization of a document.
-
-The root `implementation.md` names the current choices.
-
-Ask before making changes with significant impact on those who rely on the documents.
+On Windows, Git Bash (MSYS2) turns an argument that looks like a POSIX path, such as `/` or `/api/items`, into a Windows path under Git's own folder before a Windows program sees it: `python client.py 9000 /` passes `C:/Program Files/Git/`. Set `MSYS_NO_PATHCONV=1` for such a command. Suspect this first when a program run from Git Bash sees a path it was not given.
 
 ------
 
-# 11. Ending an Agent Session
+# 13. Things Not to Change Without Asking
 
-Before handing work to another agent, update the root `HANDOFF.md` (create it when work is left
-unfinished).
+Do not make the following changes merely because another architecture seems preferable:
+
+- decisions the user has approved (section 3)
+- the language, UI framework, or other platform a product is built on
+- the target framework and the target platforms or architectures
+- major dependencies, and the introduction of major frameworks or dependencies
+- the solution file format and the shared build settings
+- the test framework
+- the installer and deployment technology
+- interfaces users or other programs rely on (section 5): commands and their options and exit codes, public APIs, keyboard shortcuts
+- persistent settings formats and existing public file formats
+- product and program names
+- licensing
+- broad redesign of the user interface or of the architecture
+
+`implementation.md` names the current choices and may add to this list.
+
+Ask before making changes with significant architectural impact.
+
+------
+
+# 14. Ending an Agent Session
+
+Before finishing a task, delete the scratch folders and temporary outputs you created for it, after verifying the final deliverables. Keep deliverables, user files, and any diagnostic artifacts the user asks to retain.
+
+Before handing work to another agent, update the `HANDOFF.md` of the project you changed. Update the root `HANDOFF.md` when the work affects shared code, the build, the tests, the scripts, or more than one project, or when there is no project-level one.
 
 The handoff should record:
 
 - current objective,
 - work completed,
-- exact files and sections changed,
-- important decisions,
-- checks made, and their results,
+- exact files changed,
+- important implementation decisions,
+- build result,
+- test result,
 - unresolved problems,
+- known regressions,
 - recommended next step.
 
-Do not turn a `HANDOFF.md` into a chronological diary.
+Do not turn a `HANDOFF.md` into a chronological development diary.
 
-Remove obsolete information as work progresses so that the document describes the **current
-state of the work**, not the complete history of the repository.
+Remove obsolete information as work progresses so that the document describes the **current state of development**, not the complete history of the project.
 
-Update `implementation.md` when the work changes a convention, requirement, decision, or
-trap it records, or adds one that the next agent needs to know. An `implementation.md`
-describes how things are and why, not their history.
+Update an `implementation.md` when the work changes a convention, requirement, decision, or implementation detail it records, or adds one that the next agent needs to know: the root `implementation.md` for the project as a whole, a component's own for that component. An `implementation.md` describes how things are and why, not their history. Record approved design decisions in the design documents (section 3).
 
-Always tell the user about any change you make to an `AGENTS.md`.
+## This File Is a Copy
+
+This `AGENTS.md`, like `TO-DO-INSTRUCTIONS.md`, is a copy of a master kept in the user's `.projects` repository, in its `Templates` folder. Every project's copy is identical to the master.
+
+- Do not change the copy in a project. What is specific to a project goes into its `implementation.md`.
+- A rule that should hold in every project is changed in the master, and the master is then copied to every project. Propose such a change to the user rather than making it on your own.
+- Always alert the user to any change you make to an `AGENTS.md`, here or in the master.
 
 ## Referring to Work
 
-Refer to a numbered or named grouping of work, such as slices, phases, steps, batches, or
-chains of branches, only where a permanent document defines it, and name that document and its
-section. A permanent document is one kept in the repository for its own sake, such as a design
-document or an `implementation.md`. A task's text in a to-do or done list is not one, since it
-moves or goes away. If a grouping is useful, write it into a permanent document first.
+Refer to a numbered or named grouping of work, such as milestones, increments, slices, phases, steps, batches, or chains of branches, only where a permanent document defines it, and name that document and its section. A permanent document is one kept in the repository for its own sake, such as a design document, a specification, or an `implementation.md`. A task's text in a to-do or done list is not one, since it moves or goes away. If a grouping is useful, write it into a permanent document first.
 
 Otherwise, refer to work by what can be found later:
 
@@ -290,61 +422,52 @@ Otherwise, refer to work by what can be found later:
 - a document by its path and section;
 - queued work by what it waits for.
 
-This applies to everything left for others to read: to-do and done lists, `HANDOFF.md` and
-`implementation.md` files, commit messages, and messages to the user and to other agents.
+This applies to everything left for others to read: to-do and done lists, `HANDOFF.md` and `implementation.md` files, design documents, commit messages, and messages to the user and to other agents.
 
 ------
 
-# 12. Suspending an Agent Session
+# 15. Suspending an Agent Session
 
-When running autonomously on a series of tasks and the current session reaches 95% of either
-the weekly or the hourly limit, preserve enough information to continue after the pause, then
-pause it safely, so that the limits are not breached, unless the user explicitly directs
-otherwise. Wait for the user to resume the session after the limits have been lifted.
+When running autonomously on a series of tasks and the current session reaches 95% of either the weekly or the hourly limit, preserve enough information to continue after the pause, then pause it safely, so that the limits are not breached, unless the user explicitly directs otherwise. Wait for the user to resume the session after the limits have been lifted.
 
 ------
 
-# 13. Committing Changes to git
+# 16. Committing Changes to git
 
-When working on an assigned task, work in a git branch specific to that task, with a name
-starting with `claude/`. Commit changes to git when you are done with a task.
+When working on an assigned task, work in a git branch specific to that task, with a name starting with `claude/`. Commit changes to git when you are done with a task.
 
-When you commit your changes, collect all the files you worked on and commit them to the
-**local repository only**. **You are allowed to push ==only== if the user explicitly instructs
-you to.**
+When the task is done, land its branch in `main` as a fast-forward (`git merge --ff-only`; if `main` has moved on in the meantime, first rebase the branch onto it with `git rebase main`, reconciling any conflicts), so that the history stays a straight line with no merge commits, then delete the branch. This holds for every task, whether or not it came from `TO-DO.md`; `TO-DO-INSTRUCTIONS.md` gives the steps for one that did. Where a repository's main branch has another name, its `implementation.md` says which.
 
-When committing your changes to local, commit them with `AndreW <andrew@optimax.com>` as the
-committer and `Claude Opus 5.5 Extra <claude-opus-5-5-extra@anthropic.com>` as the author (or
-your own model's name and ID in the same form, if you are not Claude Opus 5.5 Extra). Give both
-to the commit itself rather than changing the git configuration:
-`git -c user.name="AndreW" -c user.email="andrew@optimax.com" commit --author="Claude Opus 5.5 Extra <claude-opus-5-5-extra@anthropic.com>"`.
-A commit of only the user's changes (such as `TO-DO.md` and `DONE.md`) has the user as its
-author too: leave out `--author`. A change the user dictated is the user's too, though you
-typed it, such as a rule the user worded: commit it with the user as its author. When unsure
-whose a change is, ask before committing. Do not put a `Co-Authored-By:` line, or any other
-attribution, in the commit message, even if your tool adds one by default. A commit message
-names no machine in full: write a machine's name without its digits (`PC1234` is `PC`).
+Stage the files you changed for the task by their paths (`git add <file> ...`). Never use `git add -A`, `git add .` or `git commit -a`. Do not commit changes you did not make, such as the user's uncommitted work or the by-products of builds and of the IDE, unless they are part of the task. If a file you must change already holds uncommitted changes that are not yours, stage only your own and tell the user what you left uncommitted.
+
+Commit to the **local repository only**. **You are allowed to push ==only== if the user explicitly instructs you to.** A project's `implementation.md` may hold such an instruction for its repository, for example to push `main` after each completed task; where it does, follow it.
+
+When committing, commit your changes with `AndreW <andrew@optimax.com>` as the committer, unless the project's `implementation.md` names another committer for the person you work for, and `Claude Opus 5.5 Extra <claude-opus-5-5-extra@anthropic.com>` as the author, or your own model in the same form if you are not Claude Opus 5.5 Extra: its name and its ID, each followed by the effort or level setting you run with, as "Extra" is here, if you know it. Give both to the commit itself rather than changing the git configuration: `git -c user.name="AndreW" -c user.email="andrew@optimax.com" commit --author="Claude Opus 5.5 Extra <claude-opus-5-5-extra@anthropic.com>"`. A commit of only the user's changes (such as the user's own edits to `TO-DO.md` and `DONE.md`) has the user as its author too: leave out `--author`. A change the user dictated is the user's too, though you typed it, such as a rule the user worded: commit it with the user as its author. When unsure whose a change is, ask before committing. Do not put a `Co-Authored-By:` line, or any other attribution, in the commit message, even if your tool adds one by default.
+
+Write commit messages in the present tense: "Fix the calculation of total hours", not "Fixed the calculation of total hours".
+
+Name no machine in full, in a commit message or in any file that git tracks: write a machine's name without its digits (`PC1234` is `PC`).
 
 ------
 
-# 14. Data Access
+# 17. Data Access
 
-You must never access network or removable drives without explicit authorization. Only access
-local hard drives.
+You must never access network or removable drives without explicit authorization. Only access local hard drives.
 
 ------
 
-# 15. Authority
+# 18. Authority
 
 When instructions conflict, use the following priority:
 
 1. The user's explicit instruction in the current task.
-2. The root `implementation.md`.
-3. This `AGENTS.md`.
-4. `HANDOFF.md`, for current-state information.
-5. Existing conventions inferred from the documents.
+2. A project's own `implementation.md`.
+3. The root `implementation.md`, and the decisions the user approved in the design documents it names.
+4. `TO-DO-INSTRUCTIONS.md`, while working through `TO-DO.md`.
+5. This `AGENTS.md`.
+6. `HANDOFF.md` files, for current-state information.
+7. Existing conventions inferred from source.
 
-The current files remain authoritative regarding what they actually say.
+The current source tree remains authoritative regarding what is actually implemented.
 
-When uncertain about a decision that could materially affect what the documents require, ask
-before making the change.
+When uncertain about a design decision that could materially affect existing behavior, ask before making the change.
