@@ -2728,44 +2728,69 @@ character is a Unicode code point, written `%x` and its number. Where the
 grammar and the text differ, the text is right.
 
 ```text
-file            = [ BOM ] *( line EOL ) [ line ]                   ; the last line, if empty, is no line (2.4)
-BOM             = %xFEFF                                           ; accepted, not written (2.1)
-EOL             = CR LF / LF / CR                                  ; CR LF is one line ending, not two
+file            = [ BOM ] *( line EOL ) [ line ]
+                  ; the last line, if empty, is no line (2.4)
+BOM             = %xFEFF
+                  ; accepted, not written (2.1)
+EOL             = CR LF / LF / CR
+                  ; CR LF is one line ending, not two
 
-line            = directive-line / text-line                       ; inside a block, a directive line is a data line
-directive-line  = "." [ not-period *uchar ]                        ; a period not followed by another (2.3)
-text-line       = [ not-period *uchar / ".." *uchar ]              ; the escapes are in 2.5
+line            = directive-line / text-line
+                  ; inside a block, a directive line is a data line
+directive-line  = "." [ not-period *uchar ]
+                  ; a period not followed by another (2.3)
+text-line       = [ not-period *uchar / ".." *uchar ]
+                  ; the escapes are in 2.5
 
-directive       = "." name [ separator [ parameters ] ]            ; a directive line that is not one is kept (3.4, 6)
-name            = ALPHA *( ALPHA / DIGIT )                         ; any case, written lower case
-separator       = *WSP "=" *WSP / 1*WSP                            ; before an inert text: one WSP, or "=" (5.13)
-parameters      = inert / positional / keyed                       ; the directive's name says which (3.1)
-inert           = *uchar                                           ; the directives of 5.13, and .value: as it stands
-positional      = quoted *WSP / *uchar                             ; .steamdoc, .style and .end only: trimmed, and
-                                                                   ; quoted only if its closing quote ends the line (3.1)
+directive       = "." name [ separator [ parameters ] ]
+                  ; a directive line that is not one is kept (3.4, 6)
+name            = ALPHA *( ALPHA / DIGIT )
+                  ; any case, written lower case
+separator       = *WSP "=" *WSP / 1*WSP
+                  ; before an inert text: one WSP, or "=" (5.13)
+parameters      = inert / positional / keyed
+                  ; the directive's name says which (3.1)
+inert           = *uchar
+                  ; the directives of 5.13, and .value: as it stands
+positional      = quoted *WSP / *uchar
+                  ; .steamdoc, .style and .end only: trimmed, and
+                  ; quoted only if its closing quote ends the line (3.1)
 keyed           = parameter *( "," parameter )
 parameter       = *WSP ( key *WSP "=" *WSP value / quoted / keyless ) *WSP
-                                                                   ; a quoted string with no key is Key=Value (3.1);
-                                                                   ; with no "=", like keyless, it is the Source of 5.18
+                  ; a quoted string with no key is Key=Value (3.1);
+                  ; with no "=", like keyless, it is the Source of 5.18
 key             = ALPHA *( ALPHA / DIGIT / "_" )
 value           = quoted / bare
-bare            = *bare-char                                       ; trimmed; not starting with a quote
-keyless         = 1*keyless-char                                   ; trimmed; not starting with a quote
+bare            = *bare-char
+                  ; trimmed; not starting with a quote
+keyless         = 1*keyless-char
+                  ; trimmed; not starting with a quote
 quoted          = DQUOTE *( dq-char / 2DQUOTE ) DQUOTE
                 / "'" *( sq-char / "''" ) "'"
 
-block           = image-line EOL *( data-line EOL ) end-line       ; a run of lines (3.5)
+block           = image-line EOL *( data-line EOL ) end-line
+                  ; a run of lines (3.5)
 image-line      = "." "image" separator keyed
-data-line       = "." *uchar                                       ; any line but an end-line
-end-line        = "." "end" separator "image" *WSP                 ; names the block it closes, in any case
-value-lines     = 1*( EOL "." "value" [ separator inert ] )        ; directly after an .input of kind TextArea (5.22)
+data-line       = "." *uchar
+                  ; any line but an end-line
+end-line        = "." "end" separator "image" *WSP
+                  ; names the block it closes, in any case
+value-lines     = 1*( EOL "." "value" [ separator inert ] )
+                  ; directly after an .input of kind TextArea (5.22)
 
-uchar           = %x00-09 / %x0B-0C / %x0E-D7FF / %xE000-10FFFF    ; any character but LF and CR
-not-period      = %x00-09 / %x0B-0C / %x0E-2D / %x2F-D7FF / %xE000-10FFFF                ; not "."
-bare-char       = %x00-09 / %x0B-0C / %x0E-2B / %x2D-D7FF / %xE000-10FFFF                ; not ","
-keyless-char    = %x00-09 / %x0B-0C / %x0E-2B / %x2D-3C / %x3E-D7FF / %xE000-10FFFF      ; not "," or "="
-dq-char         = %x00-09 / %x0B-0C / %x0E-21 / %x23-D7FF / %xE000-10FFFF                ; not DQUOTE
-sq-char         = %x00-09 / %x0B-0C / %x0E-26 / %x28-D7FF / %xE000-10FFFF                ; not "'"
+uchar           = %x00-09 / %x0B-0C / %x0E-D7FF / %xE000-10FFFF
+                  ; any character but LF and CR
+not-period      = %x00-09 / %x0B-0C / %x0E-2D / %x2F-D7FF / %xE000-10FFFF
+                  ; not "."
+bare-char       = %x00-09 / %x0B-0C / %x0E-2B / %x2D-D7FF / %xE000-10FFFF
+                  ; not ","
+keyless-char    = %x00-09 / %x0B-0C / %x0E-2B / %x2D-3C / %x3E-D7FF
+                / %xE000-10FFFF
+                  ; not "," or "="
+dq-char         = %x00-09 / %x0B-0C / %x0E-21 / %x23-D7FF / %xE000-10FFFF
+                  ; not DQUOTE
+sq-char         = %x00-09 / %x0B-0C / %x0E-26 / %x28-D7FF / %xE000-10FFFF
+                  ; not "'"
 ```
 
 To read a text line: if it begins with two periods, remove the first. Then
