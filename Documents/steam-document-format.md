@@ -758,13 +758,14 @@ then the border, then the padding, then the text.
   above its first paragraph and below its last, and not between two of
   them. Borders and margins are not affected.
 - `OutlineLevel` (integer, `0` to `6`): `0` for body text, and `1` to `6`
-  for the six levels of heading, `1` the top. A paragraph whose outline
-  level is `1` or more is a **heading**, whether its style gives it the
-  level or its own `.paragraph` does (4.3): a `.paragraph OutlineLevel=0`
-  makes a paragraph in a heading's style body text. Headings are what a
-  link can find by name (5.6) and what a table of contents lists (5.23). A
-  level above `6` is read as `6`, so that a deeper heading from another
-  format stays a heading; a writer writes no level above `6`.
+  for the six levels of heading, `1` the top. A paragraph other than a
+  table's cell (5.9) whose outline level is `1` or more is a **heading**,
+  whether its style gives it the level or its own `.paragraph` does (4.3):
+  a `.paragraph OutlineLevel=0` makes a paragraph in a heading's style body
+  text. Headings are what a link can find by name (5.6) and what a table of
+  contents lists (5.23). A level above `6` is read as `6`, so that a deeper
+  heading from another format stays a heading; a writer writes no level
+  above `6`.
 - `ListKind` (enumeration): `None`, `Bullet` or `Number`. A paragraph of
   `Bullet` is marked with its `Bullet`, left of its first line; one of
   `Number` with its number in the run of paragraphs of the same style
@@ -1127,11 +1128,12 @@ doubled because the line begins with one: 2.5.1.)
 ..
 ```
 
-**Heading names.** A heading is a paragraph whose outline level is 1 or
-more, from its style or its own `.paragraph` (`OutlineLevel`, 4.2). Every
-heading has a name made from its text, so that a link can go to it without
-an anchor, unless the name comes out empty (below). A reader makes the name
-from the heading's decoded text (2.6), in four steps:
+**Heading names.** A heading is a paragraph, other than a table's cell
+(5.9), whose outline level is 1 or more, from its style or its own
+`.paragraph` (`OutlineLevel`, 4.2). Every heading has a name made from its
+text, so that a link can go to it without an anchor, unless the name comes
+out empty (below). A reader makes the name from the heading's decoded text
+(2.6), in four steps:
 
 1. It leaves out the characters that hold objects' places (5.7), and
    removes the white space at both ends.
@@ -1419,9 +1421,12 @@ Pears
 
 - A cell that is a paragraph is an ordinary paragraph: it may have its own
   `.style`, `.paragraph`, `.attribute`, `.object` and `.link` directives
-  before it. An empty line is an empty cell. A line break inside a cell is
-  written as it is in any paragraph (2.5.2). A cell holds one paragraph or
-  one table, never more.
+  before it. It is never a heading, whatever its outline level, in a table
+  in a cell too: it has no name (5.6), and no table of contents lists it
+  (5.23). Its `OutlineLevel` is kept, and written back, as any other
+  property is, and it looks as its style says. An empty line is an empty
+  cell. A line break inside a cell is written as it is in any paragraph
+  (2.5.2). A cell holds one paragraph or one table, never more.
 - **A table leaves the style in effect (5.3) as it was.** A cell with no
   `.style` has HeaderCellStyle or CellStyle, never the style in effect; a
   cell's `.style` is the cell's alone; and the paragraph after the table
