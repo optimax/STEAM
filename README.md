@@ -84,19 +84,21 @@ when the format only gains directives and keys, which an older reader keeps as i
 them; the major number changes when an older reader could not cope. A reader accepts every
 file, and warns before saving one of a higher major version.
 
-STEAM began in 2011 in Optimax's TMaxFormattedMemo component for Delphi, whose RichPad editor
+STEAM began in 2011 in Optimax's `TMaxFormattedMemo` component for Delphi (now defunct), whose RichPad editor
 saved its files in it. That design, described only informally, is **version 1.0**. **Version
 2.0** (2026) is the first complete specification: it reads the files of version 1.0, and
 section 8 lists every place where it differs.
 
 ## Implementations
 
-- **MaxWrite**, Optimax's word processor, reads and writes every feature of the format, keeps
-  what it does not understand, and writes an unedited file back byte for byte.
-- **MaxMark**, Optimax's Markdown editor, opens STEAM files as Markdown and saves Markdown
-  as STEAM.
+- **MaxWrite** (yet unreleased), Optimax's word processor, reads and writes every feature of the format, keeps
+  what it does not understand, and writes an unedited file back byte for byte. STEAM is its default format.
+- **MaxMark** (yet unreleased), Optimax's Markdown editor running on .NET, opens STEAM files as Markdown and saves Markdown
+as STEAM.
+- **MarkPad** (released in December 2026, see https://github.com/optimax/markpad-releases), a native Windows executable, functionally a clone of MaxMark, also opens STEAM files as Markdown and saves Markdown
+as STEAM. 
 
 ## This repository
 
-The specification was written alongside MaxWrite, in the repository of the programs. It
+The specification was written alongside MaxWrite (unreleased as of December 2026), in the repository of the programs. It
 moved here on 2026-12-01 with its history, so `git log` shows how it came to be.
