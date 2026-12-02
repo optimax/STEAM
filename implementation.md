@@ -92,4 +92,8 @@ Besides those in `AGENTS.md`, section 10:
 
 # 6. Known Traps
 
-None recorded yet.
+- **Line endings change under you.** Git on this machine converts line endings
+  (`core.autocrlf=true`, in Git's own system configuration). A file Git has checked out has
+  CR LF, whatever it was written with, while one written since may still have LF: `TO-DO.md`
+  went from LF to CR LF when a commit and a branch switch touched it. A script that edits a
+  file keeps the line endings it finds there, and searches the text with them in mind.
