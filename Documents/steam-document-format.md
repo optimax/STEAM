@@ -1130,8 +1130,8 @@ doubled because the line begins with one: 2.5.1.)
 **Heading names.** A heading is a paragraph whose outline level is 1 or
 more, from its style or its own `.paragraph` (`OutlineLevel`, 4.2). Every
 heading has a name made from its text, so that a link can go to it without
-an anchor. A reader makes the name from
-the heading's decoded text (2.6), in four steps:
+an anchor, unless the name comes out empty (below). A reader makes the name
+from the heading's decoded text (2.6), in four steps:
 
 1. It leaves out the characters that hold objects' places (5.7), and
    removes the white space at both ends.
@@ -1149,6 +1149,12 @@ an earlier heading already has gets `-1` added to it, or `-2`, `-3` and so
 on: the first number that gives a name no earlier heading has. Names are
 compared without regard to case, as anchors' are, and where an anchor and a
 heading have the same name, a link goes to the anchor.
+
+A heading whose name comes out empty, such as `***`, `...` or `?!`, or a
+heading of white space or objects only, has **no name**. No link goes to it
+by name, and it does not count when the headings after it are named: two
+such headings both have none, and neither is `-1`. A table of contents
+lists it without a link (5.23).
 
 ```steam
 .link Offset=8, Length=3, Target=#qa-whats-new
@@ -2490,14 +2496,14 @@ heading of the document** there (5.6), of the levels it lists, in the
 document's order. Each paragraph is the heading's text as it reads, and
 **a link to that heading**, whose target is `#` and the heading's name
 (*Heading names*, 5.6). It goes to the heading even where an anchor has
-the same name, which a link written in the file would go to instead. Each
-is in the style of its level counted from the
-shallowest heading it lists: `TOC` for the first, `TOC 2` to `TOC 6` for
-the deeper ones (an application's own styles of those names, based on
-`TOC`, unless the file defines them). **A heading just before the
-`.tableofcontents`** (the paragraph before it, if it is a heading) is the
-table's own title, and is not listed. A table with no heading to list has
-one paragraph that says so, in `TOC`.
+the same name, which a link written in the file would go to instead. A
+heading with no name (5.6) is listed without a link. Each is in the style
+of its level counted from the shallowest heading it lists: `TOC` for the
+first, `TOC 2` to `TOC 6` for the deeper ones (an application's own styles
+of those names, based on `TOC`, unless the file defines them). **A heading
+just before the `.tableofcontents`** (the paragraph before it, if it is a
+heading) is the table's own title, and is not listed. A table with no
+heading to list has one paragraph that says so, in `TOC`.
 
 The paragraphs are made of the headings, not read: they are **not edited by
 hand**, and they follow the headings as the document changes. They are not
