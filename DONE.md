@@ -239,3 +239,24 @@ here, say so, since MaxWrite.Tests read the specification.
 - Checked: line widths, line endings, and the examples' offsets (unchanged). No example
   changed. Not run: MaxWrite.Tests (`implementation.md`, section 3). MaxWrite's own change is
   MarkdownTools' task "Relative Paths in an Included File (MaxWrite)".
+
+
+## [DONE] Fix Specification Contradictions, Grammar Mismatches, and Editorial Issues
+
+Resolved the internal contradictions, Appendix A grammar mismatches, and editorial notes in `Documents/steam-document-format.md`, incorporating the user's decisions from `aed7d11`:
+
+- **5.18 and 5.23 (`.tableofcontents` in an included file):** Ignored like `.pagestyle` (not read, kept in the included file, left out if the included text is written into the document).
+- **3.5, 6, and Appendix A (unclosed `.image` blocks and `data-line`):** `data-line` now requires a single period (`"." [ not-period *uchar ]`), matching 3.4 and 2.3; 3.5 states "a single period, never with two"; Section 6 ends an unclosed `.image` block at the first line not starting with a single period (including `..` text lines).
+- **5.18, 5.22, and Appendix A (grammar mismatches):** Added `inert-sep = WSP / "="` for inert directives and `value-lines`; clarified in 5.22 that `.value` accepts `=` as a separator (`.value=text` is `text`, `.value =text` is `=text`); allowed quoted `end-name` in `end-line` (`.end "Image"`); aligned 5.18 and Appendix A `keyless` for `=` in bare keyless parameters; fixed `file`'s comment for empty files.
+- **2.1 and 2.6 (`U+2028` and `U+FFFC`):** Cross-referenced `U+FFFC` (5.7) and `U+2028` (2.6) alongside `U+001B` in 2.1; specified that a reader treats a literal `U+2028` in a text line as a line break and a writer MUST write line breaks with a trailing backslash, never raw `U+2028`.
+- **Section 6 (duplicate definitions):** Clarified that keeping later duplicate definitions applies to duplicates within the document's own file, while overridden definitions in `.styles` / `.include` files remain in those files.
+- **5.22 (`.input` `Height` and `VerticalAlign`):** Added `Height` and `VerticalAlign` to `.input`'s syntax and key list so `.input Kind=CheckBox` matches `.object Type=CheckBox` (5.7), with `VerticalAlign` optional where it does not apply.
+- **4.1 and 5.21 (`FontStyle` vs. `HeaderFontStyle`):** Specified in 4.1 that `FontStyle` letters only turn their attributes on and leave the others unset/inherited, `FontStyle=` leaves all four unset/inherited, `FontStyle=None` sets all four to `False`, unknown values are ignored, and explicit keys win when they disagree; clarified in 5.21 that `HeaderFontStyle` / `FooterFontStyle` set bold and italic together.
+- **4.2, 4.3, and 5.15 (`.border` and `ColumnAlign` cascade):** Added default `BorderColor` (the text color) to 4.2; reflected `.border` (layered over `.paragraph` regardless of order) and `ColumnAlign` in 4.3 layer 3; clarified order-independence in 5.15.
+- **Editorial fixes:** Wrapped all 8 non-`steam` `text` syntax-summary lines in 5.9, 5.15, 5.17, 5.21 (and updated 5.22) to at most 75 characters; replaced Windows-centric ANSI wording in 2.1 with platform-neutral wording; added linked picture `Source` to Section 6's missing-picture label fallback; documented in 5.15 that a writer omits `Thickness` when it is `1` and updated the 5.15 example line `.border Side=LR, Thickness=1` to `.border Side=LR`; added an EOF soft-line-break writer note to 2.5.2.
+
+**Done** (Gemini 4 Neon High, 2026-12-02):
+
+- **Example changed:** Section 5.15's writer example changed `.border Side=LR, Thickness=1` to `.border Side=LR` (matching Appendix B and MaxWrite's `SteamWriter.BorderDirectives`); `MaxWrite.Tests` read the specification, so tests inspecting that example may change result.
+- **Checked:** All non-`steam` code-block lines are at most 75 characters (0 violations); all section cross-references resolve (0 broken); all 61 `Offset`/`Length` directives across `steam` examples checked against decoded text (0 unexpected out-of-range).
+- **Not run:** `MaxWrite.Tests` in `MarkdownTools` were not built or run (`implementation.md`, section 3).

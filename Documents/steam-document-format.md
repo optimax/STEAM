@@ -97,16 +97,9 @@ format to a program that has to guess.
 
 ### 2.1 Encoding
 
-A STEAM file is a sequence of Unicode characters encoded as **UTF-8**. A
-writer SHOULD NOT write a byte order mark; a reader MUST accept one. Files
-written under version 1.0 are in the system's ANSI code page rather than
-UTF-8; a reader MAY fall back to that code page for a file that is not
-valid UTF-8.
+A STEAM file is a sequence of Unicode characters encoded as **UTF-8**. A writer SHOULD NOT write a byte order mark; a reader MUST accept one. Files written under version 1.0 are in a legacy single-byte code page (such as the system's ANSI code page on Windows, or Windows-1252) rather than UTF-8; a reader MAY fall back to such a code page for a file that is not valid UTF-8.
 
-Text MAY contain any Unicode character except the line-ending characters.
-The one control character with a meaning is ESC (U+001B), which the
-original description used to mark objects (section 5.7); a reader accepts
-it there. A writer MUST NOT write it.
+Text MAY contain any Unicode character except the line-ending characters (2.2). Three characters have special meanings in text lines: ESC (U+001B), which the original description used to mark objects (5.7) — a reader accepts it there, and a writer MUST NOT write it; U+FFFC (OBJECT REPLACEMENT CHARACTER), which also marks an object (5.7); and U+2028 (LINE SEPARATOR), which stands for a line break inside a paragraph (2.6) — a reader treats a literal U+2028 in a text line as a line break, and a writer MUST write a line break with a trailing backslash (2.5.2), never as a literal U+2028.
 
 ### 2.2 Line endings
 
@@ -206,12 +199,7 @@ literal backslash). The second is `Also C:\Reports\`, a line break,
 `and the paragraph goes on.` (a run of three is one literal backslash and a
 continuation mark).
 
-A line that continues a paragraph is a text line like any other: a period
-at its start is doubled (2.5.1), and a line that begins with a single
-period is not a continuation but a directive (section 6 says how a reader
-recovers). A paragraph that ends with a line break is written with an empty
-line after the one with the backslash. That empty line is the paragraph's
-last line, and adds nothing to its text.
+A line that continues a paragraph is a text line like any other: a period at its start is doubled (2.5.1), and a line that begins with a single period is not a continuation but a directive (section 6 says how a reader recovers). A paragraph that ends with a line break is written with an empty line after the one with the backslash. That empty line is the paragraph's last line, and adds nothing to its text. Because a trailing line ending at the end of a file adds no empty paragraph (2.4), a writer whose last paragraph ends with a line break writes that empty line as well (two line endings at the end of the file, when lines end with one) rather than leaving the backslash on the file's final line (section 6).
 
 ```steam
 Signed,\
@@ -231,11 +219,7 @@ text.
 
 ### 2.6 Decoded text and positions
 
-The **decoded text** of a paragraph is what its text lines say after the
-escapes are undone: the leading period of each line that began with two is
-removed, each trailing run of backslashes is resolved (2.5.2), and the
-lines are joined with U+2028 (LINE SEPARATOR), which stands for the line
-break.
+The **decoded text** of a paragraph is what its text lines say after the escapes are undone: the leading period of each line that began with two is removed, each trailing run of backslashes is resolved (2.5.2), and the lines are joined with U+2028 (LINE SEPARATOR), which stands for the line break (a literal U+2028 in a text line is likewise a line break, 2.1).
 
 A **position** is one Unicode code point of the decoded text. A character
 outside the Basic Multilingual Plane counts as one position, not two. A
@@ -601,9 +585,7 @@ In this version there is one, `.image` (5.8).
 
 - The block starts at its directive line and ends at the line `.end Image`
   (the kind named after `.end` is the block's own name).
-- Every line between them is a **data line**. A data line starts with a
-  period, followed by the data. A reader MUST NOT read a data line as a
-  directive.
+- Every line between them is a **data line**. A data line starts with a single period, never with two (3.4), followed by the data. A reader MUST NOT read a data line as a directive.
 - A `.end` that closes nothing is an unknown directive.
 
 ### 3.6 The longhand of a directive
@@ -684,12 +666,8 @@ where they describe the paragraph's text.
 
 - `FontName` (text): the font family, such as `Arial Black`.
 - `FontSize` (length; the default unit is points).
-- `FontStyle`: letters, in any order and any case: `B` bold, `I` italic,
-  `U` underline, `S` strikethrough. `FontStyle=BU` is bold and underlined.
-- `Bold`, `Italic`, `Underline`, `Strikethrough` (booleans): the same four
-  things, written out. Where a style must switch something **off** (a "not
-  bold" span inside a heading) only these can say `False`. If a letter and
-  a key disagree, the key wins.
+- `FontStyle`: letters, in any order and any case: `B` bold, `I` italic, `U` underline, `S` strikethrough; or the word `None` (in any case). Letters only switch their properties **on** and leave the other properties unset (inherited): `FontStyle=BU` sets bold and underline to `True` and leaves italic and strikethrough unset. An empty value (`FontStyle=`) leaves all four unset (inherited); `FontStyle=None` sets all four to `False`. Any other value (such as one with unknown letters) does not fit its type and is ignored (3.2). (In `.pagestyle`, `HeaderFontStyle` and `FooterFontStyle` work differently: 5.21.)
+- `Bold`, `Italic`, `Underline`, `Strikethrough` (booleans): the same four things, written out, so that each can be set to `True` or `False` (or `Inherit` in a style definition, 3.2) independently. If `FontStyle` and one of these keys disagree (for example `FontStyle=None, Bold=True`, or `FontStyle=B, Bold=False`), the explicit key wins.
 - `FontColor` (color): the text color.
 - `BackColor` (color): the shading behind the text of a range. In
   `.styledef` and `.paragraph` it means something else: the band behind the
@@ -743,12 +721,7 @@ then the border, then the padding, then the text.
   right margins are what a word processor calls the indents; the top and
   bottom margins are the space before and after.
 - `Padding` (thickness): the space between the border and the text.
-- `BorderThickness` (thickness), `BorderColor` (color) and `BorderStyle`
-  (enumeration: `Solid`, `Dashed`, `Dotted` or `Double`): the border. Its
-  thickness may differ from side to side, but it has one color and one
-  style all around. It takes its space whatever its color or style. Where
-  nothing sets a style, it is `Solid`, and an application that cannot draw
-  a style draws it solid.
+- `BorderThickness` (thickness), `BorderColor` (color) and `BorderStyle` (enumeration: `Solid`, `Dashed`, `Dotted` or `Double`): the border. Its thickness may differ from side to side, but it has one color and one style all around. It takes its space whatever its color or style. Where nothing sets a color, it is the color of the text (5.15); where nothing sets a style, it is `Solid`, and an application that cannot draw a style draws it solid.
 - `FirstLineIndent` (length): how far the first line starts to the right of
   the others; negative makes a hanging indent.
 - `LineSpacing` (length): extra space below every line, in addition to the
@@ -824,7 +797,7 @@ by property:
 1. the application's defaults;
 2. the paragraph's style and the styles it is based on, oldest first
    (5.10);
-3. the paragraph's `.paragraph` directives;
+3. the paragraph's `.paragraph` directives, with any `.border` directives laid over the paragraph's border (5.15); for a table cell, a column's `ColumnAlign` other than `None` replaces the paragraph's `Align` (5.9);
 4. for a stretch of text that is a link, the character style named
    `Hyperlink` (5.6);
 5. the range's character style, `CharStyle`, and the styles it is based on;
@@ -1375,8 +1348,9 @@ Says that what follows is a table: its cells, each a paragraph or another
 table.
 
 ```text
-.table Columns=n, Rows=n, HeaderRows=n, TableStyle=name, HeaderCellStyle=name, CellStyle=name,
-       ColumnAlign=list, ColumnWidth=list, Width=length|percentage, Align=Left|Center|Right
+.table Columns=n, Rows=n, HeaderRows=n, TableStyle=name,
+       HeaderCellStyle=name, CellStyle=name, ColumnAlign=list,
+       ColumnWidth=list, Width=length|percentage, Align=Left|Center|Right
 ```
 
 A table is a fixed grid in which **every cell is one paragraph, or one
@@ -1860,7 +1834,8 @@ and is shown at the application's.
 A border around the next paragraph, or on some of its sides.
 
 ```text
-.border Side=letters, Thickness=length, Color=color, Style=Solid|Dashed|Dotted|Double
+.border Side=letters, Thickness=length, Color=color,
+        Style=Solid|Dashed|Dotted|Double
 ```
 
 - **Side** (letters, in any order and any case): `L` left, `T` top, `R`
@@ -1878,10 +1853,7 @@ A border around the next paragraph, or on some of its sides.
   border already has from the layers below, or, if none gives one,
   `Solid`. An application that cannot draw a style draws it solid.
 
-`.border` with no keys puts a border of the default kind around the
-paragraph. Several may precede a paragraph, and each is laid over the
-border as the paragraph's style, its `.paragraph` and the `.border`
-directives before it leave it, on its own sides only:
+`.border` with no keys puts a border of the default kind around the paragraph. Several may precede a paragraph, and each is laid over the border as the paragraph's style, its `.paragraph` (whatever order `.paragraph` and `.border` stand in before the paragraph) and the `.border` directives before it leave it, on its own sides only:
 
 ```steam
 .border Side=TB, Thickness=5
@@ -1889,20 +1861,10 @@ directives before it leave it, on its own sides only:
 A paragraph with a heavy rule above and below it, and a light one on either side.
 ```
 
-It is the same as the paragraph properties `BorderThickness`,
-`BorderColor` and `BorderStyle` of `.paragraph` (4.2), side by side. A
-writer writes a paragraph's own border as `.border`, the more specific: one
-for each thickness its sides have, in the order left, top, right, bottom,
-naming the sides unless all four have that thickness, with the paragraph's
-own color and style, where it has them, on the first. A `.border` always
-sets the thickness of its sides, so the color or the style of a paragraph
-whose own border has no thickness of its own (one that only changes what
-its style draws) is written in `.paragraph` instead. So a writer writes the paragraph
-above, and one with
-`.paragraph BorderThickness=2, BorderColor=Navy, BorderStyle=Dashed`, as:
+It is the same as the paragraph properties `BorderThickness`, `BorderColor` and `BorderStyle` of `.paragraph` (4.2), side by side. A writer writes a paragraph's own border as `.border`, the more specific: one for each thickness its sides have, in the order left, top, right, bottom, naming the sides unless all four have that thickness, and leaving `Thickness` out when it is `1`, with the paragraph's own color and style, where it has them, on the first. A `.border` always sets the thickness of its sides, so the color or the style of a paragraph whose own border has no thickness of its own (one that only changes what its style draws) is written in `.paragraph` instead. So a writer writes the paragraph above, and one with `.paragraph BorderThickness=2, BorderColor=Navy, BorderStyle=Dashed`, as:
 
 ```steam
-.border Side=LR, Thickness=1
+.border Side=LR
 .border Side=TB, Thickness=5
 A paragraph with a heavy rule above and below it, and a light one on either side.
 .border Thickness=2, Color=Navy, Style=Dashed
@@ -1964,7 +1926,8 @@ Following the link selects "results" in the last paragraph.
 A horizontal rule: a line across the page.
 
 ```text
-.horizontalrule Thickness=length, Color=color, VerticalAlign=Baseline|Middle|Top, Offset=n
+.horizontalrule Thickness=length, Color=color,
+                VerticalAlign=Baseline|Middle|Top, Offset=n
 ```
 
 `.horizontalrule` is the shorthand of `.object Type=HorizontalRule` (5.7): an object in
@@ -2067,17 +2030,7 @@ An `.include` that a cycle or a limit stops brings nothing in, and is kept
 as one that cannot be read is. A reader SHOULD tell the user that part of the
 document was not read, and why.
 
-**What describes the included file.** An included file brings its text and
-the definitions its text needs, never facts about the whole document. Its
-`.steamdoc` and `.producer` (5.1, 5.2), its `.title`, `.author`,
-`.organization`, `.keywords` and `.comment` (5.13), and its
-`.documentstyle` and `.pagestyle` (5.14, 5.21) describe that file: its
-version, the programs that wrote it, what it says about itself, and how it
-is laid out and printed on its own. A reader does not read them, and the
-file keeps them, since a writer never writes it. A file that includes a
-chapter with a title of its own does not take that title. A
-`.tableofcontents` in an included file is not read either, but kept (5.23):
-it belongs to that file when the file is opened on its own.
+**What describes the included file.** An included file brings its text and the definitions its text needs, never facts about the whole document. Its `.steamdoc` and `.producer` (5.1, 5.2), its `.title`, `.author`, `.organization`, `.keywords` and `.comment` (5.13), and its `.documentstyle` and `.pagestyle` (5.14, 5.21) describe that file: its version, the programs that wrote it, what it says about itself, and how it is laid out and printed on its own. A reader does not read them, and the file keeps them, since a writer never writes it. A file that includes a chapter with a title of its own does not take that title. A `.tableofcontents` in an included file is not read either (5.23): it belongs to that file when the file is opened on its own, and the file keeps it as it keeps the rest of its header and page style.
 
 Its `.language` lines are the one exception, and are read as any
 `.language` is (5.13), with two differences, so that what the file says of
@@ -2123,10 +2076,7 @@ splits any keyed parameters (3.1), and then:
   That is a bare value with no `=` in it, or a quoted one with no `=` in it
   (3.1). If the Source is given more than once, with its key or without, the
   last one is used (3.1).
-- A path that holds an equals sign cannot go without its key, quoted or
-  not: the part before the first `=` would be read as a key. `.include
-  a=b.steam` and `.include "a=b.steam"` both have an unknown key `a`, with
-  the value `b.steam`, and no Source. Each is kept, and nothing is read (6).
+- A path that holds an equals sign cannot go without its key, quoted or not: the part before the first `=` would be read as a key (or, if it is not a valid key, makes the parameter malformed). `.include a=b.steam` and `.include "a=b.steam"` both have an unknown key `a`, with the value `b.steam`, and no Source. Each is kept, and nothing is read (6).
 - A path is quoted as any value is (3.1): when it holds a comma, or starts
   or ends with a space or tab, or starts with a quote character. Left
   bare, `.include Reports, 2026.steam` is two values with no key, and the
@@ -2311,10 +2261,14 @@ pages); and the paper they are printed on.
 ```text
 .pagestyle Paper=text, Orientation=Portrait|Landscape,
            DifferentFirstPage=True|False, DifferentEvenPages=True|False
-.pagestyle Header=text, FirstHeader=text, EvenHeader=text, HeaderAlign=Left|Center|Right,
-           HeaderFontName=text, HeaderFontSize=length, HeaderFontStyle=B|I|BI, HeaderFontColor=color
-.pagestyle Footer=text, FirstFooter=text, EvenFooter=text, FooterAlign=Left|Center|Right,
-           FooterFontName=text, FooterFontSize=length, FooterFontStyle=B|I|BI, FooterFontColor=color
+.pagestyle Header=text, FirstHeader=text, EvenHeader=text,
+           HeaderAlign=Left|Center|Right, HeaderFontName=text,
+           HeaderFontSize=length, HeaderFontStyle=B|I|BI,
+           HeaderFontColor=color
+.pagestyle Footer=text, FirstFooter=text, EvenFooter=text,
+           FooterAlign=Left|Center|Right, FooterFontName=text,
+           FooterFontSize=length, FooterFontStyle=B|I|BI,
+           FooterFontColor=color
 ```
 
 These are three `.pagestyle` lines (each wrapped here, as 1.3 allows): the page, the headers
@@ -2331,14 +2285,7 @@ and the footers, as a writer writes them (below). A reader takes any of the keys
 - **HeaderAlign**, **FooterAlign** (`Left`, `Center` or `Right`): where a header, and a
   footer, of one part goes (the first page's and the even pages' too). A line of several parts
   puts them where they say.
-- **HeaderFontName** (text), **HeaderFontSize** (length, in points if it has no unit; 4 to 72
-  points), **HeaderFontStyle** (the letters `B` and `I` of `FontStyle`, 4.1; empty: neither)
-  and **HeaderFontColor** (a color, as `FontColor`'s): the font the headers are printed in
-  (the first page's and the even pages' too). **FooterFontName**, **FooterFontSize**,
-  **FooterFontStyle** and **FooterFontColor** are the footers', each its own. A font that is
-  not installed prints in the system's fallback font. A size outside 4 to 72 points, a style
-  with other letters, or a value that is not a color is ignored (6), and the application's is
-  used.
+- **HeaderFontName** (text), **HeaderFontSize** (length, in points if it has no unit; 4 to 72 points), **HeaderFontStyle** (the letters `B` and `I` of `FontStyle`, 4.1, setting the header's bold and italic together: `B` alone clears italic, and empty is neither) and **HeaderFontColor** (a color, as `FontColor`'s): the font the headers are printed in (the first page's and the even pages' too). **FooterFontName**, **FooterFontSize**, **FooterFontStyle** and **FooterFontColor** are the footers', each its own. A font that is not installed prints in the system's fallback font. A size outside 4 to 72 points, a style with other letters, or a value that is not a color is ignored (6), and the application's is used.
 - **Paper** (text): the paper the pages are printed on, by the name a printer gives it
   (`Letter`, `A4`), in any case. Empty: the printer's own. A printer with no paper of that
   name prints on its own.
@@ -2412,8 +2359,10 @@ check box, which whoever reads the document fills in. What was filled in
 belongs to the document, and is written the next time the file is.
 
 ```text
-.input Offset=n, Kind=Text|TextArea|CheckBox|Choice, Name=text, Value=text,
-    Width=length, Lines=n, Choices=text, ToolTip=text
+.input Offset=n, Kind=Text|TextArea|CheckBox|Choice, Name=text,
+       Value=text, Width=length, Height=length,
+       VerticalAlign=Baseline|Middle|Top, Lines=n, Choices=text,
+       ToolTip=text
 .value text
 ```
 
@@ -2436,10 +2385,10 @@ out when it is `0`.
   out, or none of these, it is `Unknown`. A writer always writes it for a
   check box. A text area's value of more than one line is written as
   `.value` lines instead (below).
-- **Width** (length): how wide the box or list is; the application's own
-  width if the key is left out.
-- **Lines** (integer): how many lines a text area shows; `3` if the key is
-  left out. Its value may have more.
+- **Width** (length): how wide the box or list is; the application's own width if the key is left out.
+- **Height** (length): how tall the field is, where a fixed height applies (such as a `CheckBox`, 5.7, or a single-line field; a `TextArea` uses `Lines`); the application's own height if the key is left out.
+- **VerticalAlign** (`Baseline`, `Middle` or `Top`): where the field sits on its line relative to the surrounding text, as for an image or check box (5.7); `Middle` is the default for `CheckBox`, and an application may ignore it for kinds where it does not apply.
+- **Lines** (integer): how many lines a text area shows; `3` if the key is left out. Its value may have more.
 - **Choices** (text): a list's choices, separated by `|`. A `|` that is
   part of a choice is written as the field `{{Bar}}`, in any case and with
   room inside the braces, as in a header (5.21). It is the only field a
@@ -2451,16 +2400,7 @@ out when it is `0`.
 A check box field is the same object as a check box (5.7). Its Value is the
 other's Checked, with the same default, `Unknown`.
 
-**`.value`.** A directive is one line, and a value cannot hold a line
-ending (3.1), so a text area's value of several lines is written as
-`.value` lines, one for each of its lines, directly after the `.input`. The
-text of a `.value` is inert, as in 5.13: everything after the name and the
-one space or tab that separates it, up to the end of the line, with commas,
-quotes and leading spaces included. A `.value` with no text is an empty
-line. The `.value` lines directly after an `.input` of kind `TextArea` are
-its value, joined with line breaks. They are part of the `.input`, as data
-lines are part of a block (3.5), and go wherever it goes. A `.value`
-anywhere else is an unknown directive (3.4).
+**`.value`.** A directive is one line, and a value cannot hold a line ending (3.1), so a text area's value of several lines is written as `.value` lines, one for each of its lines, directly after the `.input`. The text of a `.value` is inert, as in 5.13: everything after the name and the one space or tab that separates it (an equals sign, as in 3.1, is accepted too), up to the end of the line, with commas, quotes and leading spaces included. Because the separator before inert text is a single space or tab, or an equals sign, `.value=text` has the text `text`, and `.value =text` has the text `=text`. A `.value` with no text is an empty line. The `.value` lines directly after an `.input` of kind `TextArea` are its value, joined with line breaks. They are part of the `.input`, as data lines are part of a block (3.5), and go wherever it goes. A `.value` anywhere else is an unknown directive (3.4).
 
 A writer writes a value that has line breaks as `.value` lines, and leaves
 out the `Value` key; it writes any other value as the `Value` key. If an
@@ -2531,12 +2471,7 @@ just before the `.tableofcontents`** (the paragraph before it, if it is a
 heading) is the table's own title, and is not listed. A table with no
 heading to list has one paragraph that says so, in `TOC`.
 
-The paragraphs are made of the headings, not read: they are **not edited by
-hand**, and they follow the headings as the document changes. They are not
-headings themselves, whatever their style, and have no names. **A writer
-writes the `.tableofcontents` line, never its paragraphs**, and the style in
-effect (5.3) goes on past it as though it were not there. One in a file
-that `.include` reads is kept as an unknown directive is (3.4).
+The paragraphs are made of the headings, not read: they are **not edited by hand**, and they follow the headings as the document changes. They are not headings themselves, whatever their style, and have no names. **A writer writes the `.tableofcontents` line, never its paragraphs**, and the style in effect (5.3) goes on past it as though it were not there. One in a file that `.include` reads is not read (5.18): it belongs to that file when opened on its own, like its `.pagestyle`, and is left out if the included text is written into the document.
 
 ```steam
 .style Heading 1
@@ -2614,11 +2549,8 @@ what it cannot use. In particular:
 - **A `.tableofcontents` inside a table, or among a paragraph's
   directives,** is kept as an unknown directive is (3.4), and lists
   nothing.
-- **An `.image` block with no `.end Image`** ends at the end of the file or
-  at the first line that does not start with a period, whichever comes
-  first, so that it does not swallow the paragraphs after it.
-- **A picture that cannot be decoded**, or that is missing, is shown as a
-  labeled placeholder (`Alt`, or the `Name`).
+- **An `.image` block with no `.end Image`** ends at the end of the file or at the first line that does not start with a single period (that is, any text line, including one that begins with `..`, 2.3), whichever comes first, so that it does not swallow the paragraphs after it.
+- **A picture that cannot be decoded**, or that is missing, is shown as a labeled placeholder (`Alt`, the `.image`'s `Name`, or a linked picture's `Source`).
 - **A continuation mark with no text line after it** ends the paragraph
   with its line break kept, as though the empty line that should follow it
   (2.5.2) were there. This holds at the end of the file, and before a
@@ -2630,11 +2562,7 @@ what it cannot use. In particular:
   quote: the value is taken as it stands, quote characters and all, as far
   as a bare value goes (to the next comma), or, for a positional value, to
   the end of the line (3.1).
-- **A duplicate definition**: the first is used, the later ones are kept.
-  `.pagestyle` lines are not duplicates of each other: they combine (5.21).
-  **A style that is based on itself**, directly or not, is based on the
-  default style instead, and so is every other style of the cycle (5.10);
-  a character style has no parent instead (5.11).
+- **A duplicate definition**: the first is used; later duplicates in the document's own file are kept, as unknown directives are (3.4), while overridden definitions in files read by `.styles` or `.include` remain in those files and are not copied into the document (5.18, 5.19). `.pagestyle` lines are not duplicates of each other: they combine (5.21). **A style that is based on itself**, directly or not, is based on the default style instead, and so is every other style of the cycle (5.10); a character style has no parent instead (5.11).
 - **A name that nothing defines** (a style, a table style, a picture) is
   dealt with as the directive that uses it says.
 
@@ -2761,7 +2689,8 @@ grammar and the text differ, the text is right.
 
 ```text
 file            = [ BOM ] *( line EOL ) [ line ]
-                  ; the last line, if empty, is no line (2.4)
+                  ; a trailing EOL adds no empty line; an empty file
+                  ; is one (2.4)
 BOM             = %xFEFF
                   ; accepted, not written (2.1)
 EOL             = CR LF / LF / CR
@@ -2774,14 +2703,16 @@ directive-line  = "." [ not-period *uchar ]
 text-line       = [ not-period *uchar / ".." *uchar ]
                   ; the escapes are in 2.5
 
-directive       = "." name [ separator [ parameters ] ]
-                  ; a directive line that is not one is kept (3.4, 6)
+directive       = "." name [ inert-sep inert
+                           / separator [ positional / keyed ] ]
+                  ; the directive's name says which (3.1); a
+                  ; directive line that is not one is kept (3.4, 6)
 name            = ALPHA *( ALPHA / DIGIT )
                   ; any case, written lower case
-separator       = *WSP "=" *WSP / 1*WSP
+inert-sep       = WSP / "="
                   ; before an inert text: one WSP, or "=" (5.13)
-parameters      = inert / positional / keyed
-                  ; the directive's name says which (3.1)
+separator       = *WSP "=" *WSP / 1*WSP
+                  ; before positional or keyed parameters (3.1)
 inert           = *uchar
                   ; the directives of 5.13, and .value: as it stands
 positional      = quoted *WSP / *uchar
@@ -2796,18 +2727,21 @@ value           = quoted / bare
 bare            = *bare-char
                   ; trimmed; not starting with a quote
 keyless         = 1*keyless-char
-                  ; trimmed; not starting with a quote
+                  ; trimmed; not starting with a quote, holding no "="
+                  ; (a bare token with "=" that is not key=value is
+                  ; malformed, 5.18)
 quoted          = DQUOTE *( dq-char / 2DQUOTE ) DQUOTE
                 / "'" *( sq-char / "''" ) "'"
 
 block           = image-line EOL *( data-line EOL ) end-line
                   ; a run of lines (3.5)
 image-line      = "." "image" separator keyed
-data-line       = "." *uchar
-                  ; any line but an end-line
-end-line        = "." "end" separator "image" *WSP
-                  ; names the block it closes, in any case
-value-lines     = 1*( EOL "." "value" [ separator inert ] )
+data-line       = "." [ not-period *uchar ]
+                  ; any single-period line but an end-line (3.4, 3.5)
+end-line        = "." "end" separator end-name *WSP
+end-name        = "image" / DQUOTE "image" DQUOTE / "'" "image" "'"
+                  ; positional value naming the block, any case (3.1)
+value-lines     = 1*( EOL "." "value" [ inert-sep inert ] )
                   ; directly after an .input of kind TextArea (5.22)
 
 uchar           = %x00-09 / %x0B-0C / %x0E-D7FF / %xE000-10FFFF
