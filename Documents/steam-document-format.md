@@ -1416,34 +1416,18 @@ Defines a paragraph style.
   is inherited from the parent style, but in the definition of a style the
   application has too, which is laid over the application's (below).
 
-**The default style.** A document has one default style: the style of a
-paragraph that has no `.style`, and the style that every other style is based
-on unless it says otherwise. The host application defines it, both what it is
-called and how it looks (`Normal` in one application, `Paragraph` in another). It
-always exists, and a file need not define it: a file that does not gets the
-application's. A file defines it (a `.styledef` with the host's name for it)
-only to change it, and then the file's is used for that document, laid over
-the application's like any other style's (below).
+**The default style.** A document has one default style: the style of a paragraph that has no `.style`, and the style that every other style is based on unless it says otherwise. The host application defines how it looks and what it calls it in its user interface (`Normal` in one application, `Paragraph` in another). It always exists, and a file need not define it: a file that does not gets the application's. A file defines overrides on the default style with `.styledef Name=*` (below) only to change it, and then the file's definition is used for that document, laid over the application's default style like any other style's (below). A `.styledef` with another name (such as `Name=Normal`) defines an ordinary named style, not the default style.
 
 ```steam
-.styledef Name=Normal, FontName=Segoe UI, FontSize=11
+.styledef Name=*, FontName=Segoe UI, FontSize=11
 .styledef Name=Heading 1, Next=*, FontSize=20, FontStyle=B, OutlineLevel=1
 .styledef Name=Quote, Margin=24 4 24 4, BorderThickness=3 0 0 0, BorderColor=#B0B7C3, FontStyle=I
 .styledef Name=Note, BasedOn=Quote, FontSize=10
 ```
 
-(Here `Normal` is written because this document changes it, and `Heading 1` and
-`Quote` are based on it without saying so. `Note` says what it is based on.
-Enter at the end of a `Heading 1` paragraph makes one in the default style,
-`*`, which here is `Normal`.)
+(Here `*` is written because this document changes the default style, and `Heading 1` and `Quote` are based on it without saying so. `Note` says what it is based on. Enter at the end of a `Heading 1` paragraph makes one in the default style, `*`.)
 
-**`*` is the default style.** Wherever a paragraph style is named, in
-`.style` (5.3), `BasedOn`, `Next`, and a table's `HeaderCellStyle` and
-`CellStyle` (5.9), the name `*` stands for the document's default style,
-whatever the application calls it, so that a file can name it without
-naming the application's style. A writer writes `*` for it in `.style`,
-`Next`, `HeaderCellStyle` and `CellStyle`. No paragraph style can be called `*`: a
-`.styledef Name=*` is not a definition, and is kept (3.4).
+**`*` is the default style.** Wherever a paragraph style is named — in `.styledef` (above), `.style` (5.3), `BasedOn`, `Next`, and a table's `HeaderCellStyle` and `CellStyle` (5.9) — the name `*` stands for the document's default style, whatever the application calls it, so that a file never depends on the application's name for it. A writer writes `*` for the default style in `.styledef` (when customized), `.style`, `Next`, `HeaderCellStyle` and `CellStyle`. No other paragraph style can be called `*`.
 
 **Styles live in the file.** A file carries the definitions of the styles it uses. A writer SHOULD write the definition of every style the document refers to (in `.style`, `.table`, `CharStyle` and `TableStyle`, and through `BasedOn` and `Next`), even one identical to the application's. **The default style is an exception**: a writer writes its definition only if the document changes it from the application's (a paragraph in it needs no `.style`, and a style based on it needs no `BasedOn`). **The implicitly used styles `Hyperlink` (5.6) and `TOC` through `TOC 6` (5.23) follow the same exception**: a writer writes them only if the document changes them from the application's stylesheet (or explicitly names them in `.style` or `CharStyle`). **So is a style that a `.styles` or `.include` line gives**: a writer that writes the line again writes the style only if the document changes it, before the line (5.18, 5.19). A writer MAY write every style the document uses all the same, when its user asks it to: a style that a `.styles` or `.include` line gives is then written before that line, so that it is the one used. It SHOULD also write the styles the user made or changed that nothing refers to: they are part of the document, and a writer that drops them loses work. A style the file does not define comes from the application's stylesheet, so a file that defines no styles still opens. The three kinds of style (paragraph, character, table) have separate name spaces.
 
@@ -2636,7 +2620,7 @@ paragraphs that show its styles to whoever opens it on its own (5.19):
 .pagestyle Paper=Letter
 .pagestyle Header={{Title}}|{{Date}}
 .pagestyle Footer=page {{Page}} of {{Pages}}
-.styledef Name=Normal, FontName=Segoe UI, FontSize=11
+.styledef Name=*, FontName=Segoe UI, FontSize=11
 .styledef Name=Heading 1, Next=*, FontSize=20, FontStyle=B, OutlineLevel=1
 .styledef Name=Heading 2, BasedOn=Heading 1, FontSize=15, OutlineLevel=2
 .styledef Name=List Bullet, Margin=24 0 0 0, ListKind=Bullet
@@ -2649,7 +2633,7 @@ Heading 1
 .style Heading 2
 Heading 2
 .style *
-Normal, the default style: Segoe UI at 11 points.
+The default style: Segoe UI at 11 points.
 .attribute Offset=8, Length=8, CharStyle=Emphasis
 .link Offset=24, Length=9, Target=https://example.com
 Text in Emphasis, and a hyperlink.
@@ -2738,12 +2722,7 @@ A reader that opens `report.steam` reads it as follows.
   brings (5.18). `Figures`, its list, its table and its total are in
   British English, `en-GB`, and a spelling checker checks them so; the
   report's own paragraphs are in the report's language, `en-US`.
-- The report's own `Emphasis` comes before the `.styles` line, and the
-  first definition of a name is the one used (5.10), so `handbook` is
-  purple as well as italic. Every other style comes from the stylesheet,
-  `Normal` being the default style of the application that wrote it.
-  So does the page style: each page is printed with the report's title and
-  the date above it, and its number below.
+- The report's own `Emphasis` comes before the `.styles` line, and the first definition of a name is the one used (5.10), so `handbook` is purple as well as italic. Every other style comes from the stylesheet, `*` being the document's default style (5.10). So does the page style: each page is printed with the report's title and the date above it, and its number below.
 - The table of contents lists the headings of the second level:
   `Summary`, `Figures`, `House styles` and the sample `Heading 2`, with
   links to `#summary`, `#figures`, `#house-styles` and `#heading-2` (5.6).
@@ -2779,7 +2758,7 @@ Read so, the report is this one document:
 .pagestyle Paper=Letter
 .pagestyle Header={{Title}}|{{Date}}
 .pagestyle Footer=page {{Page}} of {{Pages}}
-.styledef Name=Normal, FontName=Segoe UI, FontSize=11
+.styledef Name=*, FontName=Segoe UI, FontSize=11
 .styledef Name=Heading 1, Next=*, FontSize=20, FontStyle=B, OutlineLevel=1
 .styledef Name=Heading 2, BasedOn=Heading 1, FontSize=15, OutlineLevel=2
 .styledef Name=List Bullet, Margin=24 0 0 0, ListKind=Bullet
@@ -2849,7 +2828,7 @@ Heading 1
 .style Heading 2
 Heading 2
 .style *
-Normal, the default style: Segoe UI at 11 points.
+The default style: Segoe UI at 11 points.
 .attribute Offset=8, Length=8, CharStyle=Emphasis
 .link Offset=24, Length=9, Target=https://example.com
 Text in Emphasis, and a hyperlink.

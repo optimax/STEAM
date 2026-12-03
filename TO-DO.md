@@ -9,16 +9,6 @@ Title: TO-DO
 >
 ---
 
-## Allow `.styledef Name=*` for Portable Default-Style Overrides
-
-Section 5.10 introduces `*` so files can refer to the document's default style without naming the host application's style (`Normal` in one application, `Paragraph` in another), yet forbids `.styledef Name=*` ("not a definition, and is kept") and requires redefining the default style using the host's own name (e.g., `.styledef Name=Normal`). If Application A (`Normal`) writes a document that customizes the default font and Application B (`Paragraph`) opens it, Application B treats `Normal` as an ordinary unused style while every default-style paragraph and `.style *` gets Application B's unmodified `Paragraph` style.
-
-Evaluate and ask the user whether to allow `.styledef Name=*` to define overrides on the document's default style (while readers still accept `.styledef Name=<host default>` for compatibility, and canonical writers write `.styledef Name=*` whenever the default style is customized).
-
-**Q1: If a document changes the default font to Georgia 12pt, today it writes `.styledef Name=Normal, FontName=Georgia, FontSize=12` — which an application whose default style is called `Paragraph` will not apply to default-style paragraphs. Should `.styledef Name=*` be allowed to define overrides on the document's default style? (a) Yes: readers apply `.styledef Name=*` to the host's default style (and still accept `.styledef Name=<host default>` for compatibility); writers write `.styledef Name=*` whenever the default style is customized. (b) No: keep forbidding `.styledef Name=*` and require naming the host's default style (`Normal`). Recommended: (a), because it completes the `*` portability design already used in `.style`, `BasedOn`, `Next`, and `.table`. Assumed until answered: (b) (keep current spec until approved).**
-
-A1: (a), drop `<host default>` - nobody uses it.
-
 ## Strengthen List Numbering (`ListStart`, `ListLevel`, `ListFormat`)
 
 Currently, `ListKind=Number` (4.2) only numbers consecutive paragraphs of the same style starting at `1.`. That cannot represent ordered lists starting at a number other than 1 (`5. Fifth item`, which Markdown supports), nested lists where a sub-list does not reset the outer list's counter, or multi-paragraph list items where an explanation or code block appears between items 1 and 2.

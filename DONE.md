@@ -303,3 +303,17 @@ Applied the user's decisions (`1811b86`, Q1–Q6: all (a) / as assumed) across `
 
 - **Checked:** Cross-references and code blocks (unchanged). No example changed.
 - **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
+
+
+## [DONE] Allow `.styledef Name=*` for Portable Default-Style Overrides
+
+Applied the user's decision (`1811b86`, Q1: (a), drop `<host default>`) to Section 5.10 and Appendix B of `Documents/steam-document-format.md`:
+
+- **5.10:** `.styledef Name=*` now defines overrides on the document's default style (laid over the application's default style); dropped the `<host default>` mapping so `.styledef Name=Normal` is an ordinary named style rather than the default style; updated 5.10's example from `Name=Normal` to `Name=*`.
+- **Appendix B:** Updated `house.styles.steam` and the expanded report to `.styledef Name=*, FontName=Segoe UI, FontSize=11` and updated the sample paragraph and explanation accordingly.
+
+**Done** (Gemini 4 Neon High, 2026-12-03):
+
+- **Examples changed:** Section 5.10 and Appendix B (`house.styles.steam` and expanded document) changed `Name=Normal` to `Name=*` and the sample paragraph text. `MaxWrite.Tests` read the specification, so tests inspecting those examples may change result.
+- **Checked:** Cross-references and example offsets (the sample paragraph has no offsets of its own).
+- **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
