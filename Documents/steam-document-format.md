@@ -18,12 +18,7 @@ their own. This document specifies the format completely.
 2. Files, lines and text
 3. Directives
 4. Properties
-5. Directive reference: `.steamdoc`, `.producer`, `.style`, `.paragraph`,
-   `.attribute`, `.link`, `.object`, `.image` and `.end`, `.table`,
-   `.styledef`, `.charstyledef`, `.tablestyledef`, `.title`, `.author`,
-   `.organization`, `.keywords`, `.language` and `.comment`, `.documentstyle`,
-   `.border`, `.anchor`, `.horizontalrule`, `.include`, `.styles`, `.pagebreak`,
-   `.pagestyle`, `.input` and `.value`, `.tableofcontents`
+5. Directive reference: `.steamdoc`, `.producer`, `.style`, `.paragraph`, `.attribute`, `.link`, `.object`, `.image` and `.end`, `.table` and `.cell`, `.styledef`, `.charstyledef`, `.tablestyledef`, `.title`, `.author`, `.organization`, `.keywords`, `.language` and `.comment`, `.documentstyle`, `.border`, `.anchor`, `.horizontalrule`, `.include`, `.styles`, `.pagebreak`, `.pagestyle`, `.input` and `.value`, `.tableofcontents`
 6. Reading defensively
 7. Security considerations
 8. Compatibility with version 1.0, the original description
@@ -483,8 +478,7 @@ Directives come in six kinds.
   style's `Next` says. The `.value` lines directly
   after an `.input` of kind `TextArea` are part of it, not directives of
   their own (5.22).
-- **`.table`** describes **the next several cells**: Columns × Rows of
-  them, each the next paragraph or, in its place, a table of its own (5.9).
+- **`.table`** describes **the next several cells**: Columns × Rows of them, each the next paragraph or, in its place, a table of its own (5.9). **`.cell`** describes the next cell of a table (its column and row span when merged, 5.9).
 - **Definitions**, `.image`, `.styledef`, `.charstyledef`, `.tablestyledef`, `.documentstyle` and `.pagestyle`, describe **the document**. They do not attach to a paragraph, they may appear anywhere between paragraphs (even after the place that uses them, and even between a paragraph directive and its paragraph, except between an `.input` of kind `TextArea` and its `.value` lines, 5.22), and they do not change which paragraph the pending directives belong to.
 - **Includes**, `.include` and `.styles`, stand for **the entries of
   another file**, which are read in their place (5.18): all but those that
@@ -569,10 +563,7 @@ that one can be guessed from another:
 - **Aligning is `Align`**: a paragraph's `Align`, the place of a table and
   of the text in a wider space (`.table` and `.documentstyle` `Align`),
   `HeaderAlign` and `FooterAlign`, and an object's `VerticalAlign`.
-- **`Width` and `Height` are the size of a box** (a picture, a check box, a
-  field, a table, the text), and **a line has a `Thickness`**: a rule's
-  `Thickness`, a border's `BorderThickness`, and the lines of a table's
-  grid, `ColumnLineThickness` and `RowLineThickness`.
+- **`Width` and `Height` are the size of a box** (a picture, a check box, a field, a table, the text), and **a line has a `Thickness`**: a rule's `Thickness`, a border's `BorderThickness`, and the lines of a table's grid, `ColumnLineThickness`, `RowLineThickness` and `HeaderRowLineThickness`.
 - **`ColumnAlign` and `ColumnWidth` are lists** that give each column of a
   table, from the left, the `Align` or the `Width` they are named after
   (5.9). (A table style's `ColumnLineThickness` is not a list: it is the
@@ -1221,15 +1212,15 @@ The next example is a real 8 × 8 PNG:
 **`.end`** takes one positional value: the name of the block it closes.
 `.end Image` closes `.image`.
 
-### 5.9 `.table`
+### 5.9 `.table` and `.cell`
 
-Says that what follows is a table: its cells, each a paragraph or another
-table.
+Says that what follows is a table: its cells, each a paragraph or another table, and optionally merged spans declared with `.cell`.
 
 ```text
 .table Columns=n, Rows=n, HeaderRows=n, TableStyle=name,
        HeaderCellStyle=name, CellStyle=name, ColumnAlign=list,
        ColumnWidth=list, Width=length|percentage, Align=Left|Center|Right
+.cell ColSpan=n, RowSpan=n
 ```
 
 A table is a fixed grid in which **every cell is one paragraph, or one
@@ -1277,7 +1268,7 @@ Pears
   `.tableofcontents` may not (5.23).
 - Raw text extraction (2.7) gives the cells that are paragraphs, one per
   line, those of a table in a cell included.
-- Merged cells do not exist in this version.
+- Merged cells are written with `.cell` (*Merged cells*, below), while keeping all Columns × Rows cells in the grid so every reader counts the same number of cells.
 
 ```steam
 .style Body
@@ -1303,6 +1294,35 @@ document's folder, `Ann` is bold, and the cell `Ann and Bob` has a line
 break in it. `Review it` is in `Table Note`, the other cells in the
 default style, and the last cell, an empty line, is empty. `After the
 table.` is in `Body`, the style in effect before the table.
+
+**Merged cells (`.cell`).** A cell may span more than one column, more than one row, or both, by placing `.cell` before the top-left (**origin**) cell of the merged region (whether that cell is a paragraph or a nested `.table`).
+
+- **ColSpan** (integer, `1` or greater; default `1`): how many columns the cell spans, starting at its own column.
+- **RowSpan** (integer, `1` or greater; default `1`): how many rows the cell spans, starting at its own row.
+
+Values less than `1` or not integers are ignored. A writer leaves out a key whose value is `1`, and writes no `.cell` when both are `1`. If `.cell` appears more than once before one cell, they combine and the later wins for each key. Outside a table, or before a covered cell (below), `.cell` is ignored and kept as an unknown directive (3.4).
+
+- **Fixed grid preserved.** Every cell covered (spanned over) by an origin cell still occupies its slot in the Columns × Rows sequence, so that every reader — including one that does not support merged cells — counts the exact same number of cells and finds the end of the table reliably. A writer writes each covered cell as an empty line with no directives. A reader skips covered cells during layout (ignoring any text or directives on a covered cell in a hand-edited file; a nested `.table` standing in a covered slot is still consumed as one cell so cell counting stays synchronized).
+- **Bounds, header boundary, and overlaps.** A span is clamped to the table's grid: `col + ColSpan <= Columns` and `row + RowSpan <= Rows`. A span starting in a header row (`row < HeaderRows`) cannot cross into a body row: its `RowSpan` is clamped to `HeaderRows - row`, so header rows stay cleanly separated for repeating headers when printing. If a span would overlap a cell already covered by an earlier span, `ColSpan` is reduced first to stop before the first covered cell in that row, and then `RowSpan` is reduced to the consecutive rows where all columns `col` through `col + ColSpan - 1` are uncovered.
+- **Layout and alignment.** A merged cell spans the combined widths of its columns (plus interior column grid lines, which are not drawn inside the span) and the combined heights of its rows (plus interior row grid lines, which are not drawn inside the span). `ColumnAlign` uses the origin cell's column, overridden by an explicit `.paragraph Align=...` on the cell (4.3).
+
+```steam
+.table Columns=3, Rows=3, HeaderRows=1, ColumnAlign=Left Right Right
+Region
+.cell ColSpan=2
+.paragraph Align=Center
+Sales
+
+.cell RowSpan=2
+North
+10
+12
+
+15
+11
+```
+
+This 3 × 3 table still has 9 cells in row order. In row 0, `Sales` spans columns 1 and 2 (centered by its `.paragraph`), and cell (0, 2) is an empty covered line. In column 0, `North` spans rows 1 and 2, and cell (2, 0) is an empty covered line.
 
 **A table in a cell.** A `.table` that stands where a cell is due starts a
 table that is that cell, and its own cells come next. When they have all
@@ -1474,8 +1494,11 @@ Table styles have no parent.
 - **Name** (name, required): what a table's `TableStyle` calls it.
 - **Margin** (thickness, each side `0` or greater): the space outside the table. The left and right narrow it; the top and bottom separate it from the paragraphs around it.
 - **BorderThickness** (thickness, each side `0` or greater): the frame around the table.
+- **BorderStyle** (enumeration: `Solid`, `Dashed`, `Dotted` or `Double`; default `Solid`): the line style of the frame and grid lines. An application that cannot draw a style draws it solid.
 - **ColumnLineThickness**, **RowLineThickness** (lengths, `0` or greater): the thickness of the lines between columns and between rows.
+- **HeaderRowLineThickness** (length, `0` or greater): the thickness of the horizontal line separating the last header row from the first body row; left out, uses `RowLineThickness`.
 - **BorderColor** (color): the color of the whole grid.
+- **StripeColor** (color): alternating background shading behind even-numbered body rows (the 2nd, 4th, 6th body row, drawn beneath any paragraph `BackColor` of a cell in that row). Left out or `Transparent`, no striping.
 - **CellPadding** (thickness, each side `0` or greater): the space between a cell's edge and its text.
 
 A key that is left out takes the application's value: that of the
@@ -2284,9 +2307,8 @@ what it cannot use. In particular:
 - **A negative `Offset` or `Length`** is an integer, but no position, and no number of positions, is negative. It is ignored as a value that does not fit its type is: as though the key were left out (3.2), so a directive that needs it is ignored and kept, and one that has a default for it (an anchor's `Offset`, say) takes the default.
 - **`.object` placeholder binding** runs in two passes so an off-by-one directive does not steal a later directive's exact placeholder. First, each `.object` whose `Offset` holds a period, U+FFFC or ESC that no earlier `.object` has already claimed is bound to that position. Second, each remaining `.object` (whose `Offset` holds none of those, or names an already claimed position) is bound to the *nearest free U+FFFC or ESC in the paragraph* (breaking equidistant ties in favor of the earlier, leftmost position); if there is none, it is bound to *whatever unclaimed character is at its Offset*, if the paragraph has one there (a file mended by hand); otherwise the directive is ignored and kept. (This is how the off-by-one object of the original description, section 8, stays on its U+FFFC.) A rule or a page break at Offset 0 whose paragraph is empty is not such a directive: that paragraph is the rule or the break (5.17, 5.20).
 - **A U+FFFC or ESC that no `.object` names** is an object of unknown type.
-- **A `.table` with fewer cells after it than it needs** has its missing
-  cells empty. Where the file ends inside a table in a cell, the tables
-  around it end there too, each with its missing cells empty.
+- **A `.table` with fewer cells after it than it needs** has its missing cells empty. Where the file ends inside a table in a cell, the tables around it end there too, each with its missing cells empty.
+- **A `.cell` outside a table, or on a covered cell**, is ignored and kept as an unknown directive (3.4); overlapping or out-of-bounds spans are clamped as 5.9 says.
 - **A table nested deeper than a reader goes** is shown and kept as 5.9
   says.
 - **A `.tableofcontents` inside a table, or among a paragraph's
@@ -2391,18 +2413,7 @@ recovers.)
    counted in code points (2.6).
 7. **`FontSize`** is in points, as the original's examples were, and other
    lengths are in device-independent pixels unless they carry a unit (3.2).
-8. **New directives and keys**: every directive but `.style`,
-   `.attribute` and `.object` is new: `.steamdoc`, `.producer`,
-   `.paragraph`, `.link`, `.image`, `.end`, `.table`, `.styledef`,
-   `.charstyledef`, `.tablestyledef`, `.title`, `.author`,
-   `.organization`, `.keywords`, `.language`, `.comment`,
-   `.documentstyle`, `.border`, `.anchor`, `.horizontalrule`, `.include`,
-   `.styles`, `.pagebreak`, `.pagestyle`, `.input`, `.value` and
-   `.tableofcontents`. So are the `Bold`, `Italic`, `Underline`,
-   `Strikethrough`, `UnderlineColor`, `SmallCaps`, `AllCaps`, `Hidden`,
-   `Script`, `Language` and `CharStyle` keys of `.attribute`, and the
-   object types `Image`, `CheckBox`, `HorizontalRule`, `PageBreak` and
-   `Input`.
+8. **New directives and keys**: every directive but `.style`, `.attribute` and `.object` is new: `.steamdoc`, `.producer`, `.paragraph`, `.link`, `.image`, `.end`, `.table`, `.cell`, `.styledef`, `.charstyledef`, `.tablestyledef`, `.title`, `.author`, `.organization`, `.keywords`, `.language`, `.comment`, `.documentstyle`, `.border`, `.anchor`, `.horizontalrule`, `.include`, `.styles`, `.pagebreak`, `.pagestyle`, `.input`, `.value` and `.tableofcontents`. So are the `Bold`, `Italic`, `Underline`, `Strikethrough`, `UnderlineColor`, `SmallCaps`, `AllCaps`, `Hidden`, `Script`, `Language` and `CharStyle` keys of `.attribute`, and the object types `Image`, `CheckBox`, `HorizontalRule`, `PageBreak` and `Input`.
 9. **A version 1.0 file has no `.steamdoc` and no `.producer`.** A reader
    accepts it (5.1); a program that changes it and writes it back adds
    both.
@@ -2618,7 +2629,7 @@ Plums: none this quarter.
 .style *
 .object Offset=0, Type=CheckBox, Checked=True
 .. Counted twice
-.table Columns=3, Rows=3, TableStyle=Plain, HeaderCellStyle=Table Header, ColumnAlign=Left Right Right, ColumnWidth=auto 80 80
+.table Columns=3, Rows=4, TableStyle=Plain, HeaderCellStyle=Table Header, ColumnAlign=Left Right Right, ColumnWidth=auto 80 80
 Item
 Qty
 Price
@@ -2628,6 +2639,10 @@ Apples
 Pears
 2
 0.95
+.cell ColSpan=2
+Subtotal
+
+5.50
 .anchor ID=total, Length=5
 Total: 5 pieces, for 5.50.
 ```
@@ -2756,7 +2771,7 @@ Plums: none this quarter.
 .style *
 .object Offset=0, Type=CheckBox, Checked=True
 .. Counted twice
-.table Columns=3, Rows=3, TableStyle=Plain, HeaderCellStyle=Table Header, ColumnAlign=Left Right Right, ColumnWidth=auto 80 80
+.table Columns=3, Rows=4, TableStyle=Plain, HeaderCellStyle=Table Header, ColumnAlign=Left Right Right, ColumnWidth=auto 80 80
 Item
 Qty
 Price
@@ -2766,6 +2781,10 @@ Apples
 Pears
 2
 0.95
+.cell ColSpan=2
+Subtotal
+
+5.50
 .anchor ID=total, Length=5
 Total: 5 pieces, for 5.50.
 .language *
@@ -2861,10 +2880,7 @@ required; it is what has been found to work.
   control draws it; a click on it is a change to the document, and one
   step to undo. A horizontal rule and a page break fill the width of the
   text, and are written as `.horizontalrule` and `.pagebreak`.
-- **Tables.** A table (its columns, rows, header rows, styles, column
-  alignments and widths) and one paragraph or table per cell, each knowing
-  its cell, are `.table` and the cells after it (5.9). Table styles are
-  `.tablestyledef`.
+- **Tables.** A table (its columns, rows, header rows, styles, column alignments and widths) and one paragraph or table per cell, each knowing its cell and optional span (`.cell`), are `.table`, `.cell` and the cells after them (5.9). Table styles are `.tablestyledef`.
 - **Units.** A model that measures in device-independent pixels (1/96
   inch) converts the sizes of fonts, which are in points, by 96 / 72.
 - **Includes.** `.include` and `.styles` are read from local files only,

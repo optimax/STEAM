@@ -403,3 +403,17 @@ Applied the user's decisions (`1811b86`, Q1–Q3: all (a)) to Sections 5.8 and 5
 
 - **Checked:** Syntax block line lengths (all <= 75 characters) and cross-references. No example changed.
 - **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
+
+
+## [DONE] Expand `.tablestyledef` Styling and Future-Proof Merged Cells
+
+Applied the user's decisions (`1811b86`, Q1: (a), Q2: (b) fully designed now) across `Documents/steam-document-format.md`:
+
+- **5.12 (`.tablestyledef`) and 4:** Added `BorderStyle` (`Solid`, `Dashed`, `Dotted`, `Double`; default `Solid`), `HeaderRowLineThickness` (length `>= 0`, defaults to `RowLineThickness`), and `StripeColor` (color for even-numbered body rows, drawn beneath cell `BackColor`).
+- **5.9 (`.table` and `.cell`), Contents, 3.3, 6, 8.8, Appendix B, Appendix C:** Fully designed merged cells using `.cell ColSpan=n, RowSpan=n` before origin cells while preserving all `Columns × Rows` slots in the grid (covered cells written as empty lines, skipped during layout, nested tables in covered slots still consumed as one cell), with complete clamping rules for table bounds, the header/body boundary (`HeaderRows`), overlapping spans, and layout/alignment, plus a 3 × 3 example in 5.9 and a `ColSpan=2` subtotal row in Appendix B's `chapters/figures.steam` (and expanded document).
+
+**Done** (Gemini 4 Neon High, 2026-12-03):
+
+- **Examples added/changed:** Added a 3 × 3 merged-cell example in Section 5.9 and expanded Appendix B's `chapters/figures.steam` table from 3 × 3 to 3 × 4 to include `.cell ColSpan=2` (in both the chapter and the expanded report). `MaxWrite.Tests` read the specification, so tests inspecting Appendix B or all examples may change result.
+- **Checked:** Cross-references, directive coverage, and code-block line lengths (<= 75 characters).
+- **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
