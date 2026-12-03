@@ -417,3 +417,17 @@ Applied the user's decisions (`1811b86`, Q1: (a), Q2: (b) fully designed now) ac
 - **Examples added/changed:** Added a 3 × 3 merged-cell example in Section 5.9 and expanded Appendix B's `chapters/figures.steam` table from 3 × 3 to 3 × 4 to include `.cell ColSpan=2` (in both the chapter and the expanded report). `MaxWrite.Tests` read the specification, so tests inspecting Appendix B or all examples may change result.
 - **Checked:** Cross-references, directive coverage, and code-block line lengths (<= 75 characters).
 - **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
+
+
+## [DONE] Distinguish Document Remarks From In-Place File Comments
+
+Applied the user's decision (`1811b86`, Q1: (b) with `.note`) across `Documents/steam-document-format.md`:
+
+- **5.13, Contents, 3.1, 3.3, 8.8, and Appendix A:** Kept `.comment` as document-level header metadata and added `.note` as an in-place file comment with inert text kept where it stands relative to paragraphs (never moved to the header, not interrupting pending paragraph directives except between `.input` and `.value`, not creating a final empty paragraph at EOF, omitted from plain-text extraction and `.styles`, preserved in place on `.include` expansion).
+- **3.4 and Appendix B:** Replaced the unknown-directive examples that previously used `.Note` / `.note` with `.Reviewed` (3.4) and `.custom` (Appendix B), and added a real `.note` line to Appendix B (`report.steam` and the expanded report) so Appendix B continues to cover every defined directive plus an unknown directive.
+
+**Done** (Gemini 4 Neon High, 2026-12-03):
+
+- **Examples changed:** Section 3.4 changed `.Note` to `.Reviewed`; Appendix B (`report.steam` and expanded document) changed the unknown directive to `.custom` and added `.note`. `MaxWrite.Tests` read the specification, so tests inspecting Section 3.4 or Appendix B may change result.
+- **Checked:** Full automated verification run below (directive coverage across all 32 directives, section cross-references, code-block line lengths <= 75 characters, and all `steam` example offsets/lengths).
+- **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).

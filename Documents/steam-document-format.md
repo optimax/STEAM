@@ -18,7 +18,7 @@ their own. This document specifies the format completely.
 2. Files, lines and text
 3. Directives
 4. Properties
-5. Directive reference: `.steamdoc`, `.producer`, `.style`, `.paragraph`, `.attribute`, `.link`, `.object`, `.image` and `.end`, `.table` and `.cell`, `.styledef`, `.charstyledef`, `.tablestyledef`, `.title`, `.author`, `.organization`, `.keywords`, `.language` and `.comment`, `.documentstyle`, `.border`, `.anchor`, `.horizontalrule`, `.include`, `.styles`, `.pagebreak`, `.pagestyle`, `.input` and `.value`, `.tableofcontents`
+5. Directive reference: `.steamdoc`, `.producer`, `.style`, `.paragraph`, `.attribute`, `.link`, `.object`, `.image` and `.end`, `.table` and `.cell`, `.styledef`, `.charstyledef`, `.tablestyledef`, `.title`, `.author`, `.organization`, `.keywords`, `.language`, `.comment` and `.note`, `.documentstyle`, `.border`, `.anchor`, `.horizontalrule`, `.include`, `.styles`, `.pagebreak`, `.pagestyle`, `.input` and `.value`, `.tableofcontents`
 6. Reading defensively
 7. Security considerations
 8. Compatibility with version 1.0, the original description
@@ -276,9 +276,7 @@ A directive line has the form
   text*, or a list of *keyed parameters*:
   - `.steamdoc`, `.style` and `.end` take one positional value: the rest of
     the line, commas and all (*Positional values*, below).
-  - `.title`, `.author`, `.organization`, `.keywords`, `.language`,
-    `.comment` and `.value` take an inert text, the rest of the line as it
-    stands (5.13, 5.22).
+  - `.title`, `.author`, `.organization`, `.keywords`, `.language`, `.comment`, `.note` and `.value` take an inert text, the rest of the line as it stands (5.13, 5.22).
   - Every other directive takes keyed parameters, `Key=Value`, separated by
     commas. `.include` and `.styles` have one key, `Source`, which may be
     left out (5.18).
@@ -457,16 +455,7 @@ so on say it of each. Elsewhere `Inherit` does not fit, and is ignored.
 
 Directives come in six kinds.
 
-- **Document directives**, `.steamdoc`, `.producer`, `.title`, `.author`,
-  `.organization`, `.keywords`, `.language` and `.comment`, describe **the
-  file itself**: the version of STEAM it is written in, the programs that
-  wrote it, and what the document says about itself. They do not attach to
-  a paragraph. `.steamdoc` must be the first line of the file (5.1); a
-  writer writes the others after it, and a reader accepts them anywhere
-  between paragraphs (5.2, 5.13). `.language` is one of them only in the
-  file's header, where it is the document's language. After a paragraph it
-  sets the language of the paragraphs after it, until the next
-  `.language`, as `.style` sets their style (5.13).
+- **Document directives**, `.steamdoc`, `.producer`, `.title`, `.author`, `.organization`, `.keywords`, `.language` and `.comment`, describe **the file itself**: the version of STEAM it is written in, the programs that wrote it, and what the document says about itself. They do not attach to a paragraph. `.steamdoc` must be the first line of the file (5.1); a writer writes the others after it, and a reader accepts them anywhere between paragraphs (5.2, 5.13). `.language` is one of them only in the file's header, where it is the document's language. After a paragraph it sets the language of the paragraphs after it, until the next `.language`, as `.style` sets their style (5.13). **`.note`** is an in-place file comment (5.13): unlike `.comment`, it is kept where it stands relative to paragraphs rather than moved to the header, and does not attach to a paragraph.
 - **Paragraph directives**, `.style`, `.paragraph`, `.attribute`, `.link`,
   `.object`, `.horizontalrule`, `.pagebreak`, `.input`, `.border` and
   `.anchor`, describe **the next paragraph**: the first paragraph that
@@ -529,7 +518,7 @@ deleted, the directive SHOULD stay where it was, in front of the paragraph
 that now follows.
 
 ```steam
-.Note Reviewed by Ann on 2026-09-01
+.Reviewed By Ann on 2026-09-01
 .style Heading 1
 Introduction
 ```
@@ -1509,11 +1498,9 @@ over (5.10), or else the application's default.
 .tablestyledef Name=Plain, Margin=0 4 0 4, BorderThickness=1, ColumnLineThickness=1, RowLineThickness=1, BorderColor=#D9DCE1, CellPadding=3 1 3 1
 ```
 
-### 5.13 `.title`, `.author`, `.organization`, `.keywords`, `.language` and `.comment`
+### 5.13 `.title`, `.author`, `.organization`, `.keywords`, `.language`, `.comment` and `.note`
 
-What the document says about itself: its title, who wrote it and for
-whom, words to find it by, the language it is written in, and remarks
-about it.
+What the document says about itself: its title, who wrote it and for whom, words to find it by, the language it is written in, remarks about the document, and in-place notes inside the file.
 
 ```text
 .title text
@@ -1522,31 +1509,22 @@ about it.
 .keywords text
 .language tag
 .comment text
+.note text
 ```
 
-The **text** is everything after the name and the one space or tab that separates it (an equals sign, as in 3.1, is accepted too), up to the end of the line: any characters at all but a line ending, commas and quotes included. It is **inert**: a reader never splits, unquotes, parses or acts on it. An application may only show it (in a document's properties, say), and keeps it as it is. A writer writes it after the name and a space, as it stands; a line ending in it cannot be written, and becomes a space. An empty `.title`, `.author`, `.organization`, `.keywords` or `.comment` carries empty text; an empty or white-space-only `.language` is ignored (6).
+The **text** is everything after the name and the one space or tab that separates it (an equals sign, as in 3.1, is accepted too), up to the end of the line: any characters at all but a line ending, commas and quotes included. It is **inert**: a reader never splits, unquotes, parses or acts on it. An application may only show it (in a document's properties, say), and keeps it as it is. A writer writes it after the name and a space, as it stands; a line ending in it cannot be written, and becomes a space. An empty `.title`, `.author`, `.organization`, `.keywords`, `.comment` or `.note` carries empty text; an empty or white-space-only `.language` is ignored (6).
 
 - **`.title`**: the title of the document.
 - **`.author`**: who wrote it (one text, however many people it names).
 - **`.organization`**: whom it was written for, or by.
-- **`.keywords`**: words to find it by, as the author wrote them (a reader
-  does not split them either).
-- **`.language`**: a language, as a language tag (BCP 47: `en-US`,
-  `en-GB`, `fr-FR`). Unlike the others, an application acts on it: it may
-  check spelling in it, for example. It is read and written as the others
-  are, as the text after the name. *Languages*, below, says where it
-  applies.
-- **`.comment`**: a remark about the document.
+- **`.keywords`**: words to find it by, as the author wrote them (a reader does not split them either).
+- **`.language`**: a language, as a language tag (BCP 47: `en-US`, `en-GB`, `fr-FR`). Unlike the others, an application acts on it: it may check spelling in it, for example. It is read and written as the others are, as the text after the name. *Languages*, below, says where it applies.
+- **`.comment`**: a document-level remark (document metadata, not an in-place source comment). Writers gather all `.comment` lines into the file header in their original order.
+- **`.note`**: an **in-place file comment** for authors and editors (for example, annotating a style definition or a paragraph). A document may have any number of `.note` lines anywhere between paragraphs (except between an `.input` of kind `TextArea` and its `.value` lines, 5.22). Unlike `.comment`, a reader MUST keep every `.note` **where it stands** relative to paragraphs and other directives, and a writer MUST NOT move it to the header. It does not attach to a paragraph, does not interrupt pending paragraph directives, does not create a final empty paragraph at the end of a file (3.3), and is omitted from plain-text extraction (2.7). A `.note` in a `.styles` file is not read (5.19); a `.note` in an `.include` file stays in place if the included text is expanded into the document (5.18).
 
-A document has **one** of each of the first four: a reader takes the first
-as the document's, and keeps any other as an unknown directive (3.4), where
-it stands. It may have **any number** of `.comment`, and their order is
-kept.
+A document has **one** of each of the first four: a reader takes the first as the document's, and keeps any other as an unknown directive (3.4), where it stands. It may have **any number** of `.comment` (whose order is kept in the header) and **any number** of `.note` (each kept where it stands).
 
-All but `.language` belong to the document, not to a paragraph. A writer
-puts them, and the document's `.language`, after `.steamdoc` and before the
-`.producer` entries (5.2), in the order above; a reader accepts all but
-`.language` anywhere between paragraphs.
+All but `.language` and `.note` belong to the document, not to a place in the text. A writer puts them, and the document's `.language`, after `.steamdoc` and before the `.producer` entries (5.2), in the order above; a reader accepts all but `.language` anywhere between paragraphs.
 
 **Languages.** A `.language` sets the language of the paragraphs after it,
 until the next `.language`: **the language stays in effect**, as a style
@@ -2413,7 +2391,7 @@ recovers.)
    counted in code points (2.6).
 7. **`FontSize`** is in points, as the original's examples were, and other
    lengths are in device-independent pixels unless they carry a unit (3.2).
-8. **New directives and keys**: every directive but `.style`, `.attribute` and `.object` is new: `.steamdoc`, `.producer`, `.paragraph`, `.link`, `.image`, `.end`, `.table`, `.cell`, `.styledef`, `.charstyledef`, `.tablestyledef`, `.title`, `.author`, `.organization`, `.keywords`, `.language`, `.comment`, `.documentstyle`, `.border`, `.anchor`, `.horizontalrule`, `.include`, `.styles`, `.pagebreak`, `.pagestyle`, `.input`, `.value` and `.tableofcontents`. So are the `Bold`, `Italic`, `Underline`, `Strikethrough`, `UnderlineColor`, `SmallCaps`, `AllCaps`, `Hidden`, `Script`, `Language` and `CharStyle` keys of `.attribute`, and the object types `Image`, `CheckBox`, `HorizontalRule`, `PageBreak` and `Input`.
+8. **New directives and keys**: every directive but `.style`, `.attribute` and `.object` is new: `.steamdoc`, `.producer`, `.paragraph`, `.link`, `.image`, `.end`, `.table`, `.cell`, `.styledef`, `.charstyledef`, `.tablestyledef`, `.title`, `.author`, `.organization`, `.keywords`, `.language`, `.comment`, `.note`, `.documentstyle`, `.border`, `.anchor`, `.horizontalrule`, `.include`, `.styles`, `.pagebreak`, `.pagestyle`, `.input`, `.value` and `.tableofcontents`. So are the `Bold`, `Italic`, `Underline`, `Strikethrough`, `UnderlineColor`, `SmallCaps`, `AllCaps`, `Hidden`, `Script`, `Language` and `CharStyle` keys of `.attribute`, and the object types `Image`, `CheckBox`, `HorizontalRule`, `PageBreak` and `Input`.
 9. **A version 1.0 file has no `.steamdoc` and no `.producer`.** A reader
    accepts it (5.1); a program that changes it and writes it back adds
    both.
@@ -2454,7 +2432,7 @@ inert-sep       = WSP / "="
 separator       = *WSP "=" *WSP / 1*WSP
                   ; before positional or keyed parameters (3.1)
 inert           = *uchar
-                  ; the directives of 5.13, and .value: as it stands
+                  ; the directives of 5.13 (.note included), and .value
 positional      = quoted *WSP / *uchar
                   ; .steamdoc, .style and .end only: trimmed, and
                   ; quoted only if its closing quote ends the line (3.1)
@@ -2568,7 +2546,8 @@ House styles
 The styles of this report, as its stylesheet shows them:
 .include house.styles.steam
 .style *
-.note A directive this specification does not define, kept in place.
+.note Review figures with finance before sending.
+.custom A directive this specification does not define, kept in place.
 .border Side=T, Color=#D9DCE1, Style=Dashed
 The last paragraph.
 .image ID=swatch, Type=png, Name=swatch.png
@@ -2708,8 +2687,7 @@ A reader that opens `report.steam` reads it as follows.
   gives the paragraphs after that heading the default style: `Heading 1`'s
   `Next=*`, which `Heading 2` inherits, only tells an editor what Enter
   makes after a heading (5.3).
-- The `.note` line is a directive this specification does not define. A
-  reader keeps it where it stands (3.4).
+- The `.note` line is an in-place file comment, kept where it stands (5.13), and the `.custom` line is a directive this specification does not define, also kept where it stands (3.4).
 - The picture `pics/banner.png` is linked, not held in the report: it is a
   fourth file, not shown here.
 
@@ -2815,7 +2793,8 @@ in the Plain table style
 A cell
 Another cell
 .style *
-.note A directive this specification does not define, kept in place.
+.note Review figures with finance before sending.
+.custom A directive this specification does not define, kept in place.
 .border Side=T, Color=#D9DCE1, Style=Dashed
 The last paragraph.
 .image ID=swatch, Type=png, Name=swatch.png
