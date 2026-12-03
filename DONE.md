@@ -317,3 +317,15 @@ Applied the user's decision (`1811b86`, Q1: (a), drop `<host default>`) to Secti
 - **Examples changed:** Section 5.10 and Appendix B (`house.styles.steam` and expanded document) changed `Name=Normal` to `Name=*` and the sample paragraph text. `MaxWrite.Tests` read the specification, so tests inspecting those examples may change result.
 - **Checked:** Cross-references and example offsets (the sample paragraph has no offsets of its own).
 - **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
+
+
+## [DONE] Strengthen List Numbering (`ListStart`, `ListLevel`, `ListFormat`)
+
+Applied the user's decision (`1811b86`, Q1: (a)) to Section 4.2 of `Documents/steam-document-format.md`:
+
+- **4.2 (`ListKind`, `ListStart`, `ListLevel`, `ListFormat`):** Added `ListStart` (integer `>= 1`), `ListLevel` (integer `0` to `8`, default `0`), and `ListFormat` (`Decimal`, `LowerAlpha`, `UpperAlpha`, `LowerRoman`, `UpperRoman`; default `Decimal`), and specified the per-level counter rule for nested lists, bulleted sub-lists, and continuation paragraphs.
+
+**Done** (Gemini 4 Neon High, 2026-12-03):
+
+- **Checked:** Cross-references and code blocks (unchanged). No example changed.
+- **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).

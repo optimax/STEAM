@@ -9,16 +9,6 @@ Title: TO-DO
 >
 ---
 
-## Strengthen List Numbering (`ListStart`, `ListLevel`, `ListFormat`)
-
-Currently, `ListKind=Number` (4.2) only numbers consecutive paragraphs of the same style starting at `1.`. That cannot represent ordered lists starting at a number other than 1 (`5. Fifth item`, which Markdown supports), nested lists where a sub-list does not reset the outer list's counter, or multi-paragraph list items where an explanation or code block appears between items 1 and 2.
-
-Evaluate and ask the user whether to add optional paragraph properties in 4.2 (with no new directives): `ListStart` (integer `>= 1`, sets the item number for that paragraph and continues sequentially), `ListLevel` (integer `0` to `8`, default `0`, so deeper levels or continuation paragraphs do not reset outer counters), and optionally `ListFormat` (`Decimal`, `LowerAlpha`, `UpperAlpha`, `LowerRoman`, `UpperRoman`; default `Decimal`).
-
-**Q1: Should STEAM 2.0 add richer list properties to Section 4.2 so ordered lists can start at any number (e.g. `5.`), nest without resetting outer counters, or use `a.`/`i.` numbering? (a) Add `ListStart` (integer `>= 1`) and `ListLevel` (integer `0..8`, default `0`) now, and also `ListFormat` (`Decimal`, `LowerAlpha`, `UpperAlpha`, `LowerRoman`, `UpperRoman`; default `Decimal`). (b) Add only `ListStart` and `ListLevel` (keep numbering decimal `1.`, `2.`). (c) Add only `ListStart` (for Markdown's `5. Fifth item` round-tripping) and defer nesting/formats. (d) Keep list numbering as-is for v2.0 and defer all three to v2.1. Recommended: (b) or (a), because Markdown (MaxMark/MarkPad) already needs `ListStart` and nested lists (`ListLevel`), and both are simple optional paragraph keys that older readers ignore cleanly. Assumed until answered: (d) until approved.**
-
-A: (a)
-
 ## Add Page Margins and Metadata Fields to `.pagestyle`
 
 `.pagestyle` (5.21) defines paper size, orientation, headers, footers, and header/footer fonts, yet cannot specify page margins—the most commonly customized print setting alongside paper and orientation—nor a starting page number, nor `{{Author}}` and `{{Organization}}` fields despite 5.13 defining `.author` and `.organization` alongside `.title`.
