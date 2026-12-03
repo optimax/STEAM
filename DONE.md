@@ -378,3 +378,15 @@ Applied the user's decision (`1811b86`, Q1: (c)) to `Documents/steam-document-fo
 - **Example removed:** Section 3.6's 2-line `steam` example (`.attribute Type=Border...` / `.border...`) was removed with the section. `MaxWrite.Tests` read the specification, so tests inspecting all examples may change result.
 - **Checked:** Searched `Documents/steam-document-format.md` and `README.md` for `3.6` and `longhand` (0 remaining references).
 - **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
+
+
+## [DONE] Add Bidirectional Text Support (`Direction`)
+
+Applied the user's decision (`1811b86`, Q1: (a), as recommended) to Section 4.2 of `Documents/steam-document-format.md`:
+
+- **4.2 (`Direction`):** Added `Direction` (`LTR` default, `RTL`, or `Auto`) as a paragraph property on `.styledef` and `.paragraph`; applications that do not lay out RTL text keep the key and ignore its effect.
+
+**Done** (Gemini 4 Neon High, 2026-12-03):
+
+- **Checked:** Cross-references and examples (unchanged). No example changed.
+- **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).

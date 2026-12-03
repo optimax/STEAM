@@ -9,16 +9,6 @@ Title: TO-DO
 >
 ---
 
-## Add Bidirectional Text Support (`Direction`)
-
-STEAM supports full Unicode and BCP 47 language tags (4.1, 5.6, 5.13), yet provides no paragraph or document text-direction property, leaving right-to-left scripts (Arabic, Hebrew, Persian) unrepresentable.
-
-Evaluate and ask the user whether to add a `Direction` (`LTR`, `RTL`, or `Auto`; default `LTR` or `Auto`) property on paragraph styles and `.paragraph` (4.2).
-
-**Q1: Should Section 4.2 add a paragraph text-direction property `Direction` (`LTR`, `RTL`, or `Auto`) so right-to-left documents and paragraphs can be represented in STEAM 2.0? (a) Yes, add `Direction` (`LTR`, `RTL`, `Auto`; default `Auto` or `LTR`) on `.styledef` and `.paragraph` (applications that do not yet lay out RTL keep the key and ignore its effect, per 4.2). (b) Defer to v2.1. Recommended: (a) with default `LTR` (matching current behavior), since adding it to 4.2 is trivial and future-proofs STEAM for RTL languages without requiring immediate RTL rendering. Assumed until answered: (b) until approved.**
-
-A1: (a), as recommended.
-
 ## Support `webp` in `.image` and `BackColor` in `.documentstyle`
 
 Two modern format gaps: (1) `.image Type` (5.8) lists `png`, `jpeg`, `gif`, `bmp`, and `tiff` but omits `webp`, which is standard and meaningfully shrinks base64-embedded pictures; (2) `.documentstyle` (5.14) defines five editor-chrome colors (`SelectionColor`, `SelectionTextColor`, `OutlineSelectionColor`, `InsertionLineColor`, `CaretColor`) yet has no document canvas background color (`BackColor` or `PageColor`) for themed stylesheets (e.g., sepia or dark themes), while `OutlineSelectionColor` and `InsertionLineColor` are tied to one editor's outline-tree UI.

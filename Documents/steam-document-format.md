@@ -645,6 +645,7 @@ These describe the paragraph as a box. They are the keys of `.styledef` and
 then the border, then the padding, then the text.
 
 - `Align` (enumeration): `Left`, `Center`, `Right` or `Justify`.
+- `Direction` (enumeration): `LTR` (left-to-right, the default), `RTL` (right-to-left, for scripts such as Arabic, Hebrew and Persian), or `Auto` (determined from the first strong directional character of the paragraph, as in the Unicode Bidirectional Algorithm). An application that does not lay out right-to-left text keeps the key and ignores its effect.
 - `Margin` (thickness, each side `0` or greater): the empty space outside the border. The left and right margins are what a word processor calls the indents; the top and bottom margins are the space before and after.
 - `Padding` (thickness, each side `0` or greater): the space between the border and the text.
 - `BorderThickness` (thickness, each side `0` or greater), `BorderColor` (color) and `BorderStyle` (enumeration: `Solid`, `Dashed`, `Dotted` or `Double`): the border. Its thickness may differ from side to side, but it has one color and one style all around. It takes its space whatever its color or style. Where nothing sets a color, it is the color of the text (5.15); where nothing sets a style, it is `Solid`, and an application that cannot draw a style draws it solid.
