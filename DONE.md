@@ -329,3 +329,15 @@ Applied the user's decision (`1811b86`, Q1: (a)) to Section 4.2 of `Documents/st
 
 - **Checked:** Cross-references and code blocks (unchanged). No example changed.
 - **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
+
+
+## [DONE] Add Page Margins and Metadata Fields to `.pagestyle`
+
+Applied the user's decision (`1811b86`, Q1: (a)) to Section 5.21 of `Documents/steam-document-format.md`:
+
+- **5.21 (`.pagestyle`):** Added `Margin` (thickness, each side `>= 0`), `FirstPageNumber` (integer `>= 1`, default `1`), and the `{{Author}}` and `{{Organization}}` header/footer fields; updated the `.pagestyle` syntax summary (all lines <= 75 characters) and writer line 1 key order.
+
+**Done** (Gemini 4 Neon High, 2026-12-03):
+
+- **Checked:** Syntax block line lengths (all <= 75 characters) and cross-references. No example changed.
+- **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).

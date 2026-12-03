@@ -9,16 +9,6 @@ Title: TO-DO
 >
 ---
 
-## Add Page Margins and Metadata Fields to `.pagestyle`
-
-`.pagestyle` (5.21) defines paper size, orientation, headers, footers, and header/footer fonts, yet cannot specify page margins—the most commonly customized print setting alongside paper and orientation—nor a starting page number, nor `{{Author}}` and `{{Organization}}` fields despite 5.13 defining `.author` and `.organization` alongside `.title`.
-
-Evaluate and ask the user whether to add `Margins` (thickness, e.g., `Margins=1in` or `Margins=1in 0.75in 1in 0.75in`), `FirstPageNumber` (integer, default `1`), and `{{Author}}` / `{{Organization}}` header/footer fields to `.pagestyle` (5.21).
-
-**Q1: Which of these additions should go into `.pagestyle` (5.21) for version 2.0? (a) All three: `Margin` (thickness — singular `Margin` to match `.paragraph` and `.tablestyledef`, or `Margins`?), `FirstPageNumber` (integer, default `1`), and `{{Author}}` / `{{Organization}}` fields. (b) Only `Margin` and `{{Author}}` / `{{Organization}}` (skip `FirstPageNumber`). (c) None for v2.0; defer to v2.1. Recommended: (a) using `Margin` (matching 4.2 and 5.12's key naming convention), because page margins and author/organization headers are standard print settings with almost zero complexity. Assumed until answered: (c) until approved.**
-
-A1: (a)
-
 ## Support Proportional Line Spacing
 
 `LineSpacing` (4.2) is currently additive-only (`length`, e.g., `+2.5px`), whereas word processors commonly use proportional line spacing (`1.15`, `1.5`, `2.0`).
