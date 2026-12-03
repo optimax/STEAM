@@ -341,3 +341,15 @@ Applied the user's decision (`1811b86`, Q1: (a)) to Section 5.21 of `Documents/s
 
 - **Checked:** Syntax block line lengths (all <= 75 characters) and cross-references. No example changed.
 - **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
+
+
+## [DONE] Support Proportional Line Spacing
+
+Applied the user's decision (`1811b86`, Q1: (a)) to Section 4.2 of `Documents/steam-document-format.md`:
+
+- **4.2 (`LineSpacing`):** Added percentage values (`> 0%`, e.g., `100%`, `150%`, `200%`) as a multiple of the font's own line height, while keeping lengths (`2.5`, `4pt`, negative allowed) as additive extra space below each line.
+
+**Done** (Gemini 4 Neon High, 2026-12-03):
+
+- **Checked:** Cross-references and examples (unchanged). No example changed.
+- **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).

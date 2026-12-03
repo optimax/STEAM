@@ -9,16 +9,6 @@ Title: TO-DO
 >
 ---
 
-## Support Proportional Line Spacing
-
-`LineSpacing` (4.2) is currently additive-only (`length`, e.g., `+2.5px`), whereas word processors commonly use proportional line spacing (`1.15`, `1.5`, `2.0`).
-
-Evaluate and ask the user whether to allow percentage values on `LineSpacing` (e.g., `LineSpacing=150%`, mirroring `.table Width=50%`) or clarify/replace `TextHeight` in 4.2 so documents can express standard proportional line spacing without breaking existing pixel/point values.
-
-**Q1: Today `LineSpacing=2.5` adds 2.5 px below each line, so there is no way to ask for standard 1.5x or double line spacing. Should Section 4.2 add proportional line spacing? (a) Allow a percentage on `LineSpacing` (for example `LineSpacing=150%` for 1.5x line height, keeping bare numbers and units like `2.5` or `4pt` as additive lengths, matching `.table Width=50%`). (b) Add a separate `LineHeight` multiplier property (e.g. `LineHeight=1.5`) alongside `LineSpacing`. (c) Keep `LineSpacing` additive-only for v2.0. Recommended: (a), because it reuses the existing key and `.table`'s `length|percentage` pattern with zero extra keys. Assumed until answered: (c) until approved.**
-
-A: (a)
-
 ## Let Cell `.paragraph Align=...` Override `.table ColumnAlign`
 
 In Section 5.9, a non-`None` `ColumnAlign` "replaces the `Align` of the paragraphs in it", overriding even an explicit `.paragraph Align=...` on a single cell. That makes it impossible to center a single header cell or left-align one footnote cell in a right-aligned numeric column.

@@ -687,7 +687,7 @@ then the border, then the padding, then the text.
 - `Padding` (thickness, each side `0` or greater): the space between the border and the text.
 - `BorderThickness` (thickness, each side `0` or greater), `BorderColor` (color) and `BorderStyle` (enumeration: `Solid`, `Dashed`, `Dotted` or `Double`): the border. Its thickness may differ from side to side, but it has one color and one style all around. It takes its space whatever its color or style. Where nothing sets a color, it is the color of the text (5.15); where nothing sets a style, it is `Solid`, and an application that cannot draw a style draws it solid.
 - `FirstLineIndent` (length): how far the first line starts to the right of the others; negative makes a hanging indent.
-- `LineSpacing` (length): extra space below every line, in addition to the font's own line height. Negative pulls the lines closer together.
+- `LineSpacing` (length, or a positive number followed directly by `%`): as a length, extra space below every line in addition to the font's own line height (negative pulls lines closer together); as a percentage (greater than `0%`), a multiple of the font's own line height (`100%` is single spacing, `150%` is 1.5×, `200%` is double spacing; `0%` or negative percentages are ignored).
 - `TextHeight` (number, greater than `0`): a uniform multiplier on the paragraph's own `FontSize` (`FontSize × TextHeight`); `1` is the size the style says. It does not multiply an explicit `FontSize` set by `.attribute` on a range inside the paragraph.
 - `CollapseMargins` (boolean): when the next paragraph has the same style,
   there is no space between the two: neither the bottom margin of the one
