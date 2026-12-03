@@ -273,3 +273,18 @@ Applied the user's decisions (`1811b86`, Q1: (a), Q2: (a)) to `Documents/steam-d
 
 - **Checked:** Cross-references and code blocks (unchanged). No example changed.
 - **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
+
+
+## [DONE] Clarify Table Directive Interactions and Edge Cases
+
+Applied the user's decisions (Q1–Q4: all (a)) to Sections 5.9 and 5.13 of `Documents/steam-document-format.md`:
+
+- **Pending directives before `.table` (5.9):** Paragraph directives standing directly before `.table` (or a nested `.table`) belong to the first cell; a `.style` there styles only that cell and does not change the style in effect after the table.
+- **Cell directives and page breaks (5.9):** Clarified that a paragraph cell may have any paragraph directive (3.3) as well as `.language`; `.pagebreak` and `PageBreakBefore=True` inside a cell are ignored for pagination (kept in the file, `.pagebreak` still takes its placeholder position).
+- **`.language` inside a table (5.9, 5.13):** Scoped like `.style` — cells inherit the language in effect before the table unless overridden, a `.language` before a cell applies to that cell alone, and a table leaves the language in effect as it was.
+- **`ColumnAlign`, `ColumnWidth`, and `HeaderRows` edge cases (5.9):** Ignore entries beyond `Columns`; fall back invalid entries individually (`None` for `ColumnAlign`; `auto`/`1*` for `ColumnWidth`, including `0*`, negative shares, and fixed widths `< 1` px); shrink fixed widths proportionally when they exceed the table's width; clamp `HeaderRows` to `0..Rows`.
+
+**Done** (Gemini 4 Neon High, 2026-12-03):
+
+- **Checked:** Cross-references and code blocks (unchanged). No example changed.
+- **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).

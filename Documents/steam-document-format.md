@@ -1355,23 +1355,11 @@ whole table (*A table in a cell*, below).
 
 - **Columns** (integer, at least 1, required) and **Rows** (integer, at
   least 1, required): the size of the grid.
-- **HeaderRows** (integer, `0` to Rows; default `1`): how many rows, from
-  the top, are header rows.
+- **HeaderRows** (integer, `0` to Rows; default `1`): how many rows, from the top, are header rows. A value less than `0` is clamped to `0`, and one greater than `Rows` to `Rows`.
 - **TableStyle** (name): the table style (5.12). By default, the application's.
-- **HeaderCellStyle**, **CellStyle** (names): the paragraph style of a cell
-  in a header row, and in a body row, when the cell has no `.style` of its
-  own. By default, the default style (5.10), which `*` names.
-- **ColumnAlign** (list of `None`, `Left`, `Center`, `Right`,
-  `Justify`): one per column, from the left. A column aligned `None` (and a
-  missing one) has no alignment of its own: the paragraphs in it keep their
-  own `Align`. Any other alignment replaces the `Align` of the paragraphs in
-  it.
-- **ColumnWidth** (list of lengths, shares, or `auto`): one per column. A
-  fixed width is a length. A share is a number and `*` (`2*`, `1.5*`): the
-  columns that are not fixed share the width the fixed ones leave in
-  proportion to their shares; `auto` (and a missing entry) is one share,
-  `1*`. So `2* 1* 1*` makes the first column as wide as the other two
-  together.
+- **HeaderCellStyle**, **CellStyle** (names): the paragraph style of a cell in a header row, and in a body row, when the cell has no `.style` of its own. By default, the default style (5.10), which `*` names.
+- **ColumnAlign** (list of `None`, `Left`, `Center`, `Right`, `Justify`): one per column, from the left. Entries beyond `Columns` are ignored, and an invalid entry is treated as `None`. A column aligned `None` (and a missing one) has no alignment of its own: the paragraphs in it keep their own `Align`. Any other alignment replaces the `Align` of the paragraphs in it.
+- **ColumnWidth** (list of lengths, shares, or `auto`): one per column. Entries beyond `Columns` are ignored. A fixed width is a length of at least `1` px; a smaller or negative length, `0*`, a negative share, or any other invalid entry is treated as `auto`. A share is a positive number and `*` (`2*`, `1.5*`): the columns that are not fixed share the width the fixed ones leave in proportion to their shares; `auto` (and a missing entry) is one share, `1*`. So `2* 1* 1*` makes the first column as wide as the other two together. If the fixed column widths add up to more than the table's width, they shrink proportionally to fit.
 - **Width** (a length, or a number followed directly by `%`): how wide the
   table is at most. A length is the most it takes (`Width=400`). A
   percentage, more than `0` and at most `100`, is the part it takes of the
@@ -1398,18 +1386,8 @@ Pears
 0.95
 ```
 
-- A cell that is a paragraph is an ordinary paragraph: it may have its own
-  `.style`, `.paragraph`, `.attribute`, `.object` and `.link` directives
-  before it. It is never a heading, whatever its outline level, in a table
-  in a cell too: it has no name (5.6), and no table of contents lists it
-  (5.23). Its `OutlineLevel` is kept, and written back, as any other
-  property is, and it looks as its style says. An empty line is an empty
-  cell. A line break inside a cell is written as it is in any paragraph
-  (2.5.2). A cell holds one paragraph or one table, never more.
-- **A table leaves the style in effect (5.3) as it was.** A cell with no
-  `.style` has HeaderCellStyle or CellStyle, never the style in effect; a
-  cell's `.style` is the cell's alone; and the paragraph after the table
-  has the style it would have had without the table.
+- A cell that is a paragraph is an ordinary paragraph: it may have any paragraph directive (3.3) before it (`.style`, `.paragraph`, `.attribute`, `.link`, `.object`, `.border`, `.anchor`, `.horizontalrule`, `.pagebreak`, `.input`) as well as `.language`. Paragraph directives standing directly before `.table` (or before a nested `.table`) belong to the first cell (the next paragraph, 3.3); a `.style` there styles only that cell and does not change the style in effect after the table. A `.pagebreak` or `.paragraph PageBreakBefore=True` inside a table cell is ignored for pagination, though kept in the file (and `.pagebreak` still occupies its placeholder position in the cell). A cell is never a heading, whatever its outline level, in a table in a cell too: it has no name (5.6), and no table of contents lists it (5.23). Its `OutlineLevel` is kept, and written back, as any other property is, and it looks as its style says. An empty line is an empty cell. A line break inside a cell is written as it is in any paragraph (2.5.2). A cell holds one paragraph or one table, never more.
+- **A table leaves the style and the language in effect (5.3, 5.13) as they were.** A cell with no `.style` has HeaderCellStyle or CellStyle, never the style in effect; a cell's `.style` is the cell's alone; and the paragraph after the table has the style it would have had without the table. Likewise, cells inherit the language in effect before the table unless overridden, a `.language` before a cell applies to that cell alone, and the paragraph after the table has the language in effect before the table.
 - Definitions may stand between cells, as anywhere between paragraphs. A
   `.tableofcontents` may not (5.23).
 - Raw text extraction (2.7) gives the cells that are paragraphs, one per
@@ -1453,7 +1431,7 @@ any depth this way. A table in a cell:
   `HeaderCellStyle`, `CellStyle` and `ColumnAlign` of the table around
   it apply to that table's paragraphs only, not to the table in the cell or
   to its cells;
-- leaves the style in effect as it was, as any table does.
+- leaves the style and language in effect as they were, as any table does.
 
 ```steam
 .table Columns=2, Rows=2, ColumnWidth=1* 2*
@@ -1712,9 +1690,7 @@ does (5.3).
   A second one there is kept as an unknown directive. A document without
   one is in the language the reader's application chooses (the system's,
   say).
-- A `.language` after a paragraph changes the language in effect for the
-  paragraphs after it. `.language *` goes back to the document's language,
-  whatever it is, as `.style *` goes back to the default style.
+- A `.language` after a paragraph changes the language in effect for the paragraphs after it. `.language *` goes back to the document's language, whatever it is, as `.style *` goes back to the default style. Inside a table, a `.language` before a cell applies to that cell alone, and a table leaves the language in effect as it was (5.9).
 - A paragraph or a range of text in a language other than the one in
   effect says so itself (`Language`, 4.1), and wins over it.
 

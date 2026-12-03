@@ -9,32 +9,6 @@ Title: TO-DO
 >
 ---
 
-## Clarify Table Directive Interactions and Edge Cases
-
-Resolve underspecified table rules in Section 5.9 (and related sections) of `Documents/steam-document-format.md`. Ask the user where behavior is a design choice (`AGENTS.md`, section 3).
-
-- **Pending paragraph directives before `.table`:** Specify what happens to `.style`, `.paragraph`, `.attribute`, `.anchor`, or `.border` placed directly before a `.table` (or before a nested `.table`): under 3.3 ("the first paragraph that starts after them") they would attach to Cell 1 (or descend into a nested table's Cell 1), while under 5.9 ("A table leaves the style in effect as it was") it is unclear whether `.style Heading 1` right before `.table` changes the style in effect for the paragraph after the table, styles Cell 1, or is ignored.
-- **Complete list of cell directives and page breaks inside cells:** Section 5.9 lists only `.style`, `.paragraph`, `.attribute`, `.object`, and `.link` as directives a cell may have, omitting `.border`, `.anchor`, `.horizontalrule`, `.pagebreak`, `.input`, and `.language`. Clarify that any paragraph directive (3.3) is allowed on a cell, and specify what `.pagebreak` and `PageBreakBefore=True` do inside a table cell (ignored, break before the row, or break inside the cell).
-- **`.language` inside a table:** Unlike `.style`, `.language` has no table scoping rule. Specify whether `.language fr-FR` before a cell applies only to that cell, to the rest of the table, or past the table as well.
-- **Invalid or excess entries in `ColumnAlign` and `ColumnWidth`:** Specify what happens when a list has more entries than `Columns`, when one entry is invalid (does only that entry fall back to `None`/`auto`, or is the whole key ignored?), when `ColumnWidth` has `0*`, a negative share, or a negative length, and how columns shrink when fixed column widths sum to more than the table's `Width` (5.9 says the table is never wider, but not how it fits).
-- **Out-of-range `HeaderRows`:** Specify whether a negative `HeaderRows` or one greater than `Rows` is clamped to `0..Rows` or treated as missing (default `1`).
-
-**Q1: If paragraph directives stand directly before `.table` (for example `.style Heading 1` or `.anchor ID=t1` on the line before `.table Columns=2, Rows=2`), what should happen to them? (a) They attach to the first cell (Cell 1) — and `.style` there styles Cell 1 only without changing the style in effect after the table (matching 3.3's "first paragraph after them" and what MaxWrite's `SteamReader` currently does). (b) Paragraph directives before `.table` are kept as misplaced/unknown directives (3.4) rather than leaking into Cell 1, except `.style` which updates the style in effect for after the table. Recommended: (a), because it keeps the rule simple ("pending directives always belong to the next paragraph") and matches MaxWrite today. Assumed until answered: (a).**
-
-A1: (a)
-
-**Q2: What should `.pagebreak` or `.paragraph PageBreakBefore=True` inside a table cell do when printing? (a) Ignored for pagination (kept in the file, and `.pagebreak` still takes its placeholder position in the cell, since a page break inside one cell of a multi-column row is ill-defined). (b) Breaks the page before the table row that holds the cell. Recommended: (a), because every renderer handles it consistently without row-splitting surprises. Assumed until answered: (a).**
-
-A2: (a)
-
-**Q3: If `.language fr-FR` appears inside a table (before a cell), how far does it reach? (a) Like `.style`, a table scopes it: a `.language` before a cell applies to that cell only (or does not leak out after the table), and cells inherit the language in effect before the table unless overridden. (b) Unlike `.style`, `.language` is a running stream setting that stays in effect for later cells and paragraphs after the table until the next `.language` (matching what MaxWrite's `SteamReader` currently does). Recommended: (a) (scoped so it does not leak past the table, or per-cell like `.style`), for consistency with `.style`, or (b) if you prefer keeping MaxWrite unchanged. Assumed until answered: (b) to match MaxWrite until you choose.**
-
-A3: (a)
-
-**Q4: For `ColumnAlign`, `ColumnWidth`, and `HeaderRows` edge cases: (a) Match MaxWrite's defensive rules: ignore extra list entries beyond `Columns`; treat each invalid list item individually as `None` (for `ColumnAlign`) or `auto` / `1*` (for `ColumnWidth`, including `0*`, negative shares, and fixed widths `< 1` px); clamp `HeaderRows` to `0..Rows`; and when fixed column widths sum to more than the table's `Width`, shrink them proportionally to fit. (b) Reject the whole key as invalid (3.2) when any entry in `ColumnAlign`/`ColumnWidth` is invalid or `HeaderRows` is out of range. Recommended: (a), because partial recovery loses less formatting on hand-edited files and already matches MaxWrite (`SteamReader.TableInProgress`). Assumed until answered: (a).**
-
-A: (a)
-
 ## Clarify Syntax, Property, Object, Heading, and Page-Style Edge Cases
 
 Resolve the following edge cases in `Documents/steam-document-format.md`. Ask the user where behavior is a design choice (`AGENTS.md`, section 3).
