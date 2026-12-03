@@ -390,3 +390,16 @@ Applied the user's decision (`1811b86`, Q1: (a), as recommended) to Section 4.2 
 
 - **Checked:** Cross-references and examples (unchanged). No example changed.
 - **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
+
+
+## [DONE] Support `webp` in `.image` and `BackColor` in `.documentstyle`
+
+Applied the user's decisions (`1811b86`, Q1–Q3: all (a)) to Sections 5.8 and 5.14 of `Documents/steam-document-format.md`:
+
+- **5.8 (`.image Type`):** Added `webp` alongside `png`, `jpeg`, `gif`, `bmp`, and `tiff` (with placeholder fallback per Section 6 on platforms without a WebP decoder).
+- **5.14 (`.documentstyle`):** Added `BackColor` (document canvas background color, default application background) to the syntax summary (<= 75 characters per line) and key list; kept `OutlineSelectionColor` and `InsertionLineColor` and explained explicitly that they are application-specific keys that applications without an outline view ignore in rendering while keeping in the file.
+
+**Done** (Gemini 4 Neon High, 2026-12-03):
+
+- **Checked:** Syntax block line lengths (all <= 75 characters) and cross-references. No example changed.
+- **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).

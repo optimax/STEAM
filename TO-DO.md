@@ -9,24 +9,6 @@ Title: TO-DO
 >
 ---
 
-## Support `webp` in `.image` and `BackColor` in `.documentstyle`
-
-Two modern format gaps: (1) `.image Type` (5.8) lists `png`, `jpeg`, `gif`, `bmp`, and `tiff` but omits `webp`, which is standard and meaningfully shrinks base64-embedded pictures; (2) `.documentstyle` (5.14) defines five editor-chrome colors (`SelectionColor`, `SelectionTextColor`, `OutlineSelectionColor`, `InsertionLineColor`, `CaretColor`) yet has no document canvas background color (`BackColor` or `PageColor`) for themed stylesheets (e.g., sepia or dark themes), while `OutlineSelectionColor` and `InsertionLineColor` are tied to one editor's outline-tree UI.
-
-Evaluate and ask the user whether to add `webp` to `.image Type` (5.8), add `BackColor` / `PageColor` to `.documentstyle` (5.14), and keep or move out the editor-specific outline chrome keys.
-
-**Q1: Should `.image Type` (5.8) add `webp` alongside `png`, `jpeg`, `gif`, `bmp`, and `tiff`? (a) Yes, add `webp` (readers on platforms without a WebP decoder still fall back to a labeled placeholder per Section 6). (b) No, keep the current five formats. Recommended: (a), because WebP is standard in 2026 and keeps base64 blocks much smaller. Assumed until answered: (b) until approved.**
-
-A1: (a)
-
-**Q2: Should `.documentstyle` (5.14) gain a document canvas background color (`BackColor`, matching 4.1/4.2, or `PageColor`) so stylesheets can theme the whole page background (for example dark or sepia themes)? (a) Yes, add `BackColor` (default: the application's background). (b) Yes, add `PageColor`. (c) No, leave `.documentstyle` as-is. Recommended: (a) (`BackColor`), consistent with `BackColor` elsewhere in STEAM. Assumed until answered: (c) until approved.**
-
-A2: (a)
-
-**Q3: Should `OutlineSelectionColor` and `InsertionLineColor` remain in `.documentstyle` (5.14)? (a) Keep them as optional keys (already implemented in MaxWrite). (b) Remove them from the core specification (MaxWrite can still keep them as application-specific keys since readers preserve unknown keys). Recommended: (a) to avoid breaking MaxWrite's existing stylesheets, while noting they apply only to applications with an outline view. Assumed until answered: (a).**
-
-A3: (a), and explain that this is an application-specific directive, and example of one that  applications that don't care about are supposed to ignore, but keep.
-
 ## Expand `.tablestyledef` Styling and Future-Proof Merged Cells
 
 `.tablestyledef` (5.12) currently supports only solid grid lines with uniform row thickness and no alternating row shading, and 5.9 defers merged cells without noting how a future version could add them without breaking v2.0 readers.

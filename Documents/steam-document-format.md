@@ -1190,9 +1190,7 @@ self-contained. It is a block (3.5).
 - **ID** (name, required): what `.object` calls the picture. It is unique
   among the pictures of a file; if it appears twice, the first definition
   is used.
-- **Type** (name): the format of the data: `png`, `jpeg`, `gif`, `bmp` or
-  `tiff`. A reader SHOULD also accept `jpg` and `tif`, and SHOULD recognize
-  the format from the data itself when Type is missing or wrong.
+- **Type** (name): the format of the data: `png`, `jpeg`, `gif`, `bmp`, `tiff` or `webp`. A reader SHOULD also accept `jpg` and `tif`, and SHOULD recognize the format from the data itself when Type is missing or wrong. A reader on a platform that cannot decode a format shows the picture as a labeled placeholder (6).
 - **Name** (text): the picture's original file name. Informational.
 
 The **data** is the picture file's bytes in base64 (the standard alphabet
@@ -1569,33 +1567,24 @@ lines mark the whole French passage, however long it is.
 
 ### 5.14 `.documentstyle`
 
-How wide the document's text is laid out, where it sits in a window wider
-than that, and the colors of what an editor draws over the text: the
-selection and the caret.
+How wide the document's text is laid out, where it sits in a window wider than that, its background color, and the colors an editor draws over the text (such as the selection and the caret).
 
 ```text
-.documentstyle Width=length|Auto, Align=Center|Left|Right,
+.documentstyle Width=length|Auto, Align=Center|Left|Right, BackColor=color,
     SelectionColor=color, SelectionTextColor=color,
     OutlineSelectionColor=color, InsertionLineColor=color, CaretColor=color
 ```
 
 - **Width** (length, greater than `0`, or `Auto`; default `Auto`): the greatest width of the text. A window narrower than that wins: the text is never scrolled sideways for it. `Auto` lets the text be as wide as the window. It is the width of the text itself: the margins of paragraphs are inside it, and whatever an application draws beside the text (line numbers, say) is outside it. An application may keep it within limits of its own.
-- **Align** (`Center`, `Left` or `Right`; default `Center`): where the
-  text sits when the window is wider than it: in the middle, or against one
-  side.
-- **SelectionColor** (a color, as `FontColor`, 4.1): what selected text is
-  shown on, under the text. Left out, the application's own.
-- **SelectionTextColor** (a color): what selected text is drawn in, its
-  underlines and strikethroughs too; pictures in it are shown as they are.
-  Left out, the text keeps its own colors.
-- **OutlineSelectionColor** (a color): what an outline of the document
-  shows its selected heading on. Left out, the application's own, as for
-  `SelectionColor`.
-- **InsertionLineColor** (a color): the color of the line that shows
-  where a heading dragged in an outline of the document would go. Left
-  out, the application's own.
-- **CaretColor** (a color): the color of the caret. Left out, the color
-  of the text it stands in, so that it shows on any page.
+- **Align** (`Center`, `Left` or `Right`; default `Center`): where the text sits when the window is wider than it: in the middle, or against one side.
+- **BackColor** (a color, as `FontColor`, 4.1): the background color of the document canvas (the page behind and around the paragraphs). Left out, the application's own background.
+- **SelectionColor** (a color): what selected text is shown on, under the text. Left out, the application's own.
+- **SelectionTextColor** (a color): what selected text is drawn in, its underlines and strikethroughs too; pictures in it are shown as they are. Left out, the text keeps its own colors.
+- **OutlineSelectionColor** (a color): what an outline view of the document shows its selected heading on. Left out, the application's own, as for `SelectionColor`.
+- **InsertionLineColor** (a color): the color of the line that shows where a heading dragged in an outline view of the document would go. Left out, the application's own.
+- **CaretColor** (a color): the color of the caret. Left out, the color of the text it stands in, so that it shows on any page.
+
+`OutlineSelectionColor` and `InsertionLineColor` are **application-specific keys** — an example of keys in a directive that only applications with an outline view act on, while applications that do not have that feature ignore their effect and SHOULD keep them when saving the file (3.1, 4.2).
 
 A `.documentstyle` sets two kinds of thing, and treats a key it leaves out
 differently for each. A key whose value cannot be used counts as left out.
