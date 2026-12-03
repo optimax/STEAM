@@ -353,3 +353,15 @@ Applied the user's decision (`1811b86`, Q1: (a)) to Section 4.2 of `Documents/st
 
 - **Checked:** Cross-references and examples (unchanged). No example changed.
 - **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
+
+
+## [DONE] Let Cell `.paragraph Align=...` Override `.table ColumnAlign`
+
+Applied the user's decision (`1811b86`, Q1: (a)) to Sections 4.3 and 5.9 of `Documents/steam-document-format.md`:
+
+- **4.3 and 5.9 (`ColumnAlign`):** Placed `.table ColumnAlign` between layer 2 (cell paragraph style) and layer 3 (`.paragraph`), so `ColumnAlign` overrides a cell's style alignment while an explicit `.paragraph Align=...` on a cell wins over `ColumnAlign`.
+
+**Done** (Gemini 4 Neon High, 2026-12-03):
+
+- **Checked:** Cross-references and examples (unchanged). No example changed.
+- **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).

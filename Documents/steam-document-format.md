@@ -744,9 +744,8 @@ least to the most specific; a later layer overrides an earlier one property
 by property:
 
 1. the application's defaults;
-2. the paragraph's style and the styles it is based on, oldest first
-   (5.10);
-3. the paragraph's `.paragraph` directives, with any `.border` directives laid over the paragraph's border (5.15); for a table cell, a column's `ColumnAlign` other than `None` replaces the paragraph's `Align` (5.9);
+2. the paragraph's style and the styles it is based on, oldest first (5.10); for a table cell, a column's `ColumnAlign` other than `None` overrides the style's `Align` (5.9);
+3. the paragraph's `.paragraph` directives (including an explicit `Align`, which overrides a table's `ColumnAlign`), with any `.border` directives laid over the paragraph's border (5.15);
 4. for a stretch of text that is a link, the character style named
    `Hyperlink` (5.6);
 5. the range's character style, `CharStyle`, and the styles it is based on;
@@ -1283,7 +1282,7 @@ whole table (*A table in a cell*, below).
 - **HeaderRows** (integer, `0` to Rows; default `1`): how many rows, from the top, are header rows. A value less than `0` is clamped to `0`, and one greater than `Rows` to `Rows`.
 - **TableStyle** (name): the table style (5.12). By default, the application's.
 - **HeaderCellStyle**, **CellStyle** (names): the paragraph style of a cell in a header row, and in a body row, when the cell has no `.style` of its own. By default, the default style (5.10), which `*` names.
-- **ColumnAlign** (list of `None`, `Left`, `Center`, `Right`, `Justify`): one per column, from the left. Entries beyond `Columns` are ignored, and an invalid entry is treated as `None`. A column aligned `None` (and a missing one) has no alignment of its own: the paragraphs in it keep their own `Align`. Any other alignment replaces the `Align` of the paragraphs in it.
+- **ColumnAlign** (list of `None`, `Left`, `Center`, `Right`, `Justify`): one per column, from the left. Entries beyond `Columns` are ignored, and an invalid entry is treated as `None`. A column aligned `None` (and a missing one) has no alignment of its own: the paragraphs in it keep their own `Align`. Any other alignment overrides the `Align` of the cells' paragraph styles, while an explicit `.paragraph Align=...` on a single cell wins over `ColumnAlign` (4.3).
 - **ColumnWidth** (list of lengths, shares, or `auto`): one per column. Entries beyond `Columns` are ignored. A fixed width is a length of at least `1` px; a smaller or negative length, `0*`, a negative share, or any other invalid entry is treated as `auto`. A share is a positive number and `*` (`2*`, `1.5*`): the columns that are not fixed share the width the fixed ones leave in proportion to their shares; `auto` (and a missing entry) is one share, `1*`. So `2* 1* 1*` makes the first column as wide as the other two together. If the fixed column widths add up to more than the table's width, they shrink proportionally to fit.
 - **Width** (a length, or a number followed directly by `%`): how wide the
   table is at most. A length is the most it takes (`Width=400`). A

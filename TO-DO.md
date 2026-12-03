@@ -9,16 +9,6 @@ Title: TO-DO
 >
 ---
 
-## Let Cell `.paragraph Align=...` Override `.table ColumnAlign`
-
-In Section 5.9, a non-`None` `ColumnAlign` "replaces the `Align` of the paragraphs in it", overriding even an explicit `.paragraph Align=...` on a single cell. That makes it impossible to center a single header cell or left-align one footnote cell in a right-aligned numeric column.
-
-Evaluate and ask the user whether to place `ColumnAlign` between layer 2 (cell style) and layer 3 (`.paragraph`) in Sections 4.3 and 5.9 so `ColumnAlign` acts as the column default while allowing per-cell overrides.
-
-**Q1: In a table with `ColumnAlign=Left Right Right`, if one cell has `.paragraph Align=Center` (for example a centered header or note), which should win? (a) The cell's explicit `.paragraph Align=Center` wins (`ColumnAlign` sits between layer 2 cell style and layer 3 `.paragraph` in 4.3). (b) Keep the current rule where `ColumnAlign` overrides even a cell's `.paragraph Align`. Recommended: (a), because column alignment is a default for the column while `.paragraph` is explicit per-cell direct formatting (note: MaxWrite's `OptimaxTools.RichText` would need a small tweak to check direct override vs. style alignment). Assumed until answered: (b) until approved.**
-
-A1: (a)
-
 ## Re-evaluate Broad `.attribute Type=...` Longhand
 
 Section 3.6 requires every reader to accept 16 directives—including `.table`, `.styledef`, `.include`, `.styles`, `.pagestyle`, and `.tableofcontents`—as `.attribute Type=<Name>`. All 16 are new in v2.0 (none existed in v1.0, Section 8.8) and writers never emit the longhand, yet supporting them adds parser complexity and edge cases (such as `.attribute Type=Input, Kind=TextArea` followed by `.value` lines).
