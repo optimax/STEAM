@@ -9,21 +9,6 @@ Title: TO-DO
 >
 ---
 
-## Harden `.include` and `.styles` Security and Version Checks
-
-Address two security and version-handling gaps for included files in `Documents/steam-document-format.md`:
-
-- **Path-traversal consent for `.include` and `.styles` (Section 7):** Section 7 recommends loading a linked picture "only from a local path, and only with the user's consent for a path outside the document's folder", but omits that path-traversal consent rule under *Included files*. Because readers MUST NOT require `.steam` extensions (section 2) or `.steamdoc` headers (5.1), an untrusted file containing `.include ../../secrets.txt` or an absolute local path will read arbitrary local text files directly into the document as paragraphs, which could then be exfiltrated on save or export. Add user-consent (or default refusal) guidance for `.include` and `.styles` paths outside the document's folder at least as strongly as for linked pictures.
-- **Higher major version in an included file (5.1, 5.18):** Because 5.18 ignores an included file's `.steamdoc`, opening a `v2.0` file that includes a `v3.0` file suppresses the higher-major-version warning before saving (5.1). Decide and document whether a reader should still check an included file's `.steamdoc` solely for that warning.
-
-**Q1: If an untrusted document includes a file outside its own folder (such as `.include ../../notes.txt` or `.styles C:/shared/house.styles.steam`), what should Section 7 recommend? (a) Require the user's consent before reading any `.include` or `.styles` outside the document's folder, matching linked pictures (still allowing a reader to refuse them altogether in untrusted files). (b) Require consent only for `.include`, and allow `.styles` outside the document's folder without asking (since shared stylesheets often live in a parent or central folder, and `.styles` reads no paragraphs). Recommended: (a) for both, because `.styles` can still probe local files or embed unexpected images/styles, and a user can easily approve a shared stylesheet folder. Assumed until answered: (a).**
-
-A1: (a)
-
-**Q2: If a `v2.0` document includes a file whose first line is `.steamdoc v3.0` (a higher major version), should the reader still warn the user before saving (5.1), even though 5.18 otherwise ignores the included file's `.steamdoc`? (a) Yes: check an included file's `.steamdoc` solely to trigger the higher-major-version warning if its content could be misread or written back on edit. (b) No: keep ignoring an included file's `.steamdoc` completely, since the included file itself is never written back unless the user edits its text. Recommended: (a), because editing an included v3.0 chapter and saving would silently expand misread v3.0 content into the v2.0 document. Assumed until answered: (a).**
-
-A2: (a)
-
 ## Clarify Table Directive Interactions and Edge Cases
 
 Resolve underspecified table rules in Section 5.9 (and related sections) of `Documents/steam-document-format.md`. Ask the user where behavior is a design choice (`AGENTS.md`, section 3).

@@ -260,3 +260,16 @@ Resolved the internal contradictions, Appendix A grammar mismatches, and editori
 - **Example changed:** Section 5.15's writer example changed `.border Side=LR, Thickness=1` to `.border Side=LR` (matching Appendix B and MaxWrite's `SteamWriter.BorderDirectives`); `MaxWrite.Tests` read the specification, so tests inspecting that example may change result.
 - **Checked:** All non-`steam` code-block lines are at most 75 characters (0 violations); all section cross-references resolve (0 broken); all 61 `Offset`/`Length` directives across `steam` examples checked against decoded text (0 unexpected out-of-range).
 - **Not run:** `MaxWrite.Tests` in `MarkdownTools` were not built or run (`implementation.md`, section 3).
+
+
+## [DONE] Harden `.include` and `.styles` Security and Version Checks
+
+Applied the user's decisions (`1811b86`, Q1: (a), Q2: (a)) to `Documents/steam-document-format.md`:
+
+- **Section 7 (*Included files*):** Added path-traversal consent guidance matching *Linked pictures*: a reader SHOULD read an included file or stylesheet only from a local path, only with the user's consent for a path outside the document's folder, SHOULD cap its size, and MAY refuse them altogether in untrusted files.
+- **5.1 and 5.18:** Readers still check an included file's `.steamdoc` solely for a higher major version, so they warn the user before saving when an included file has a higher major version than the reader implements.
+
+**Done** (Gemini 4 Neon High, 2026-12-03):
+
+- **Checked:** Cross-references and code blocks (unchanged). No example changed.
+- **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).

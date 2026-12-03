@@ -869,13 +869,7 @@ unknown (3.4). Version 1.0 is the original design, which had no
 
 - A writer writes the version of this specification that it implements:
   `.steamdoc v2.0`.
-- A reader accepts every file. A file with no `.steamdoc`, or with a lower
-  major number, is read by the rules of this specification, which read the
-  files of version 1.0 (section 8). A file with the same major number and a
-  higher minor number is read as it is: what the reader does not know, it
-  keeps. A file with a **higher major number** is read as well as it can
-  be, and the reader SHOULD warn the user, before saving it, that parts of
-  it may be lost or misread.
+- A reader accepts every file. A file with no `.steamdoc`, or with a lower major number, is read by the rules of this specification, which read the files of version 1.0 (section 8). A file with the same major number and a higher minor number is read as it is: what the reader does not know, it keeps. A file with a **higher major number** — or one that includes a file with a higher major number (5.18) — is read as well as it can be, and the reader SHOULD warn the user, before saving it, that parts of it may be lost or misread.
 - A writer that saves a file which declares the same major number and a
   higher minor number, and that keeps directives it does not understand,
   keeps the higher version in `.steamdoc`.
@@ -2030,7 +2024,7 @@ An `.include` that a cycle or a limit stops brings nothing in, and is kept
 as one that cannot be read is. A reader SHOULD tell the user that part of the
 document was not read, and why.
 
-**What describes the included file.** An included file brings its text and the definitions its text needs, never facts about the whole document. Its `.steamdoc` and `.producer` (5.1, 5.2), its `.title`, `.author`, `.organization`, `.keywords` and `.comment` (5.13), and its `.documentstyle` and `.pagestyle` (5.14, 5.21) describe that file: its version, the programs that wrote it, what it says about itself, and how it is laid out and printed on its own. A reader does not read them, and the file keeps them, since a writer never writes it. A file that includes a chapter with a title of its own does not take that title. A `.tableofcontents` in an included file is not read either (5.23): it belongs to that file when the file is opened on its own, and the file keeps it as it keeps the rest of its header and page style.
+**What describes the included file.** An included file brings its text and the definitions its text needs, never facts about the whole document. Its `.steamdoc` and `.producer` (5.1, 5.2), its `.title`, `.author`, `.organization`, `.keywords` and `.comment` (5.13), and its `.documentstyle` and `.pagestyle` (5.14, 5.21) describe that file: its version, the programs that wrote it, what it says about itself, and how it is laid out and printed on its own. A reader does not read them (except that it still checks an included file's `.steamdoc` for a higher major version, so it can warn the user before saving, 5.1), and the file keeps them, since a writer never writes it. A file that includes a chapter with a title of its own does not take that title. A `.tableofcontents` in an included file is not read either (5.23): it belongs to that file when the file is opened on its own, and the file keeps it as it keeps the rest of its header and page style.
 
 Its `.language` lines are the one exception, and are read as any
 `.language` is (5.13), with two differences, so that what the file says of
@@ -2604,16 +2598,7 @@ untrusted.
   user) or reveal a file. A reader SHOULD load a linked picture only from a
   local path, and only with the user's consent for a path outside the
   document's folder.
-- **Included files** (`.include`, `.styles`) name a file as a linked
-  picture does, with the same risks. A reader SHOULD read one only from a
-  local path, SHOULD cap its size, and MAY refuse them altogether in a file
-  it does not trust (it keeps them, 3.4). A file that includes itself,
-  directly or not, would be read without end; a reader tracks the chain of
-  files it is reading and stops at a cycle as soon as it sees one (5.18).
-  A file can also include another many times, and each of those another
-  many times: such a tree has no cycle, and can still grow to millions of
-  copies, so a reader also counts what it brings in, read again or not
-  (5.18).
+- **Included files** (`.include`, `.styles`) name a file as a linked picture does, with the same risks — and greater ones, because a reader accepts any plain-text file regardless of extension or `.steamdoc` header, so an untrusted `.include` can pull an arbitrary local file into the document's paragraphs. A reader SHOULD read an included file or stylesheet only from a local path, only with the user's consent for a path outside the document's folder, SHOULD cap its size, and MAY refuse them altogether in a file it does not trust (it keeps them, 3.4). A file that includes itself, directly or not, would be read without end; a reader tracks the chain of files it is reading and stops at a cycle as soon as it sees one (5.18). A file can also include another many times, and each of those another many times: such a tree has no cycle, and can still grow to millions of copies, so a reader also counts what it brings in, read again or not (5.18).
 - **Link targets** are opaque text. A reader MUST NOT act on a target
   without the user's action, and the application, not the file, decides
   what a target means. In particular it MUST NOT run programs or commands
