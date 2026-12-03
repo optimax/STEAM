@@ -365,3 +365,16 @@ Applied the user's decision (`1811b86`, Q1: (a)) to Sections 4.3 and 5.9 of `Doc
 
 - **Checked:** Cross-references and examples (unchanged). No example changed.
 - **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
+
+
+## [DONE] Re-evaluate Broad `.attribute Type=...` Longhand
+
+Applied the user's decision (`1811b86`, Q1: (c)) to `Documents/steam-document-format.md`:
+
+- **Section 3.6 removed:** Dropped Section 3.6 (*The longhand of a directive*) entirely so every directive has its single canonical name (retaining `.object Type=...` shorthands in 5.7). No other section numbers changed and no other section referenced 3.6.
+
+**Done** (Gemini 4 Neon High, 2026-12-03):
+
+- **Example removed:** Section 3.6's 2-line `steam` example (`.attribute Type=Border...` / `.border...`) was removed with the section. `MaxWrite.Tests` read the specification, so tests inspecting all examples may change result.
+- **Checked:** Searched `Documents/steam-document-format.md` and `README.md` for `3.6` and `longhand` (0 remaining references).
+- **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).

@@ -9,16 +9,6 @@ Title: TO-DO
 >
 ---
 
-## Re-evaluate Broad `.attribute Type=...` Longhand
-
-Section 3.6 requires every reader to accept 16 directives—including `.table`, `.styledef`, `.include`, `.styles`, `.pagestyle`, and `.tableofcontents`—as `.attribute Type=<Name>`. All 16 are new in v2.0 (none existed in v1.0, Section 8.8) and writers never emit the longhand, yet supporting them adds parser complexity and edge cases (such as `.attribute Type=Input, Kind=TextArea` followed by `.value` lines).
-
-Evaluate and ask the user whether Section 3.6 should keep all 16 longhand forms, limit them to legacy or paragraph-level directives, or drop non-inline longhand forms before version 2.0 is finalized.
-
-**Q1: Writers never emit `.attribute Type=Table`, `.attribute Type=StyleDef`, or `.attribute Type=Include`, and version 1.0 had none of those 16 directives. What should Section 3.6 require of readers in version 2.0? (a) Keep all 16 longhand forms as written (MaxWrite already implements them). (b) Limit `.attribute Type=...` to paragraph-level directives (or remove it for structural/file-level directives like `.table`, `.include`, `.styles`, `.tableofcontents`, `.styledef`, `.charstyledef`, `.tablestyledef`, `.documentstyle`, `.pagestyle`). (c) Drop Section 3.6 entirely so every directive has one canonical form (except `.object Type=...` shorthands in 5.7). Recommended: (b) or (c) for a cleaner v2.0 specification if no existing files rely on `.attribute Type=...`; (a) if existing files or tests already depend on it. Assumed until answered: (a) until approved.**
-
-A1: (c)
-
 ## Add Bidirectional Text Support (`Direction`)
 
 STEAM supports full Unicode and BCP 47 language tags (4.1, 5.6, 5.13), yet provides no paragraph or document text-direction property, leaving right-to-left scripts (Arabic, Hebrew, Persian) unrepresentable.
