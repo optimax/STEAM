@@ -288,3 +288,18 @@ Applied the user's decisions (Q1–Q4: all (a)) to Sections 5.9 and 5.13 of `Doc
 
 - **Checked:** Cross-references and code blocks (unchanged). No example changed.
 - **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
+
+
+## [DONE] Clarify Syntax, Property, Object, Heading, and Page-Style Edge Cases
+
+Applied the user's decisions (`1811b86`, Q1–Q6: all (a) / as assumed) across `Documents/steam-document-format.md`:
+
+- **Syntax and parsing (2.1, 3.1, 3.2, 3.3, 5.2, 5.13, 6):** Forbade `U+0000` in writers (readers MAY drop or replace with `U+FFFD`); specified empty/whitespace required keys as missing, empty `.language` ignored, and empty `.title`/`.author`/`.organization`/`.keywords`/`.comment` as empty text; ignored trailing/empty commas; clarified v1.0 quoted `"Key=Value"` (no second unquoting) and Section 6 malformed-quote rewind; specified case-insensitive length units, `+1`/`.5`/`1.` numbers, zone-less timestamps as UTC, UTC instant comparison for `.producer`, and that trailing unknown / `.language` directives at EOF do not create an empty paragraph.
+- **Properties and styles (3.2, 4.1, 4.2, 5.7, 5.10, 5.12, 5.14, 5.15, 5.17, 5.22):** Added numeric bounds (`> 0` / `>= 0`) and ignored negative `OutlineLevel`; clarified `TextHeight` (`FontSize × TextHeight` on the paragraph's own font size), `AllCaps` winning over `SmallCaps`, `ListKind=Number` counting consecutive `ListKind=Number` paragraphs of the same style, and `Bullet` counting Unicode code points; referenced CSS Color Module Level 4 (148 named colors) and `#AARRGGBB` alpha-first order; documented `Hyperlink` and `TOC`..`TOC 6` under 5.10's write-if-modified exception; clarified `.border` `Thickness=0` writer emission in 5.15.
+- **Objects, anchors, headings, and TOC (3.3, 5.6, 5.7, 5.16, 5.22, 5.23, 6):** Specified two-pass `.object` binding with leftmost tie-break; `.object Type=Image` with neither `ID` nor `Source` renders as a broken-image placeholder; `.value` attaches directly after `.input` or `.object Type=Input, Kind=TextArea` with no intervening definitions; zero-length `.anchor` at `Offset == paragraph.Length` is valid; named exact Unicode categories (`L`, `M`, `N`, `Pc`, `U+002D`, `White_Space`) in 5.6; omitted `Hidden=True` headings from `.tableofcontents`; clarified `.tableofcontents` counts styles from the shallowest heading actually listed and is valid at the start or end of a document.
+- **`.language` header and `.pagestyle` (5.13, 5.19, 5.21, 5.22):** Clarified `.language` anywhere before the first paragraph and `.language *` in the header; split headers/footers on at most two `|` characters (keeping `C|D` in the right part); documented `{{Date}}`/`{{Time}}`/empty fields, spaces/tabs inside braces, and no escape for literal `{{Bar}}`/`{{Page}}`; required at least one valid key for `.pagestyle` to override a stylesheet's `.pagestyle`, and added the `.styles` + `.pagestyle` writer rule.
+
+**Done** (Gemini 4 Neon High, 2026-12-03):
+
+- **Checked:** Cross-references and code blocks (unchanged). No example changed.
+- **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
