@@ -566,3 +566,13 @@ Applied the user's decision (`9db5aa4`, as recommended) to Sections 5.8 and 7 of
 
 - **Checked:** Cross-references and examples (unchanged). No example changed.
 - **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
+
+
+## [DONE] Proposal: Add `OmitFromTOC` paragraph property (Sections 4.2 and 5.23)
+
+Applied the user's decision (`9db5aa4`, as recommended) to Sections 4.2, 5.6, and 5.23 of `Documents/steam-document-format.md`: added `OmitFromTOC` (boolean; default `False`) as a paragraph property so a heading can be omitted from `.tableofcontents` while keeping its outline level, appearance, and `#heading-name` link target.
+
+**Done** (Gemini 4 Neon High, 2026-12-17):
+
+- **Checked:** Cross-references and examples (unchanged). No example changed.
+- **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).

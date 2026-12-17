@@ -9,22 +9,6 @@ Title: TO-DO
 >
 ---
 
-## Proposal: Add `OmitFromTOC` paragraph property (Sections 4.2 and 5.23)
-
-Currently, if a document has a styled heading (such as a cover title, preface, or appendix label) that should stay a heading for styling, outline navigation, and `#heading-name` links, the only way to exclude it from `.tableofcontents` is `.paragraph OutlineLevel=0` (which removes it from the outline and strips its heading name) or placing it immediately before `.tableofcontents`.
-
-What is being decided: whether to add an optional `OmitFromTOC` boolean property on `.styledef` and `.paragraph`.
-
-**Should version 2.0 add `OmitFromTOC` (boolean; default `False`) to Section 4.2 so a heading can stay in the outline and keep its `#heading-name` link target while being omitted from `.tableofcontents`?**
-
-Choices:
-- Add `OmitFromTOC` (boolean, default `False`) to Section 4.2 and reference it in Section 5.23.
-- Leave it out of version 2.0 (keep `.tableofcontents` filtering based solely on `From`/`To`, `Hidden`, and the heading directly before `.tableofcontents`).
-
-Recommendation: Add `OmitFromTOC` if editor apps plan to support excluding specific headings from TOCs (it is a single optional boolean property); otherwise defer to version 2.1. Until answered, leave it out.
-
-A: Add, as recommended.
-
 ## Proposal: Optional form-field usability keys on `.input` (`ReadOnly`, `Placeholder`, `Required`) (Section 5.22)
 
 Section 5.22 defines `.input` (`Text`, `TextArea`, `CheckBox`, `Choice`) with `Name`, `Value`, `Width`, `Height`, `VerticalAlign`, `Lines`, `Choices`, and `ToolTip`, but has no way to mark a filled form field as locked (`ReadOnly`), show empty-box hint text (`Placeholder`), or mark a field as mandatory (`Required`).
