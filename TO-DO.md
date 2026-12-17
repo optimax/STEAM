@@ -39,6 +39,8 @@ Choices:
 
 Recommendation: Paired inline reference + `.footnotedef` ... `.end Footnote` body block, because rich formatting (italics for citations, hyperlinks) is essential for real-world footnotes and endnotes. Until answered, do not write the spec text yet.
 
+A1: Paired, as recommended.
+
 **2. Should footnotes and endnotes share one directive pair with a `Kind` key, or have separate directive names?**
 
 Choices:
@@ -47,6 +49,8 @@ Choices:
 
 Recommendation: Single directive pair with `Kind=Footnote|Endnote`, because footnotes and endnotes have identical structure and differ only in placement (bottom of page vs. end of document) and numbering sequence — keeping the directive vocabulary smaller. Until answered, do not write the spec text yet.
 
+A2: Single directive pair, as recommended.
+
 **3. What numbering controls and built-in styles should footnotes and endnotes have?**
 
 Choices:
@@ -54,5 +58,10 @@ Choices:
 - Automatic numbering (`1, 2, 3` for footnotes, `i, ii, iii` for endnotes), `Mark=text`, and the four built-in styles only, without adding numbering-format or per-page restart keys to `.pagestyle`.
 
 Recommendation: Include the `.pagestyle` numbering keys (`FootnoteFormat`, `EndnoteFormat`, `FootnoteRestart`), `Mark=text`, and the four built-in styles so documents can express per-page footnote restarting and custom numbering formats cleanly. Until answered, do not write the spec text yet.
+
+A3: Include the `.pagestyle` numbering keys etc. as recommened.
+
+NOTE: In general, when formulating questions, give the options distinct labels, for example, lowercase characters (a), (b), (c), … in parenteheses, so that the anmswer could just be the option label.
+
 
 # END-OF-TO-DO
