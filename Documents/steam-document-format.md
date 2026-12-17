@@ -2439,7 +2439,8 @@ inert           = *uchar
 positional      = quoted *WSP / *uchar
                   ; .steamdoc, .style and .end only: trimmed, and
                   ; quoted only if its closing quote ends the line (3.1)
-keyed           = parameter *( "," parameter )
+keyed           = [ parameter ] *( "," [ parameter ] )
+                  ; trailing commas and empty slots are ignored (3.1)
 parameter       = *WSP ( key *WSP "=" *WSP value / quoted / keyless ) *WSP
                   ; a quoted string with no key is Key=Value (3.1);
                   ; with no "=", like keyless, it is the Source of 5.18
@@ -2463,10 +2464,12 @@ end-line        = "." "end" separator end-name *WSP
 end-name        = "image" / DQUOTE "image" DQUOTE / "'" "image" "'"
                   ; positional value naming the block, any case (3.1)
 value-lines     = 1*( EOL "." "value" [ inert-sep inert ] )
-                  ; directly after an .input of kind TextArea (5.22)
+                  ; directly after .input Kind=TextArea or
+                  ; .object Type=Input, Kind=TextArea (5.22)
 
 uchar           = %x00-09 / %x0B-0C / %x0E-D7FF / %xE000-10FFFF
-                  ; any character but LF and CR
+                  ; any character but LF and CR; writers MUST NOT write
+                  ; U+0000 (%x00), which readers may drop or replace (2.1)
 not-period      = %x00-09 / %x0B-0C / %x0E-2D / %x2F-D7FF / %xE000-10FFFF
                   ; not "."
 bare-char       = %x00-09 / %x0B-0C / %x0E-2B / %x2D-D7FF / %xE000-10FFFF

@@ -9,14 +9,6 @@ Title: TO-DO
 >
 ---
 
-## Sync Appendix A grammar with Sections 2.1, 3.1, and 5.22
-
-Update Appendix A in `Documents/steam-document-format.md` so the ABNF matches the normative text:
-
-- **Trailing commas and empty parameter slots (line 2439):** Section 3.1 (line 401) explicitly allows trailing commas and empty comma-separated slots in keyed parameters (such as `.attribute Offset=0, Length=5,` or `,,`), but Appendix A still has `keyed = parameter *( "," parameter )` where `parameter` cannot be empty. Change `keyed` to `[ parameter ] *( "," [ parameter ] )` with a comment referencing Section 3.1.
-- **`U+0000` in character classes (lines 2465–2477):** Section 2.1 (line 97) forbids `U+0000` in writers (and lets readers drop it or replace it with `U+FFFD`), while `uchar` and the rules derived from it (`not-period`, `bare-char`, `keyless-char`, `dq-char`, `sq-char`) start at `%x00-09` with no mention of `U+0000`. Note in the `uchar` comment (or exclude `%x00` for canonical output with a reader note) that writers MUST NOT write `U+0000` (2.1).
-- **`.value` lines after `.object Type=Input, Kind=TextArea` (line 2463):** Section 5.22 (line 2174) states that `.value` lines may follow either `.input` of kind `TextArea` or `.object Type=Input, Kind=TextArea`. Update the `value-lines` comment in Appendix A to mention both.
-
 ## Fix missing `Offset` in Section 5.7 CheckBox equivalence examples
 
 In `Documents/steam-document-format.md`, Section 5.7 (line 1062) marks `Offset` as `(integer, required)` on `.object`, and Sections 3.1 (line 403) and 6 specify that a directive missing a required key is ignored and kept as unknown. Yet Section 5.7 (lines 1137–1138) writes `.object Type=CheckBox, Name=Agree, Checked=True` and `.object Type=CheckBox, Name=Agree` without `Offset`, treating them as equivalent to `.input Kind=CheckBox` (whose `Offset` defaults to `0`). Add `Offset=0, ` to both `.object` examples in lines 1137–1138 so they are valid `.object` directives.

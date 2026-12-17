@@ -447,3 +447,17 @@ Fixed four stale or contradictory passages in `Documents/steam-document-format.m
 - **Examples changed/added:** Section 3.3 changed `.style Normal` to `.style *`; Section 4.2 added an 8-line nested-list example. `MaxWrite.Tests` read the specification, so tests inspecting those examples may change result.
 - **Checked:** Code-block line lengths (<= 75 characters) and cross-references.
 - **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
+
+
+## [DONE] Sync Appendix A grammar with Sections 2.1, 3.1, and 5.22
+
+Updated Appendix A in `Documents/steam-document-format.md` to match the normative text:
+
+- **`keyed`:** Changed to `[ parameter ] *( "," [ parameter ] )` with a comment noting trailing commas and empty slots are ignored (3.1).
+- **`value-lines`:** Updated comment to cover both `.input Kind=TextArea` and `.object Type=Input, Kind=TextArea` (5.22).
+- **`uchar`:** Added a comment noting that writers MUST NOT write `U+0000` (`%x00`), which readers may drop or replace (2.1).
+
+**Done** (Gemini 4 Neon High, 2026-12-17):
+
+- **Checked:** Appendix A ABNF lines (all <= 75 characters) and cross-references. No example changed.
+- **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
