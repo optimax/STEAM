@@ -9,45 +9,6 @@ Title: TO-DO
 >
 ---
 
-## Clarify list-counter edge cases: `Bullet` at same level, tables, and table cells
-
-Two edge cases in the list-counter rules of Section 4.2 (line 647) and Section 5.9 need a decision:
-
-First, suppose a document has a level-0 numbered item (`1.`), followed by a level-0 bullet item, followed by another level-0 numbered item:
-
-```steam
-.style List Number
-First item
-.style List Bullet
-A bullet at the same level
-.style List Number
-Should this be 1. or 2.?
-```
-
-Right now Section 4.2 says a `Bullet` paragraph at level `L` clears counters at levels `> L` (unlike a `None` paragraph at level `L`, which clears `>= L`), which would leave level `0`'s counter alive so the third paragraph becomes `2.`. Also, when a nested `Bullet` list at level `1` appears between two `List Number` items at level `0`, the wording "when the same style continues at level `L`" should state whether each level `L` remembers its own owning style independently of deeper nested items.
-
-Second, Section 4.2 and Section 5.9 do not say what happens when a `.table` or `.tableofcontents` stands between two numbered items, or when numbered list paragraphs appear inside table cells.
-
-**1. Should a `Bullet` paragraph at level `L` clear list counters at levels `>= L` (keeping only shallower levels `< L`), and should each level `L` track its own owning style independently so nested items at deeper levels do not reset level `L`?**
-
-Choices:
-- Clear `>= L` on `Bullet` and track the owning style per level `L`: a level-0 bullet restarts a subsequent level-0 numbered list at `1.`, while a nested level-1 bullet inside a level-0 numbered item lets the level-0 list continue at `2.`.
-- Keep `> L` on `Bullet`: a level-0 bullet leaves the level-0 numbered counter active.
-
-Recommendation: Clear `>= L` on `Bullet` and track the owning style per level `L`, because `> L` looks like a typo next to `None` clearing `>= L`, and sibling bullets at the same level should end a numbered run. Until answered, assume clearing `>= L` and per-level style tracking.
-
-A1: Clear, as recommended.
-
-**2. How should `.table`, `.tableofcontents`, and table cells affect numbered list counters?**
-
-Choices:
-- Reset all document list counters at a top-level `.table` or `.tableofcontents`, and scope list counters independently inside each table cell (matching how Section 5.9 scopes `.style` and `.language`); an author who wants numbering to resume after a table uses `ListStart`.
-- Leave outer list counters untouched across a top-level `.table` (still scoping each cell's own counters to that cell), so a table can sit between two items of a numbered list without needing `ListStart`.
-
-Recommendation: Reset outer counters at a top-level `.table` or `.tableofcontents` and scope counters per table cell, because `.table` has no `ListLevel` to distinguish a table inside a list item from a table that ends a list, and `ListStart` already handles explicit continuation. Until answered, assume resetting at top-level `.table`/`.tableofcontents` and scoping per cell.
-
-A2: Reset outer counters at a top-level, as recommended.
-
 ## Clarify `.pagestyle` edge cases: `{{Pages}}`, `DifferentEvenPages` with `FirstPageNumber`, and `Margin` vs. headers/footers
 
 Three details of the new `FirstPageNumber` and `Margin` keys in Section 5.21 (`.pagestyle`, lines 2070, 2081–2086) are currently unspecified. Suppose a 5-page chapter sets `FirstPageNumber=10`, so its pages are numbered `10, 11, 12, 13, 14`, and sets `Margin=1in` with a `Header` and `Footer`.

@@ -485,3 +485,16 @@ Applied all cross-reference and edge-case clarifications to `Documents/steam-doc
 
 - **Checked:** Cross-references and code blocks (unchanged). No example changed.
 - **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
+
+
+## [DONE] Clarify list-counter edge cases: `Bullet` at same level, tables, and table cells
+
+Applied the user's decisions (`9db5aa4`, A1: clear `>= L` on `Bullet` with per-level owning-style tracking; A2: reset outer counters at top-level `.table` or `.tableofcontents` and scope counters per table cell) to Sections 4.2, 5.9, and 5.23 of `Documents/steam-document-format.md`:
+
+- **Section 4.2 (`ListKind`):** Each `ListLevel` (`0` to `8`) tracks its own active counter and owning style independently; a `Bullet` paragraph at level `L` clears levels `>= L` while keeping `< L`; a top-level `.table` or `.tableofcontents` clears all document list counters; each table cell scopes its own counters independently.
+- **Sections 5.9 and 5.23:** Cross-referenced list-counter clearing on top-level `.table` and `.tableofcontents` and independent per-cell list-counter scope.
+
+**Done** (Gemini 4 Neon High, 2026-12-17):
+
+- **Checked:** Cross-references and examples (unchanged). No example changed.
+- **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
