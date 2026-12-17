@@ -9,24 +9,6 @@ Title: TO-DO
 >
 ---
 
-## Clarify `.note`, `.cell`, `FontStyle=`, and `LineSpacing` interactions
-
-Fill small cross-reference and edge-case gaps introduced by the 2026-12-03 additions in `Documents/steam-document-format.md`:
-
-- **`.note` cross-references (Sections 3.3, 5.9, 5.18, 5.23):**
-  - Section 5.18 (*What describes the included file*, line 1827): Explicitly note that `.note` lines in an `.include` file stay in place if the included text is expanded into the document, matching Section 5.13 (line 1523).
-  - Section 5.9 (line 1256): Clarify that `.note` (and unknown directives) may stand between cells of a table without counting as cells or interrupting pending cell directives.
-  - Section 5.23 (line 2230): Clarify that non-paragraph lines (definitions, `.note`, unknown directives) between a heading and `.tableofcontents` do not prevent that heading from being "the paragraph before it" (the table's own title).
-  - Section 3.3 (line 507): Explicitly list `.note` alongside trailing definitions, document directives, and unknown directives as not creating a final empty paragraph at the end of a file (matching Section 5.13).
-- **`.cell` edge cases (Sections 5.9, 5.12, 6):**
-  - Section 5.9 (line 1254): Include `.cell` in the list of directives that may precede a cell, and clarify directives before a top-level `.table` vs. a nested `.table`: `.cell` before a top-level `.table` is outside any table and kept as unknown (line 1292), whereas `.cell` before a nested `.table` applies to the *outer* table's cell holding that nested table (line 1287) — in contrast to paragraph directives before a nested `.table`, which apply to the first cell *inside* the nested table.
-  - Section 5.9 (line 1258): Note that plain-text extraction (2.7) emits an empty line for every covered cell (since writers write covered cells as empty lines).
-  - Sections 5.9 and 6 (line 2288): Clarify that a `.cell` standing at the very end of a file inside an incomplete table applies to that implicit empty cell if uncovered, or is ignored and kept as unknown if covered.
-  - Section 5.12 (`StripeColor`, line 1490): Clarify that a merged body cell with `RowSpan > 1` takes the striping of its origin row rather than striping only part of the merged cell.
-  - Section 5.12 (`HeaderRowLineThickness`, line 1488): Clarify that it applies only when a table has both header rows and body rows (`0 < HeaderRows < Rows`).
-- **`FontStyle=` vs. `Inherit` wording (Section 4.1, line 578):** Section 4.1 currently says an empty `FontStyle=` leaves all four flags "unset (inherited)". In a `.styledef` or `.charstyledef` laid over an application style (5.10, 5.11), "inherited" could be confused with `Inherit` (3.2). Clarify that `FontStyle=` leaves all four unset — the same as omitting `FontStyle` — so in an overlaid style definition the application's values stay unless `Bold=Inherit`, `Italic=Inherit`, `Underline=Inherit`, or `Strikethrough=Inherit` are written explicitly.
-- **Proportional `LineSpacing` with `TextHeight` (Section 4.2, lines 633–634):** Clarify that a percentage `LineSpacing` (such as `150%`) multiplies the line height after `TextHeight` is applied to the paragraph's `FontSize` (that is, based on `FontSize × TextHeight`), rather than before.
-
 ## Clarify list-counter edge cases: `Bullet` at same level, tables, and table cells
 
 Two edge cases in the list-counter rules of Section 4.2 (line 647) and Section 5.9 need a decision:

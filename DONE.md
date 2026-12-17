@@ -471,3 +471,17 @@ Added `Offset=0, ` to both inline `.object Type=CheckBox` equivalence examples i
 
 - **Checked:** Prose and cross-references (no fenced code-block example changed).
 - **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
+
+
+## [DONE] Clarify `.note`, `.cell`, `FontStyle=`, and `LineSpacing` interactions
+
+Applied all cross-reference and edge-case clarifications to `Documents/steam-document-format.md`:
+
+- **`.note` cross-references (3.3, 5.9, 5.18, 5.23):** Added explicit `.note` handling at EOF (3.3), between table cells alongside unknown directives (5.9), when expanded from an `.include` file (5.18), and between a heading and `.tableofcontents` (5.23).
+- **`.cell` edge cases (5.9, 5.12, 6):** Listed `.cell` among cell-preceding directives, contrasted `.cell` before a top-level `.table` vs. a nested `.table`, noted empty lines for covered cells in plain-text extraction, clarified trailing `.cell` at EOF in an incomplete table, specified origin-row `StripeColor` for `RowSpan > 1` cells, and restricted `HeaderRowLineThickness` to `0 < HeaderRows < Rows`.
+- **`FontStyle=` and `LineSpacing` (4.1, 4.2):** Clarified that `FontStyle=` leaves all four flags unset like omitting `FontStyle` (not `Inherit` in overlaid definitions), and that proportional `LineSpacing` multiplies line height after `TextHeight` is applied.
+
+**Done** (Gemini 4 Neon High, 2026-12-17):
+
+- **Checked:** Cross-references and code blocks (unchanged). No example changed.
+- **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
