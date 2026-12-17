@@ -48,7 +48,7 @@ Fill small cross-reference and edge-case gaps introduced by the 2026-12-03 addit
 - **`FontStyle=` vs. `Inherit` wording (Section 4.1, line 578):** Section 4.1 currently says an empty `FontStyle=` leaves all four flags "unset (inherited)". In a `.styledef` or `.charstyledef` laid over an application style (5.10, 5.11), "inherited" could be confused with `Inherit` (3.2). Clarify that `FontStyle=` leaves all four unset — the same as omitting `FontStyle` — so in an overlaid style definition the application's values stay unless `Bold=Inherit`, `Italic=Inherit`, `Underline=Inherit`, or `Strikethrough=Inherit` are written explicitly.
 - **Proportional `LineSpacing` with `TextHeight` (Section 4.2, lines 633–634):** Clarify that a percentage `LineSpacing` (such as `150%`) multiplies the line height after `TextHeight` is applied to the paragraph's `FontSize` (that is, based on `FontSize × TextHeight`), rather than before.
 
-## [QUESTION] Clarify list-counter edge cases: `Bullet` at same level, tables, and table cells
+## Clarify list-counter edge cases: `Bullet` at same level, tables, and table cells
 
 Two edge cases in the list-counter rules of Section 4.2 (line 647) and Section 5.9 need a decision:
 
@@ -75,6 +75,8 @@ Choices:
 
 Recommendation: Clear `>= L` on `Bullet` and track the owning style per level `L`, because `> L` looks like a typo next to `None` clearing `>= L`, and sibling bullets at the same level should end a numbered run. Until answered, assume clearing `>= L` and per-level style tracking.
 
+A1: Clear, as recommended.
+
 **2. How should `.table`, `.tableofcontents`, and table cells affect numbered list counters?**
 
 Choices:
@@ -83,7 +85,9 @@ Choices:
 
 Recommendation: Reset outer counters at a top-level `.table` or `.tableofcontents` and scope counters per table cell, because `.table` has no `ListLevel` to distinguish a table inside a list item from a table that ends a list, and `ListStart` already handles explicit continuation. Until answered, assume resetting at top-level `.table`/`.tableofcontents` and scoping per cell.
 
-## [QUESTION] Clarify `.pagestyle` edge cases: `{{Pages}}`, `DifferentEvenPages` with `FirstPageNumber`, and `Margin` vs. headers/footers
+A2: Reset outer counters at a top-level, as recommended.
+
+## Clarify `.pagestyle` edge cases: `{{Pages}}`, `DifferentEvenPages` with `FirstPageNumber`, and `Margin` vs. headers/footers
 
 Three details of the new `FirstPageNumber` and `Margin` keys in Section 5.21 (`.pagestyle`, lines 2070, 2081–2086) are currently unspecified. Suppose a 5-page chapter sets `FirstPageNumber=10`, so its pages are numbered `10, 11, 12, 13, 14`, and sets `Margin=1in` with a `Header` and `Footer`.
 
@@ -95,6 +99,8 @@ Choices:
 
 Recommendation: Total number of printed pages (`5`), because the spec already describes `{{Pages}}` as "how many there are" and matches Word and LibreOffice; documents that start numbering mid-book normally print `{{Page}}` alone rather than `of {{Pages}}`. Until answered, assume total printed page count.
 
+A1: Total number of printed pages (`5`). Add another field, `LastPageNum`, that displays the last page's number (`FirstPageNumber + pageCount - 1`).
+
 **2. When `DifferentEvenPages=True` and `FirstPageNumber` is even (for example `FirstPageNumber=2`), is the first printed page treated as even or odd?**
 
 Choices:
@@ -102,6 +108,8 @@ Choices:
 - By physical 1-based page position: the first printed page is always odd regardless of `FirstPageNumber`.
 
 Recommendation: By displayed page number, because the primary purpose of setting `FirstPageNumber=2` with `DifferentEvenPages=True` is to start a chapter on an even (left-hand) page with its even-page running header. Until answered, assume parity follows the displayed page number.
+
+A2: As recommended.
 
 **3. Where do headers and footers print relative to the page `Margin`?**
 
@@ -111,7 +119,9 @@ Choices:
 
 Recommendation: Inside the top and bottom `Margin` area, because that matches every major word processor and ensures `Margin=1in` keeps body text 1 inch from the paper edges whether or not headers are enabled. Until answered, assume headers and footers sit inside the top and bottom margins.
 
-## [QUESTION] Make `.documentstyle` consistent with `.pagestyle` when overriding a stylesheet
+A3: As recommended.
+
+## Make `.documentstyle` consistent with `.pagestyle` when overriding a stylesheet
 
 Section 5.19 (line 1977) now states that a document's `.pagestyle` sets aside a stylesheet's `.pagestyle` only when it carries **at least one valid key** (so a corrupt line like `.pagestyle Orientation=Diagonal` does not wipe out the stylesheet's page style). For `.documentstyle`, however, Section 5.19 still says any `.documentstyle` in the document's file sets aside every stylesheet's `.documentstyle`, even if it has zero valid keys (such as bare `.documentstyle` or `.documentstyle Width=bad`).
 
@@ -125,7 +135,9 @@ Choices:
 
 Recommendation: Require at least one valid key so `.documentstyle` and `.pagestyle` follow the exact same override rule; if a document wants to override a stylesheet's fixed width it can already write `.documentstyle Width=Auto`. Until answered, assume requiring at least one valid key.
 
-## [QUESTION] Proposal: Add `VerticalAlign` and `BackColor` to `.cell` (Section 5.9)
+A: As recommended.
+
+## Proposal: Add `VerticalAlign` and `BackColor` to `.cell` (Section 5.9)
 
 Now that `.cell` exists for merged cells (`ColSpan`, `RowSpan`), tall merged cells immediately expose two formatting gaps:
 
@@ -148,7 +160,9 @@ Choices:
 
 Recommendation: Add both `VerticalAlign` and `BackColor` to `.cell`, because `.cell` is already a new v2.0 directive and both keys are essential for real-world tables with `RowSpan > 1`. Until answered, leave `.cell` with `ColSpan` and `RowSpan` only.
 
-## [QUESTION] Proposal: Specify multi-page table pagination (`RepeatHeaderRows` and row splitting)
+A: Add both.
+
+## Proposal: Specify multi-page table pagination (`RepeatHeaderRows` and row splitting)
 
 Section 5.9 (line 1295) already cites "repeating headers when printing" as the reason `RowSpan` cannot cross from header rows into body rows, yet neither `.table` (5.9) nor `.tablestyledef` (5.12) specifies whether header rows repeat across page breaks when printed, or whether individual table rows may split across a page break.
 
@@ -163,7 +177,9 @@ Choices:
 
 Recommendation: Add `RepeatHeaderRows` (boolean, default `True`) on `.table` and document that applications SHOULD avoid splitting a row across a page break unless it exceeds the page height — this directly completes the printing model already referenced in Section 5.9 with just one optional key. Until answered, make no change.
 
-## [QUESTION] Proposal: Add tab stops (`TabStops`) to paragraph styles and `.paragraph` (Section 4.2)
+A: Add, as recommended.
+
+## Proposal: Add tab stops (`TabStops`) to paragraph styles and `.paragraph` (Section 4.2)
 
 Section 2.5.3 preserves literal tab characters in text lines, and STEAM aims to hold everything a word processor keeps, but there is currently no `TabStops` property on `.styledef` or `.paragraph`. Without tab stops, common word-processor layouts that rely on tabs (resumes, invoices, right-aligned numbers, dot leaders in tables of contents) cannot round-trip.
 
@@ -185,7 +201,9 @@ Choices:
 
 Recommendation: Defer `TabStops` to version 2.1 unless an editor needs it for v2.0 right now, because it is cleanly additive as a minor-version property while keeping v2.0 implementation scope focused. Until answered, omit `TabStops`.
 
-## [QUESTION] Proposal: Add `svg` as a recognized `.image` type (Sections 5.8 and 7)
+A: Defer as recommended.
+
+## Proposal: Add `svg` as a recognized `.image` type (Sections 5.8 and 7)
 
 Section 5.8 (line 1173) recognizes six raster formats (`png`, `jpeg`, `gif`, `bmp`, `tiff`, `webp`) and no vector format. Technical documents, diagrams, and crisp icons increasingly rely on SVG (either base64-encoded inside `.image Type=svg` or linked via `Source=diagram.svg`).
 
@@ -199,7 +217,9 @@ Choices:
 
 Recommendation: Add `svg` now with the explicit Section 7 security requirement, because documenting static-only rendering upfront prevents insecure implementations once SVG images appear in STEAM files. Until answered, keep the current six raster types.
 
-## [QUESTION] Proposal: Add `OmitFromTOC` paragraph property (Sections 4.2 and 5.23)
+A: Add svg, as recommended.
+
+## Proposal: Add `OmitFromTOC` paragraph property (Sections 4.2 and 5.23)
 
 Currently, if a document has a styled heading (such as a cover title, preface, or appendix label) that should stay a heading for styling, outline navigation, and `#heading-name` links, the only way to exclude it from `.tableofcontents` is `.paragraph OutlineLevel=0` (which removes it from the outline and strips its heading name) or placing it immediately before `.tableofcontents`.
 
@@ -213,7 +233,9 @@ Choices:
 
 Recommendation: Add `OmitFromTOC` if editor apps plan to support excluding specific headings from TOCs (it is a single optional boolean property); otherwise defer to version 2.1. Until answered, leave it out.
 
-## [QUESTION] Proposal: Optional form-field usability keys on `.input` (`ReadOnly`, `Placeholder`, `Required`) (Section 5.22)
+A: Add, as recommended.
+
+## Proposal: Optional form-field usability keys on `.input` (`ReadOnly`, `Placeholder`, `Required`) (Section 5.22)
 
 Section 5.22 defines `.input` (`Text`, `TextArea`, `CheckBox`, `Choice`) with `Name`, `Value`, `Width`, `Height`, `VerticalAlign`, `Lines`, `Choices`, and `ToolTip`, but has no way to mark a filled form field as locked (`ReadOnly`), show empty-box hint text (`Placeholder`), or mark a field as mandatory (`Required`).
 
@@ -228,7 +250,9 @@ Choices:
 
 Recommendation: Add `ReadOnly` and `Placeholder` in version 2.0 (or defer all three to v2.1 if form features are already frozen for v2.0), since both are small, universal form-field properties that require no structural changes. Until answered, leave `.input` unchanged.
 
-## [QUESTION] Proposal: Footnotes and endnotes — design for version 2.0 or defer to version 2.1+?
+A: Add, as recommended.
+
+## Proposal: Footnotes and endnotes — design for version 2.0 or defer to version 2.1+?
 
 STEAM 2.0 now covers styles, tables with merged cells, lists, headers/footers, page breaks, forms, anchors, TOCs, includes, and RTL text. Footnotes/endnotes are the main remaining standard word-processor feature absent from the specification. Adding them cleanly (for example an inline `.object Type=Footnote` / `.footnote` shorthand paired with footnote body paragraphs or a block) is a non-trivial structural addition.
 
@@ -241,5 +265,7 @@ Choices:
 - Design a lightweight footnote/endnote directive for version 2.0 now.
 
 Recommendation: Defer footnotes/endnotes to version 2.1+ so STEAM 2.0 stays lean and can finalize without adding a major new structural construct. Until answered, leave footnotes out of version 2.0.
+
+A: Add now. STEAM 2.0 aims to be complete.
 
 # END-OF-TO-DO
