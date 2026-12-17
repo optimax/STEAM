@@ -512,3 +512,13 @@ Applied the user's decisions (`9db5aa4`, A1–A3) to Section 5.21 of `Documents/
 
 - **Checked:** Cross-references and examples (unchanged). No example changed.
 - **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
+
+
+## [DONE] Make `.documentstyle` consistent with `.pagestyle` when overriding a stylesheet
+
+Applied the user's decision (`9db5aa4`, as recommended) to Sections 5.14 and 5.19 of `Documents/steam-document-format.md`: a document's `.documentstyle` now sets aside a stylesheet's `.documentstyle` only when it carries at least one valid key, matching `.pagestyle`.
+
+**Done** (Gemini 4 Neon High, 2026-12-17):
+
+- **Checked:** Cross-references and examples (unchanged). No example changed.
+- **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).

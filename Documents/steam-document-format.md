@@ -1599,16 +1599,7 @@ differently for each. A key whose value cannot be used counts as left out.
 A writer writes both `Width` and `Align` when the document has a layout
 of its own, and neither when it has not.
 
-A document has **one** `.documentstyle`. In the document's own file, a
-reader takes the first, and keeps any other as an unknown directive (3.4),
-where it stands. A stylesheet file may carry one too, for the documents
-that take their styles from it: a document uses the stylesheet's only if
-its own file has no `.documentstyle`, wherever the two stand (5.19). So a
-document whose own `.documentstyle` gives only colors has no layout of its
-own, whatever its stylesheet says. One in a file read with `.include`
-describes that file, and is not read (5.18). It is a definition (3.3): it
-may stand anywhere between paragraphs, and a writer puts it first among the
-definitions, after the header.
+A document has **one** `.documentstyle`. In the document's own file, a reader takes the first, and keeps any other as an unknown directive (3.4), where it stands. A stylesheet file may carry one too, for the documents that take their styles from it: a document uses the stylesheet's only if its own file has no `.documentstyle` carrying at least one valid key, wherever the two stand (5.19). So a document whose own `.documentstyle` gives only valid color keys has no layout of its own, whatever its stylesheet says, whereas a `.documentstyle` with no valid keys does not set aside the stylesheet's. One in a file read with `.include` describes that file, and is not read (5.18). It is a definition (3.3): it may stand anywhere between paragraphs, and a writer puts it first among the definitions, after the header.
 
 ```steam
 .steamdoc v2.0
@@ -1969,7 +1960,7 @@ the document, and the stylesheet keeps them, since a writer never writes
 it. A stylesheet may so hold paragraphs that show its styles when it is
 opened on its own, and they never appear in a document that uses it.
 
-A stylesheet's `.documentstyle` and `.pagestyle` (5.14, 5.21) are read, since how a document is laid out and printed is part of its look, unlike an included file's. They count only when the document's own file (the one that was opened, not one it reads in) has none: a `.documentstyle` in that file sets aside every stylesheet's, and any `.pagestyle` line in that file carrying at least one valid key sets aside every stylesheet's `.pagestyle`, wherever they stand (5.21). Where the file has none and more than one stylesheet has them, those of the first stylesheet read are used, all of its `.pagestyle` lines together (5.21).
+A stylesheet's `.documentstyle` and `.pagestyle` (5.14, 5.21) are read, since how a document is laid out and printed is part of its look, unlike an included file's. They count only when the document's own file (the one that was opened, not one it reads in) has none: a `.documentstyle` carrying at least one valid key in that file sets aside every stylesheet's `.documentstyle`, and any `.pagestyle` line in that file carrying at least one valid key sets aside every stylesheet's `.pagestyle`, wherever they stand (5.14, 5.21). Where the file has none and more than one stylesheet has them, those of the first stylesheet read are used, all of its `.pagestyle` lines together (5.21).
 
 ```steam
 .steamdoc v2.0

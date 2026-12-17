@@ -9,22 +9,6 @@ Title: TO-DO
 >
 ---
 
-## Make `.documentstyle` consistent with `.pagestyle` when overriding a stylesheet
-
-Section 5.19 (line 1977) now states that a document's `.pagestyle` sets aside a stylesheet's `.pagestyle` only when it carries **at least one valid key** (so a corrupt line like `.pagestyle Orientation=Diagonal` does not wipe out the stylesheet's page style). For `.documentstyle`, however, Section 5.19 still says any `.documentstyle` in the document's file sets aside every stylesheet's `.documentstyle`, even if it has zero valid keys (such as bare `.documentstyle` or `.documentstyle Width=bad`).
-
-What is being decided: whether a `.documentstyle` with no valid keys should override a stylesheet's `.documentstyle`.
-
-**Should a document's `.documentstyle` require at least one valid key to override a stylesheet's `.documentstyle` (matching `.pagestyle`), or should a bare `.documentstyle` with no keys intentionally clear a stylesheet's `.documentstyle`?**
-
-Choices:
-- Require at least one valid key (symmetric with `.pagestyle`): a corrupt or empty `.documentstyle` does not accidentally erase a stylesheet's layout or colors.
-- Keep bare `.documentstyle` (zero keys) as an explicit way to clear a stylesheet's `.documentstyle` back to application defaults, while ignoring a `.documentstyle` whose only keys are invalid (such as `.documentstyle Width=bad`).
-
-Recommendation: Require at least one valid key so `.documentstyle` and `.pagestyle` follow the exact same override rule; if a document wants to override a stylesheet's fixed width it can already write `.documentstyle Width=Auto`. Until answered, assume requiring at least one valid key.
-
-A: As recommended.
-
 ## Proposal: Add `VerticalAlign` and `BackColor` to `.cell` (Section 5.9)
 
 Now that `.cell` exists for merged cells (`ColSpan`, `RowSpan`), tall merged cells immediately expose two formatting gaps:
