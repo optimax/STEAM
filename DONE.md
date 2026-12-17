@@ -536,3 +536,13 @@ Applied the user's decision (`9db5aa4`, add both) to Sections 3.3, 5.9, and 5.12
 - **Example changed:** Section 5.9's 3 × 3 merged-cell example updated `.cell RowSpan=2` to `.cell RowSpan=2, VerticalAlign=Middle, BackColor=#EEF2FF`. `MaxWrite.Tests` read the specification, so tests inspecting that example may change result.
 - **Checked:** Syntax block line lengths (<= 75 characters) and cross-references.
 - **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
+
+
+## [DONE] Proposal: Specify multi-page table pagination (`RepeatHeaderRows` and row splitting)
+
+Applied the user's decision (`9db5aa4`, as recommended) to Section 5.9 of `Documents/steam-document-format.md`: added `RepeatHeaderRows` (boolean; default `True` when `HeaderRows > 0`, omitted by writers when `True` or `HeaderRows=0`) to `.table` (syntax lines <= 75 characters), and documented that applications SHOULD avoid splitting a single table row across a page break unless it exceeds the available page height.
+
+**Done** (Gemini 4 Neon High, 2026-12-17):
+
+- **Checked:** Syntax block line lengths (<= 75 characters) and cross-references. No example changed.
+- **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).

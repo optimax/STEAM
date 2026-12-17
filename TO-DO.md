@@ -9,23 +9,6 @@ Title: TO-DO
 >
 ---
 
-## Proposal: Specify multi-page table pagination (`RepeatHeaderRows` and row splitting)
-
-Section 5.9 (line 1295) already cites "repeating headers when printing" as the reason `RowSpan` cannot cross from header rows into body rows, yet neither `.table` (5.9) nor `.tablestyledef` (5.12) specifies whether header rows repeat across page breaks when printed, or whether individual table rows may split across a page break.
-
-What is being decided: whether STEAM 2.0 should define table pagination controls for repeating header rows and keeping rows from splitting across pages.
-
-**Should version 2.0 specify repeating header rows and row-splitting behavior on `.table` / `.tablestyledef`?**
-
-Choices:
-- Add `RepeatHeaderRows` (boolean; default `True` when `HeaderRows > 0`) on `.table` (or `.tablestyledef`) and state that rows SHOULD NOT split across a page break unless a single row is taller than a page (or add `KeepRowsTogether`, boolean, default `True`).
-- State repeating headers and avoiding mid-row splits purely as default printing guidance in Section 5.9, without adding new directive keys.
-- Leave table pagination unspecified in version 2.0.
-
-Recommendation: Add `RepeatHeaderRows` (boolean, default `True`) on `.table` and document that applications SHOULD avoid splitting a row across a page break unless it exceeds the page height — this directly completes the printing model already referenced in Section 5.9 with just one optional key. Until answered, make no change.
-
-A: Add, as recommended.
-
 ## Proposal: Add tab stops (`TabStops`) to paragraph styles and `.paragraph` (Section 4.2)
 
 Section 2.5.3 preserves literal tab characters in text lines, and STEAM aims to hold everything a word processor keeps, but there is currently no `TabStops` property on `.styledef` or `.paragraph`. Without tab stops, common word-processor layouts that rely on tabs (resumes, invoices, right-aligned numbers, dot leaders in tables of contents) cannot round-trip.

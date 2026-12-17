@@ -1203,9 +1203,10 @@ The next example is a real 8 × 8 PNG:
 Says that what follows is a table: its cells, each a paragraph or another table, and optional per-cell settings (merged spans, vertical alignment, and cell background shading) declared with `.cell`.
 
 ```text
-.table Columns=n, Rows=n, HeaderRows=n, TableStyle=name,
-       HeaderCellStyle=name, CellStyle=name, ColumnAlign=list,
-       ColumnWidth=list, Width=length|percentage, Align=Left|Center|Right
+.table Columns=n, Rows=n, HeaderRows=n, RepeatHeaderRows=True|False,
+       TableStyle=name, HeaderCellStyle=name, CellStyle=name,
+       ColumnAlign=list, ColumnWidth=list, Width=length|percentage,
+       Align=Left|Center|Right
 .cell ColSpan=n, RowSpan=n, VerticalAlign=Top|Middle|Bottom,
       BackColor=color
 ```
@@ -1219,6 +1220,7 @@ whole table (*A table in a cell*, below).
 - **Columns** (integer, at least 1, required) and **Rows** (integer, at
   least 1, required): the size of the grid.
 - **HeaderRows** (integer, `0` to Rows; default `1`): how many rows, from the top, are header rows. A value less than `0` is clamped to `0`, and one greater than `Rows` to `Rows`.
+- **RepeatHeaderRows** (boolean; default `True`): when a table spans more than one printed page and `HeaderRows` is greater than `0`, whether its header rows repeat at the top of each subsequent page. A writer leaves `RepeatHeaderRows` out when it is `True` (or when `HeaderRows` is `0`). When printing or paginating a table, an application SHOULD avoid splitting a single row across a page break unless that row is taller than the available page height.
 - **TableStyle** (name): the table style (5.12). By default, the application's.
 - **HeaderCellStyle**, **CellStyle** (names): the paragraph style of a cell in a header row, and in a body row, when the cell has no `.style` of its own. By default, the default style (5.10), which `*` names.
 - **ColumnAlign** (list of `None`, `Left`, `Center`, `Right`, `Justify`): one per column, from the left. Entries beyond `Columns` are ignored, and an invalid entry is treated as `None`. A column aligned `None` (and a missing one) has no alignment of its own: the paragraphs in it keep their own `Align`. Any other alignment overrides the `Align` of the cells' paragraph styles, while an explicit `.paragraph Align=...` on a single cell wins over `ColumnAlign` (4.3).
