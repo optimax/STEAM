@@ -522,3 +522,17 @@ Applied the user's decision (`9db5aa4`, as recommended) to Sections 5.14 and 5.1
 
 - **Checked:** Cross-references and examples (unchanged). No example changed.
 - **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
+
+
+## [DONE] Proposal: Add `VerticalAlign` and `BackColor` to `.cell` (Section 5.9)
+
+Applied the user's decision (`9db5aa4`, add both) to Sections 3.3, 5.9, and 5.12 of `Documents/steam-document-format.md`:
+
+- **Section 5.9 (`.cell`):** Added `VerticalAlign` (`Top`, `Middle`, `Bottom`; default `Top`) and `BackColor` (color; full cell box shading including `CellPadding`, drawn above `StripeColor` and beneath paragraph `BackColor`); updated the syntax block (<= 75 characters), writer default-omission rule, and 3 × 3 example (`VerticalAlign=Middle, BackColor=#EEF2FF`).
+- **Sections 3.3 and 5.12:** Updated `.cell` summary and `StripeColor` layering order.
+
+**Done** (Gemini 4 Neon High, 2026-12-17):
+
+- **Example changed:** Section 5.9's 3 × 3 merged-cell example updated `.cell RowSpan=2` to `.cell RowSpan=2, VerticalAlign=Middle, BackColor=#EEF2FF`. `MaxWrite.Tests` read the specification, so tests inspecting that example may change result.
+- **Checked:** Syntax block line lengths (<= 75 characters) and cross-references.
+- **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).

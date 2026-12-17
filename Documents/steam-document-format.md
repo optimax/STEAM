@@ -464,7 +464,7 @@ Directives come in six kinds.
   style's `Next` says. The `.value` lines directly
   after an `.input` of kind `TextArea` are part of it, not directives of
   their own (5.22).
-- **`.table`** describes **the next several cells**: Columns × Rows of them, each the next paragraph or, in its place, a table of its own (5.9). **`.cell`** describes the next cell of a table (its column and row span when merged, 5.9).
+- **`.table`** describes **the next several cells**: Columns × Rows of them, each the next paragraph or, in its place, a table of its own (5.9). **`.cell`** describes the next cell of a table (merged spans, vertical alignment, and cell background shading, 5.9).
 - **Definitions**, `.image`, `.styledef`, `.charstyledef`, `.tablestyledef`, `.documentstyle` and `.pagestyle`, describe **the document**. They do not attach to a paragraph, they may appear anywhere between paragraphs (even after the place that uses them, and even between a paragraph directive and its paragraph, except between an `.input` of kind `TextArea` and its `.value` lines, 5.22), and they do not change which paragraph the pending directives belong to.
 - **Includes**, `.include` and `.styles`, stand for **the entries of
   another file**, which are read in their place (5.18): all but those that
@@ -1200,13 +1200,14 @@ The next example is a real 8 × 8 PNG:
 
 ### 5.9 `.table` and `.cell`
 
-Says that what follows is a table: its cells, each a paragraph or another table, and optionally merged spans declared with `.cell`.
+Says that what follows is a table: its cells, each a paragraph or another table, and optional per-cell settings (merged spans, vertical alignment, and cell background shading) declared with `.cell`.
 
 ```text
 .table Columns=n, Rows=n, HeaderRows=n, TableStyle=name,
        HeaderCellStyle=name, CellStyle=name, ColumnAlign=list,
        ColumnWidth=list, Width=length|percentage, Align=Left|Center|Right
-.cell ColSpan=n, RowSpan=n
+.cell ColSpan=n, RowSpan=n, VerticalAlign=Top|Middle|Bottom,
+      BackColor=color
 ```
 
 A table is a fixed grid in which **every cell is one paragraph, or one
@@ -1279,12 +1280,14 @@ break in it. `Review it` is in `Table Note`, the other cells in the
 default style, and the last cell, an empty line, is empty. `After the
 table.` is in `Body`, the style in effect before the table.
 
-**Merged cells (`.cell`).** A cell may span more than one column, more than one row, or both, by placing `.cell` before the top-left (**origin**) cell of the merged region (whether that cell is a paragraph or a nested `.table`).
+**Merged cells and cell formatting (`.cell`).** A cell may declare merged spans, vertical alignment, or cell background shading by placing `.cell` before the cell (or before the top-left **origin** cell of a merged region, whether that cell is a paragraph or a nested `.table`).
 
 - **ColSpan** (integer, `1` or greater; default `1`): how many columns the cell spans, starting at its own column.
 - **RowSpan** (integer, `1` or greater; default `1`): how many rows the cell spans, starting at its own row.
+- **VerticalAlign** (`Top`, `Middle` or `Bottom`; default `Top`): where the cell's content (its paragraph or nested table) sits vertically inside the cell box.
+- **BackColor** (color): background shading that fills the entire cell box up to its grid lines (including `CellPadding`), drawn above the table style's `StripeColor` (5.12) and beneath any paragraph `BackColor` of the cell. Left out or `Transparent`, no cell background of its own.
 
-Values less than `1` or not integers are ignored. A writer leaves out a key whose value is `1`, and writes no `.cell` when both are `1`. If `.cell` appears more than once before one cell, they combine and the later wins for each key. Outside a table, or before a covered cell (below), `.cell` is ignored and kept as an unknown directive (3.4). At the very end of a file inside an incomplete table (6), a trailing `.cell` applies to the implicit empty cell at that slot if uncovered, or is ignored and kept as unknown if covered.
+Values less than `1` or not integers for `ColSpan`/`RowSpan`, or values that do not fit `VerticalAlign` or `BackColor`, are ignored (3.2). A writer leaves out any key at its default (`ColSpan=1`, `RowSpan=1`, `VerticalAlign=Top`, or unset `BackColor`), and writes no `.cell` when all keys are at their defaults. If `.cell` appears more than once before one cell, they combine and the later wins for each key. Outside a table, or before a covered cell (below), `.cell` is ignored and kept as an unknown directive (3.4). At the very end of a file inside an incomplete table (6), a trailing `.cell` applies to the implicit empty cell at that slot if uncovered, or is ignored and kept as unknown if covered.
 
 - **Fixed grid preserved.** Every cell covered (spanned over) by an origin cell still occupies its slot in the Columns × Rows sequence, so that every reader — including one that does not support merged cells — counts the exact same number of cells and finds the end of the table reliably. A writer writes each covered cell as an empty line with no directives. A reader skips covered cells during layout (ignoring any text or directives on a covered cell in a hand-edited file; a nested `.table` standing in a covered slot is still consumed as one cell so cell counting stays synchronized).
 - **Bounds, header boundary, and overlaps.** A span is clamped to the table's grid: `col + ColSpan <= Columns` and `row + RowSpan <= Rows`. A span starting in a header row (`row < HeaderRows`) cannot cross into a body row: its `RowSpan` is clamped to `HeaderRows - row`, so header rows stay cleanly separated for repeating headers when printing. If a span would overlap a cell already covered by an earlier span, `ColSpan` is reduced first to stop before the first covered cell in that row, and then `RowSpan` is reduced to the consecutive rows where all columns `col` through `col + ColSpan - 1` are uncovered.
@@ -1297,7 +1300,7 @@ Region
 .paragraph Align=Center
 Sales
 
-.cell RowSpan=2
+.cell RowSpan=2, VerticalAlign=Middle, BackColor=#EEF2FF
 North
 10
 12
@@ -1306,7 +1309,7 @@ North
 11
 ```
 
-This 3 × 3 table still has 9 cells in row order. In row 0, `Sales` spans columns 1 and 2 (centered by its `.paragraph`), and cell (0, 2) is an empty covered line. In column 0, `North` spans rows 1 and 2, and cell (2, 0) is an empty covered line.
+This 3 × 3 table still has 9 cells in row order. In row 0, `Sales` spans columns 1 and 2 (centered by its `.paragraph`), and cell (0, 2) is an empty covered line. In column 0, `North` spans rows 1 and 2 (vertically centered with a pale blue cell background), and cell (2, 0) is an empty covered line.
 
 **A table in a cell.** A `.table` that stands where a cell is due starts a
 table that is that cell, and its own cells come next. When they have all
@@ -1482,7 +1485,7 @@ Table styles have no parent.
 - **ColumnLineThickness**, **RowLineThickness** (lengths, `0` or greater): the thickness of the lines between columns and between rows.
 - **HeaderRowLineThickness** (length, `0` or greater): the thickness of the horizontal line separating the last header row from the first body row (applies only when a table has both header rows and body rows, `0 < HeaderRows < Rows`); left out, uses `RowLineThickness`.
 - **BorderColor** (color): the color of the whole grid.
-- **StripeColor** (color): alternating background shading behind even-numbered body rows (the 2nd, 4th, 6th body row, drawn beneath any paragraph `BackColor` of a cell in that row; a merged body cell with `RowSpan` greater than `1` takes the striping of its origin row). Left out or `Transparent`, no striping.
+- **StripeColor** (color): alternating background shading behind even-numbered body rows (the 2nd, 4th, 6th body row, drawn beneath any `.cell BackColor` (5.9) and paragraph `BackColor` of a cell in that row; a merged body cell with `RowSpan` greater than `1` takes the striping of its origin row). Left out or `Transparent`, no striping.
 - **CellPadding** (thickness, each side `0` or greater): the space between a cell's edge and its text.
 
 A key that is left out takes the application's value: that of the

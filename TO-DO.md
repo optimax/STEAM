@@ -9,31 +9,6 @@ Title: TO-DO
 >
 ---
 
-## Proposal: Add `VerticalAlign` and `BackColor` to `.cell` (Section 5.9)
-
-Now that `.cell` exists for merged cells (`ColSpan`, `RowSpan`), tall merged cells immediately expose two formatting gaps:
-
-1. A cell spanning multiple rows (like `North` in the Section 5.9 example) often needs vertical centering (`Middle`) or bottom alignment (`Bottom`), but STEAM has no cell vertical alignment property.
-2. A cell's paragraph `BackColor` shades only the paragraph box inside `CellPadding` and does not fill the full height of a `RowSpan > 1` cell (or the padding band around text). A `BackColor` key on `.cell` fills the entire cell box up to its grid lines, drawn above `StripeColor` and beneath the cell paragraph's `BackColor`.
-
-What is being decided: whether to extend `.cell` in STEAM 2.0 with optional `VerticalAlign` and `BackColor` keys.
-
-```steam
-.cell RowSpan=2, VerticalAlign=Middle, BackColor=#EEF2FF
-North
-```
-
-**Should `.cell` add optional `VerticalAlign` (`Top`, `Middle`, `Bottom`; default `Top`) and `BackColor` (color; optional) keys in version 2.0?**
-
-Choices:
-- Add both `VerticalAlign` and `BackColor` to `.cell`: gives merged and ordinary table cells proper vertical alignment and full-cell shading with minimal syntax, and older/simpler readers already ignore unknown keys.
-- Add only `VerticalAlign` to `.cell` (leave cell shading to paragraph `BackColor`).
-- Defer both to version 2.1 and keep `.cell` strictly for `ColSpan`/`RowSpan`.
-
-Recommendation: Add both `VerticalAlign` and `BackColor` to `.cell`, because `.cell` is already a new v2.0 directive and both keys are essential for real-world tables with `RowSpan > 1`. Until answered, leave `.cell` with `ColSpan` and `RowSpan` only.
-
-A: Add both.
-
 ## Proposal: Specify multi-page table pagination (`RepeatHeaderRows` and row splitting)
 
 Section 5.9 (line 1295) already cites "repeating headers when printing" as the reason `RowSpan` cannot cross from header rows into body rows, yet neither `.table` (5.9) nor `.tablestyledef` (5.12) specifies whether header rows repeat across page breaks when printed, or whether individual table rows may split across a page break.
