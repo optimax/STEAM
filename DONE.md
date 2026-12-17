@@ -498,3 +498,17 @@ Applied the user's decisions (`9db5aa4`, A1: clear `>= L` on `Bullet` with per-l
 
 - **Checked:** Cross-references and examples (unchanged). No example changed.
 - **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
+
+
+## [DONE] Clarify `.pagestyle` edge cases: `{{Pages}}`, `DifferentEvenPages` with `FirstPageNumber`, and `Margin` vs. headers/footers
+
+Applied the user's decisions (`9db5aa4`, A1–A3) to Section 5.21 of `Documents/steam-document-format.md`:
+
+- **`{{Pages}}` and `{{LastPageNum}}`:** Clarified that `{{Pages}}` is the total number of printed pages in the document (independent of `FirstPageNumber`), and added the `{{LastPageNum}}` field for the last printed page's number (`FirstPageNumber + total pages - 1`).
+- **`DifferentEvenPages`:** Clarified that even/odd parity follows the displayed page number (`FirstPageNumber` and up), with `DifferentFirstPage` still taking precedence on the first page.
+- **`Margin`:** Clarified that body text starts at the margin edges and headers/footers print inside the top and bottom margin areas.
+
+**Done** (Gemini 4 Neon High, 2026-12-17):
+
+- **Checked:** Cross-references and examples (unchanged). No example changed.
+- **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).

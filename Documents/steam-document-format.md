@@ -2062,9 +2062,7 @@ and the footers, as a writer writes them (below). A reader takes any of the keys
 - **Footer** (text): the line below it. Empty: none.
 - **DifferentFirstPage** (boolean): whether the first page has lines of its own,
   **FirstHeader** and **FirstFooter** (text; empty: none), in the place of the others.
-- **DifferentEvenPages** (boolean): whether the even pages have lines of their own,
-  **EvenHeader** and **EvenFooter** (text; empty: none); `Header` and `Footer` are then the
-  odd pages'. The first page's own, where it has them, come first.
+- **DifferentEvenPages** (boolean): whether the even pages have lines of their own, **EvenHeader** and **EvenFooter** (text; empty: none); `Header` and `Footer` are then the odd pages'. Parity follows the page's displayed number (`FirstPageNumber` and up), so with `FirstPageNumber=2` the first printed page is even. The first page's own (`DifferentFirstPage`), where it has them, come first.
 - **HeaderAlign**, **FooterAlign** (`Left`, `Center` or `Right`): where a header, and a
   footer, of one part goes (the first page's and the even pages' too). A line of several parts
   puts them where they say.
@@ -2073,12 +2071,12 @@ and the footers, as a writer writes them (below). A reader takes any of the keys
   (`Letter`, `A4`), in any case. Empty: the printer's own. A printer with no paper of that
   name prints on its own.
 - **Orientation** (`Portrait` or `Landscape`): whether the paper is upright or on its side. Empty: the printer's own. A value of no such name is ignored (6).
-- **Margin** (thickness, each side `0` or greater): the page margins (left, top, right, bottom, 3.2), such as `Margin=1in` or `Margin=1in 0.75in 1in 0.75in`. Left out, the application's own page margins.
+- **Margin** (thickness, each side `0` or greater): the page margins (left, top, right, bottom, 3.2), such as `Margin=1in` or `Margin=1in 0.75in 1in 0.75in`. The body text starts at the margin edges, and headers and footers print inside the top and bottom margin areas. Left out, the application's own page margins.
 - **FirstPageNumber** (integer, `1` or greater; default `1`): the page number shown for `{{Page}}` on the first printed page, incrementing by `1` on each page after it. A value less than `1` is ignored.
 
 A line has up to three **parts**, split at `|`: one part goes where `HeaderAlign` or `FooterAlign` says, two go at the left and at the right, and three at the left, in the middle and at the right. If a line contains three or more `|` characters, it is split at the first two only, so everything from the second `|` onward stays in the right part (`A|B|C|D` puts `C|D` at the right). A `|` that is part of the text is written as the field `{{Bar}}` (below).
 
-A header/footer line may have **fields**, names between double braces, in any case and with optional spaces or tabs inside the braces, which are filled in on each page: `{{Page}}` the page's number (starting at `FirstPageNumber`), `{{Pages}}` how many there are, `{{Date}}` and `{{Time}}` when it is printed (formatted by the application, such as in the user's locale), `{{FileName}}` and `{{FilePath}}` the name and the full path of the document's file (empty if the document has no file yet), `{{Title}}` its title, `{{Author}}` its author and `{{Organization}}` its organization (5.13; each empty if it has none), and `{{Bar}}` a `|` that does not split the line. A line is split into its parts first, and its fields are filled in after, so nothing a field is filled in with (a title with a `|` in it, say) splits the line either. A field of no such name is printed as it is written; there is no escape for a literal recognized field name such as `{{Bar}}` or `{{Page}}`.
+A header/footer line may have **fields**, names between double braces, in any case and with optional spaces or tabs inside the braces, which are filled in on each page: `{{Page}}` the page's number (starting at `FirstPageNumber`), `{{Pages}}` the total number of printed pages in the document (independent of `FirstPageNumber`), `{{LastPageNum}}` the number of the last printed page (`FirstPageNumber + total pages - 1`), `{{Date}}` and `{{Time}}` when it is printed (formatted by the application, such as in the user's locale), `{{FileName}}` and `{{FilePath}}` the name and the full path of the document's file (empty if the document has no file yet), `{{Title}}` its title, `{{Author}}` its author and `{{Organization}}` its organization (5.13; each empty if it has none), and `{{Bar}}` a `|` that does not split the line. A line is split into its parts first, and its fields are filled in after, so nothing a field is filled in with (a title with a `|` in it, say) splits the line either. A field of no such name is printed as it is written; there is no escape for a literal recognized field name such as `{{Bar}}` or `{{Page}}`.
 
 ```steam
 .pagestyle Header=Sales {{Bar}} Q3|{{Date}}

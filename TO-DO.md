@@ -9,40 +9,6 @@ Title: TO-DO
 >
 ---
 
-## Clarify `.pagestyle` edge cases: `{{Pages}}`, `DifferentEvenPages` with `FirstPageNumber`, and `Margin` vs. headers/footers
-
-Three details of the new `FirstPageNumber` and `Margin` keys in Section 5.21 (`.pagestyle`, lines 2070, 2081–2086) are currently unspecified. Suppose a 5-page chapter sets `FirstPageNumber=10`, so its pages are numbered `10, 11, 12, 13, 14`, and sets `Margin=1in` with a `Header` and `Footer`.
-
-**1. When `FirstPageNumber` is greater than `1`, what should `{{Pages}}` expand to?**
-
-Choices:
-- Total number of printed pages in the document (`5` for a 5-page chapter): matches Word (`NUMPAGES`) and LibreOffice, so `{{Pages}}` always means "how many pages this document has."
-- The last page's number (`FirstPageNumber + pageCount - 1`, so `14` for pages 10–14): makes `Page {{Page}} of {{Pages}}` read `Page 10 of 14` instead of `Page 10 of 5`.
-
-Recommendation: Total number of printed pages (`5`), because the spec already describes `{{Pages}}` as "how many there are" and matches Word and LibreOffice; documents that start numbering mid-book normally print `{{Page}}` alone rather than `of {{Pages}}`. Until answered, assume total printed page count.
-
-A1: Total number of printed pages (`5`). Add another field, `LastPageNum`, that displays the last page's number (`FirstPageNumber + pageCount - 1`).
-
-**2. When `DifferentEvenPages=True` and `FirstPageNumber` is even (for example `FirstPageNumber=2`), is the first printed page treated as even or odd?**
-
-Choices:
-- By displayed page number (`FirstPageNumber + index`): page 2 uses `EvenHeader`/`EvenFooter` (unless `DifferentFirstPage=True` overrides the first page), matching duplex book printing where even numbers are always left-hand (verso) pages.
-- By physical 1-based page position: the first printed page is always odd regardless of `FirstPageNumber`.
-
-Recommendation: By displayed page number, because the primary purpose of setting `FirstPageNumber=2` with `DifferentEvenPages=True` is to start a chapter on an even (left-hand) page with its even-page running header. Until answered, assume parity follows the displayed page number.
-
-A2: As recommended.
-
-**3. Where do headers and footers print relative to the page `Margin`?**
-
-Choices:
-- Inside the top and bottom `Margin` area: the body text starts at the `Margin` edges (matching Word, LibreOffice, and CSS `@page`), and headers/footers sit within the top and bottom margin bands.
-- Outside the `Margin` area: headers and footers sit inside the `Margin` box and push the body text inward further.
-
-Recommendation: Inside the top and bottom `Margin` area, because that matches every major word processor and ensures `Margin=1in` keeps body text 1 inch from the paper edges whether or not headers are enabled. Until answered, assume headers and footers sit inside the top and bottom margins.
-
-A3: As recommended.
-
 ## Make `.documentstyle` consistent with `.pagestyle` when overriding a stylesheet
 
 Section 5.19 (line 1977) now states that a document's `.pagestyle` sets aside a stylesheet's `.pagestyle` only when it carries **at least one valid key** (so a corrupt line like `.pagestyle Orientation=Diagonal` does not wipe out the stylesheet's page style). For `.documentstyle`, however, Section 5.19 still says any `.documentstyle` in the document's file sets aside every stylesheet's `.documentstyle`, even if it has zero valid keys (such as bare `.documentstyle` or `.documentstyle Width=bad`).
