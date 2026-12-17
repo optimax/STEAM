@@ -9,30 +9,6 @@ Title: TO-DO
 >
 ---
 
-## Proposal: Add tab stops (`TabStops`) to paragraph styles and `.paragraph` (Section 4.2)
-
-Section 2.5.3 preserves literal tab characters in text lines, and STEAM aims to hold everything a word processor keeps, but there is currently no `TabStops` property on `.styledef` or `.paragraph`. Without tab stops, common word-processor layouts that rely on tabs (resumes, invoices, right-aligned numbers, dot leaders in tables of contents) cannot round-trip.
-
-What is being decided: whether to add a `TabStops` property in STEAM 2.0 or defer it to a later version.
-
-Example syntax if added:
-
-```steam
-.styledef Name=TOC, TabStops=6in:Right:Dot
-.paragraph TabStops=72:Left 216:Center 432:Right
-```
-
-**Should version 2.0 add a `TabStops` property (position, optional alignment `Left`/`Center`/`Right`/`Decimal`, optional leader `None`/`Dot`/`Dash`/`Underline`) to paragraph properties (Section 4.2)?**
-
-Choices:
-- Add `TabStops` to Section 4.2 in version 2.0 (applications that do not support custom tab stops keep the key and use their default tab interval).
-- Defer `TabStops` to version 2.1 (safe to add later as a minor-version key).
-- Omit `TabStops` from STEAM to keep the format simpler.
-
-Recommendation: Defer `TabStops` to version 2.1 unless an editor needs it for v2.0 right now, because it is cleanly additive as a minor-version property while keeping v2.0 implementation scope focused. Until answered, omit `TabStops`.
-
-A: Defer as recommended.
-
 ## Proposal: Add `svg` as a recognized `.image` type (Sections 5.8 and 7)
 
 Section 5.8 (line 1173) recognizes six raster formats (`png`, `jpeg`, `gif`, `bmp`, `tiff`, `webp`) and no vector format. Technical documents, diagrams, and crisp icons increasingly rely on SVG (either base64-encoded inside `.image Type=svg` or linked via `Source=diagram.svg`).

@@ -546,3 +546,13 @@ Applied the user's decision (`9db5aa4`, as recommended) to Section 5.9 of `Docum
 
 - **Checked:** Syntax block line lengths (<= 75 characters) and cross-references. No example changed.
 - **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
+
+
+## [DONE] Proposal: Add tab stops (`TabStops`) to paragraph styles and `.paragraph` (Section 4.2)
+
+Recorded the user's decision (`9db5aa4`, defer as recommended): `TabStops` is deferred to STEAM version 2.1 (cleanly additive as a minor-version paragraph property). No change made to `Documents/steam-document-format.md`.
+
+**Done** (Gemini 4 Neon High, 2026-12-17):
+
+- **Checked:** Specification unchanged.
+- **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
