@@ -18,7 +18,7 @@ their own. This document specifies the format completely.
 2. Files, lines and text
 3. Directives
 4. Properties
-5. Directive reference: `.steamdoc`, `.producer`, `.style`, `.paragraph`, `.attribute`, `.link`, `.object`, `.image` and `.end`, `.table` and `.cell`, `.styledef`, `.charstyledef`, `.tablestyledef`, `.title`, `.author`, `.organization`, `.keywords`, `.language`, `.comment` and `.note`, `.documentstyle`, `.border`, `.anchor`, `.horizontalrule`, `.include`, `.styles`, `.pagebreak`, `.pagestyle`, `.input` and `.value`, `.tableofcontents`
+5. Directive reference: `.steamdoc`, `.producer`, `.style`, `.paragraph`, `.attribute`, `.link`, `.object`, `.image` and `.end`, `.table` and `.cell`, `.styledef`, `.charstyledef`, `.tablestyledef`, `.title`, `.author`, `.organization`, `.keywords`, `.language`, `.comment` and `.note`, `.documentstyle`, `.border`, `.anchor`, `.horizontalrule`, `.include`, `.styles`, `.pagebreak`, `.pagestyle`, `.input` and `.value`, `.tableofcontents`, `.footnote` and `.footnotedef`
 6. Reading defensively
 7. Security considerations
 8. Compatibility with version 1.0, the original description
@@ -112,9 +112,7 @@ Every line is one of three kinds:
 
 - A **directive line** begins with a period that is not followed by another
   period. A line that is just one period is a directive line.
-- A **data line** is a line inside a block, between the directive that
-  opens the block and its `.end` line (section 3.5). In this version only
-  `.image` opens a block.
+- A **data line** is a line inside a data block, between the directive that opens the block and its `.end` line (section 3.5). In this version only `.image` opens a data block.
 - A **text line** is every other line, empty lines and lines that begin
   with two periods included.
 
@@ -453,19 +451,9 @@ so on say it of each. Elsewhere `Inherit` does not fit, and is ignored.
 Directives come in six kinds.
 
 - **Document directives**, `.steamdoc`, `.producer`, `.title`, `.author`, `.organization`, `.keywords`, `.language` and `.comment`, describe **the file itself**: the version of STEAM it is written in, the programs that wrote it, and what the document says about itself. They do not attach to a paragraph. `.steamdoc` must be the first line of the file (5.1); a writer writes the others after it, and a reader accepts them anywhere between paragraphs (5.2, 5.13). `.language` is one of them only in the file's header, where it is the document's language. After a paragraph it sets the language of the paragraphs after it, until the next `.language`, as `.style` sets their style (5.13). **`.note`** is an in-place file comment (5.13): unlike `.comment`, it is kept where it stands relative to paragraphs rather than moved to the header, and does not attach to a paragraph.
-- **Paragraph directives**, `.style`, `.paragraph`, `.attribute`, `.link`,
-  `.object`, `.horizontalrule`, `.pagebreak`, `.input`, `.border` and
-  `.anchor`, describe **the next paragraph**: the first paragraph that
-  starts after them. Any number of them, in any order, may precede a
-  paragraph. The order matters only where two of them say the same thing:
-  ranges that overlap, and a repeated `.style`, `.paragraph` or `.border`
-  (below, 5.15). A `.style` goes on, too: the paragraphs after its own that
-  have none have its style, until the next `.style` (5.3), whatever the
-  style's `Next` says. The `.value` lines directly
-  after an `.input` of kind `TextArea` are part of it, not directives of
-  their own (5.22).
+- **Paragraph directives**, `.style`, `.paragraph`, `.attribute`, `.link`, `.object`, `.horizontalrule`, `.pagebreak`, `.input`, `.footnote`, `.border` and `.anchor`, describe **the next paragraph**: the first paragraph that starts after them. Any number of them, in any order, may precede a paragraph. The order matters only where two of them say the same thing: ranges that overlap, and a repeated `.style`, `.paragraph` or `.border` (below, 5.15). A `.style` goes on, too: the paragraphs after its own that have none have its style, until the next `.style` (5.3), whatever the style's `Next` says. The `.value` lines directly after an `.input` of kind `TextArea` are part of it, not directives of their own (5.22).
 - **`.table`** describes **the next several cells**: Columns × Rows of them, each the next paragraph or, in its place, a table of its own (5.9). **`.cell`** describes the next cell of a table (merged spans, vertical alignment, and cell background shading, 5.9).
-- **Definitions**, `.image`, `.styledef`, `.charstyledef`, `.tablestyledef`, `.documentstyle` and `.pagestyle`, describe **the document**. They do not attach to a paragraph, they may appear anywhere between paragraphs (even after the place that uses them, and even between a paragraph directive and its paragraph, except between an `.input` of kind `TextArea` and its `.value` lines, 5.22), and they do not change which paragraph the pending directives belong to.
+- **Definitions**, `.image`, `.footnotedef`, `.styledef`, `.charstyledef`, `.tablestyledef`, `.documentstyle` and `.pagestyle`, describe **the document**. They do not attach to a paragraph, they may appear anywhere between paragraphs (even after the place that uses them, and even between a paragraph directive and its paragraph, except between an `.input` of kind `TextArea` and its `.value` lines, 5.22; `.footnotedef` may not stand inside a table, 5.24), and they do not change which paragraph the pending directives belong to.
 - **Includes**, `.include` and `.styles`, stand for **the entries of
   another file**, which are read in their place (5.18): all but those that
   describe that file for `.include`, and only its definitions for `.styles`
@@ -527,12 +515,11 @@ rather than mistaking them for paragraphs.
 
 ### 3.5 Blocks
 
-A **block** is a directive that is followed by data lines and then `.end`.
-In this version there is one, `.image` (5.8).
+A **block** is a directive that is followed by body lines and then `.end`. In this version there are two kinds of block: `.image` (a **data block**, 5.8) and `.footnotedef` (a **content block**, 5.24).
 
-- The block starts at its directive line and ends at the line `.end Image`
-  (the kind named after `.end` is the block's own name).
-- Every line between them is a **data line**. A data line starts with a single period, never with two (3.4), followed by the data. A reader MUST NOT read a data line as a directive.
+- The block starts at its opening directive line and ends at `.end` naming the block (`.end Image` for `.image`, `.end Footnote` for `.footnotedef`, compared without regard to case).
+- Inside a **data block** (`.image`), every line between the opening directive and `.end` is a **data line**. A data line starts with a single period, never with two (3.4), followed by the data. A reader MUST NOT read a data line as a directive.
+- Inside a **content block** (`.footnotedef`), the lines between the opening directive and `.end Footnote` are ordinary STEAM directives and text lines (5.24), so note bodies can hold rich formatting and multiple paragraphs and plain-text extraction (2.7) keeps their text.
 - A `.end` that closes nothing is an unknown directive.
 
 ---
@@ -1064,11 +1051,7 @@ like any character, every range directive (a link, a style, a color)
 covers it with no extra syntax, and it counts in every `Offset`.
 
 - **Offset** (integer, required): the position of the placeholder.
-- **Type** (name, required): the kind of object. `Image`, `CheckBox`,
-  `HorizontalRule`, `PageBreak` and `Input` are defined here (below). Any
-  other type is defined by the application; a reader that does not know a
-  type keeps the directive and its keys, and shows the object as a labeled
-  placeholder.
+- **Type** (name, required): the kind of object. `Image`, `CheckBox`, `HorizontalRule`, `PageBreak`, `Input` and `Footnote` are defined here (below). Any other type is defined by the application; a reader that does not know a type keeps the directive and its keys, and shows the object as a labeled placeholder.
 - **ID** (text): for an image, the picture to show (5.8); for another type,
   whatever the application says.
 
@@ -1154,6 +1137,10 @@ A form field: a box to type in, or a list to choose from, or a check box.
 `.input` (5.22) is its shorthand, which a writer writes, and says what its
 keys are.
 
+#### Type `Footnote`
+
+A footnote or endnote reference mark in the line. `.footnote` (5.24) is its shorthand, which a writer writes, and says what its keys are.
+
 ### 5.8 `.image` and `.end`
 
 Defines a picture, with its data inside the file, so that the file is
@@ -1197,8 +1184,7 @@ The next example is a real 8 × 8 PNG:
 .end Image
 ```
 
-**`.end`** takes one positional value: the name of the block it closes.
-`.end Image` closes `.image`.
+**`.end`** takes one positional value: the name of the block it closes. `.end Image` closes `.image`, and `.end Footnote` closes `.footnotedef` (5.24).
 
 ### 5.9 `.table` and `.cell`
 
@@ -1253,7 +1239,7 @@ Pears
 0.95
 ```
 
-- A cell that is a paragraph is an ordinary paragraph: it may have any paragraph directive (3.3) before it (`.style`, `.paragraph`, `.attribute`, `.link`, `.object`, `.border`, `.anchor`, `.horizontalrule`, `.pagebreak`, `.input`) as well as `.language` and `.cell`. Paragraph directives standing directly before `.table` (or before a nested `.table`) belong to the first cell of that table (the next paragraph, 3.3); a `.style` there styles only that cell and does not change the style in effect after the table. By contrast, `.cell` before a top-level `.table` is outside any table and is ignored and kept as unknown (below), whereas `.cell` before a nested `.table` applies to the *outer* table's cell holding that nested table. A `.pagebreak` or `.paragraph PageBreakBefore=True` inside a table cell is ignored for pagination, though kept in the file (and `.pagebreak` still occupies its placeholder position in the cell). A cell is never a heading, whatever its outline level, in a table in a cell too: it has no name (5.6), and no table of contents lists it (5.23). Its `OutlineLevel` is kept, and written back, as any other property is, and it looks as its style says. An empty line is an empty cell. A line break inside a cell is written as it is in any paragraph (2.5.2). A cell holds one paragraph or one table, never more.
+- A cell that is a paragraph is an ordinary paragraph: it may have any paragraph directive (3.3) before it (`.style`, `.paragraph`, `.attribute`, `.link`, `.object`, `.border`, `.anchor`, `.horizontalrule`, `.pagebreak`, `.input`, `.footnote`) as well as `.language` and `.cell`. Paragraph directives standing directly before `.table` (or before a nested `.table`) belong to the first cell of that table (the next paragraph, 3.3); a `.style` there styles only that cell and does not change the style in effect after the table. By contrast, `.cell` before a top-level `.table` is outside any table and is ignored and kept as unknown (below), whereas `.cell` before a nested `.table` applies to the *outer* table's cell holding that nested table. A `.pagebreak` or `.paragraph PageBreakBefore=True` inside a table cell is ignored for pagination, though kept in the file (and `.pagebreak` still occupies its placeholder position in the cell). A cell is never a heading, whatever its outline level, in a table in a cell too: it has no name (5.6), and no table of contents lists it (5.23). Its `OutlineLevel` is kept, and written back, as any other property is, and it looks as its style says. An empty line is an empty cell. A line break inside a cell is written as it is in any paragraph (2.5.2). A cell holds one paragraph or one table, never more.
 - **A table leaves the style and the language in effect (5.3, 5.13) as they were, and scopes list counters.** A cell with no `.style` has HeaderCellStyle or CellStyle, never the style in effect; a cell's `.style` is the cell's alone; and the paragraph after the table has the style it would have had without the table. Likewise, cells inherit the language in effect before the table unless overridden, a `.language` before a cell applies to that cell alone, and the paragraph after the table has the language in effect before the table. A top-level `.table` clears all outer numbered list counters (4.2), and each table cell has its own independent list-counter scope so a numbered list in one cell does not continue into another.
 - Definitions, `.note` lines (5.13), and unknown directives (3.4) may stand between cells, as anywhere between paragraphs, without counting as cells or interrupting pending cell directives. A `.tableofcontents` may not (5.23).
 - Raw text extraction (2.7) gives the cells that are paragraphs, one per line, those of a table in a cell included (emitting an empty line for every covered cell written as an empty line).
@@ -1403,7 +1389,7 @@ Defines a paragraph style.
 
 **`*` is the default style.** Wherever a paragraph style is named — in `.styledef` (above), `.style` (5.3), `BasedOn`, `Next`, and a table's `HeaderCellStyle` and `CellStyle` (5.9) — the name `*` stands for the document's default style, whatever the application calls it, so that a file never depends on the application's name for it. A writer writes `*` for the default style in `.styledef` (when customized), `.style`, `Next`, `HeaderCellStyle` and `CellStyle`. No other paragraph style can be called `*`.
 
-**Styles live in the file.** A file carries the definitions of the styles it uses. A writer SHOULD write the definition of every style the document refers to (in `.style`, `.table`, `CharStyle` and `TableStyle`, and through `BasedOn` and `Next`), even one identical to the application's. **The default style is an exception**: a writer writes its definition only if the document changes it from the application's (a paragraph in it needs no `.style`, and a style based on it needs no `BasedOn`). **The implicitly used styles `Hyperlink` (5.6) and `TOC` through `TOC 6` (5.23) follow the same exception**: a writer writes them only if the document changes them from the application's stylesheet (or explicitly names them in `.style` or `CharStyle`). **So is a style that a `.styles` or `.include` line gives**: a writer that writes the line again writes the style only if the document changes it, before the line (5.18, 5.19). A writer MAY write every style the document uses all the same, when its user asks it to: a style that a `.styles` or `.include` line gives is then written before that line, so that it is the one used. It SHOULD also write the styles the user made or changed that nothing refers to: they are part of the document, and a writer that drops them loses work. A style the file does not define comes from the application's stylesheet, so a file that defines no styles still opens. The three kinds of style (paragraph, character, table) have separate name spaces.
+**Styles live in the file.** A file carries the definitions of the styles it uses. A writer SHOULD write the definition of every style the document refers to (in `.style`, `.table`, `CharStyle` and `TableStyle`, and through `BasedOn` and `Next`), even one identical to the application's. **The default style is an exception**: a writer writes its definition only if the document changes it from the application's (a paragraph in it needs no `.style`, and a style based on it needs no `BasedOn`). **The implicitly used styles `Hyperlink` (5.6), `TOC` through `TOC 6` (5.23), `Footnote`, `Endnote`, `Footnote Reference` and `Endnote Reference` (5.24) follow the same exception**: a writer writes them only if the document changes them from the application's stylesheet (or explicitly names them in `.style` or `CharStyle`). **So is a style that a `.styles` or `.include` line gives**: a writer that writes the line again writes the style only if the document changes it, before the line (5.18, 5.19). A writer MAY write every style the document uses all the same, when its user asks it to: a style that a `.styles` or `.include` line gives is then written before that line, so that it is the one used. It SHOULD also write the styles the user made or changed that nothing refers to: they are part of the document, and a writer that drops them loses work. A style the file does not define comes from the application's stylesheet, so a file that defines no styles still opens. The three kinds of style (paragraph, character, table) have separate name spaces.
 
 **A file's definition is laid over the application's.** When the file and
 the application both define a style, the file's is used for that document,
@@ -1958,11 +1944,7 @@ is written before it, so that it is the one used (5.18). A `.styles` in a
 stylesheet reads another stylesheet in turn, so that one can build on
 another.
 
-Nothing else in a stylesheet is read: not its paragraphs, nor the
-directives that describe them (so a `.style` in it does not change the
-style in effect), nor an `.include` or a `.tableofcontents` in it, nor what
-describes the file (its `.steamdoc`, `.producer` and the lines of 5.13,
-`.language` among them). A reader neither shows them nor keeps them with
+Nothing else in a stylesheet is read: not its paragraphs, nor the directives that describe them (so a `.style` in it does not change the style in effect), nor a `.footnotedef` (5.24), nor an `.include` or a `.tableofcontents` in it, nor what describes the file (its `.steamdoc`, `.producer` and the lines of 5.13, `.language` among them). A reader neither shows them nor keeps them with
 the document, and the stylesheet keeps them, since a writer never writes
 it. A stylesheet may so hold paragraphs that show its styles when it is
 opened on its own, and they never appear in a document that uses it.
@@ -2041,7 +2023,8 @@ pages); and the paper they are printed on.
 ```text
 .pagestyle Paper=text, Orientation=Portrait|Landscape, Margin=thickness,
            FirstPageNumber=n, DifferentFirstPage=True|False,
-           DifferentEvenPages=True|False
+           DifferentEvenPages=True|False, FootnoteFormat=format,
+           EndnoteFormat=format, FootnoteRestart=Document|Page
 .pagestyle Header=text, FirstHeader=text, EvenHeader=text,
            HeaderAlign=Left|Center|Right, HeaderFontName=text,
            HeaderFontSize=length, HeaderFontStyle=B|I|BI,
@@ -2071,6 +2054,8 @@ and the footers, as a writer writes them (below). A reader takes any of the keys
 - **Orientation** (`Portrait` or `Landscape`): whether the paper is upright or on its side. Empty: the printer's own. A value of no such name is ignored (6).
 - **Margin** (thickness, each side `0` or greater): the page margins (left, top, right, bottom, 3.2), such as `Margin=1in` or `Margin=1in 0.75in 1in 0.75in`. The body text starts at the margin edges, and headers and footers print inside the top and bottom margin areas. Left out, the application's own page margins.
 - **FirstPageNumber** (integer, `1` or greater; default `1`): the page number shown for `{{Page}}` on the first printed page, incrementing by `1` on each page after it. A value less than `1` is ignored.
+- **FootnoteFormat**, **EndnoteFormat** (enumeration: `Decimal`, `LowerAlpha`, `UpperAlpha`, `LowerRoman` or `UpperRoman`; defaults `Decimal` for footnotes and `LowerRoman` for endnotes): how automatic footnote and endnote numbers are formatted (5.24), using the same rules as `ListFormat` (4.2).
+- **FootnoteRestart** (`Document` or `Page`; default `Document`): whether automatic footnote numbers run continuously through the document (`Document`) or restart at `1` on each printed page (`Page`). In non-paged views, numbers run through the document.
 
 A line has up to three **parts**, split at `|`: one part goes where `HeaderAlign` or `FooterAlign` says, two go at the left and at the right, and three at the left, in the middle and at the right. If a line contains three or more `|` characters, it is split at the first two only, so everything from the second `|` onward stays in the right part (`A|B|C|D` puts `C|D` at the right). A `|` that is part of the text is written as the field `{{Bar}}` (below).
 
@@ -2098,7 +2083,7 @@ definitions (3.3), and a writer puts them after the `.documentstyle`. It writes 
 whose values are not the application's, in up to three lines, in this order, leaving out a
 line that would have no key:
 
-1. **The page:** `Paper`, `Orientation`, `Margin`, `FirstPageNumber`, `DifferentFirstPage` and `DifferentEvenPages`.
+1. **The page:** `Paper`, `Orientation`, `Margin`, `FirstPageNumber`, `DifferentFirstPage`, `DifferentEvenPages`, `FootnoteFormat`, `EndnoteFormat` and `FootnoteRestart`.
 2. **The headers:** `Header`, `FirstHeader`, `EvenHeader`, `HeaderAlign` and the four
    `HeaderFont` keys.
 3. **The footers:** `Footer`, `FirstFooter`, `EvenFooter`, `FooterAlign` and the four
@@ -2254,6 +2239,56 @@ away the level its style gives: it is not listed, and has no name.
 `Annual report`, the title, is not listed, but it still has a name,
 `annual-report`, and a link can go to it.
 
+### 5.24 `.footnote` and `.footnotedef`
+
+A footnote or endnote: an inline reference mark in a paragraph (`.footnote`), paired with a content block (`.footnotedef` ... `.end Footnote`) holding the note's body paragraphs.
+
+```text
+.footnote Offset=n, ID=name, Kind=Footnote|Endnote, Mark=text
+.footnotedef ID=name, Kind=Footnote|Endnote
+<paragraphs and directives>
+.end Footnote
+```
+
+**`.footnote`** is the shorthand of `.object Type=Footnote` (5.7): an object in the next paragraph at `Offset` (`0` if the key is left out), whose placeholder is a period like any object's (5.7). A writer writes `.footnote`, and leaves `Offset` out when it is `0`.
+
+- **Offset** (integer): the position of the placeholder, as in 5.7; `0` if left out.
+- **ID** (name, required): identifies the `.footnotedef` that holds the note's body (compared without regard to case).
+- **Kind** (`Footnote` or `Endnote`; default `Footnote`): `Footnote` places the note at the bottom of the page (or in a footnote area in non-paged views); `Endnote` places it at the end of the document. A writer leaves `Kind` out when it is `Footnote`, and writes `Kind=Endnote` for an endnote.
+- **Mark** (text, optional): an explicit reference symbol (such as `*` or `†`) shown in place of the automatic number. A reference with `Mark` does not advance the automatic counter.
+
+**`.footnotedef`** opens a content block (3.5) that defines the body of a footnote or endnote, closed by `.end Footnote` (case-insensitive).
+
+- **ID** (name, required): matches the `.footnote` that refers to it. Unique among `.footnotedef` blocks in the document (case-insensitive); if an `ID` appears twice, the first definition is used and the later one is kept as unknown (6).
+- **Kind** (`Footnote` or `Endnote`; optional): if given on `.footnotedef` and omitted on `.footnote`, supplies the note's kind; if both give `Kind` and disagree, `.footnote`'s `Kind` wins. A writer writes `Kind=Endnote` on both `.footnote` and `.footnotedef` for endnotes, and omits `Kind` on both for footnotes.
+
+**Body, scope, and restrictions.** The lines between `.footnotedef` and `.end Footnote` are ordinary STEAM paragraphs and directives (`.style`, `.paragraph`, `.attribute`, `.link`, `.object`, `.border`, `.anchor`, `.horizontalrule`, `.table`, `.language`, `.note`, and so on). A `.footnotedef` holds at least one paragraph (an empty `.footnotedef` ... `.end Footnote` contains one empty paragraph).
+
+- **Scope isolation.** Like a table (5.9), a `.footnotedef` block leaves the document's style in effect (5.3), language in effect (5.13), and numbered list counters (4.2) untouched. Inside the block, paragraphs with no `.style` use the `Footnote` style (for footnotes) or `Endnote` style (for endnotes), inherit the language in effect before the block unless overridden by a `.language` inside it, and have their own independent list-counter scope. Paragraphs inside a `.footnotedef` are never headings (regardless of `OutlineLevel`): they have no `#heading-name` (5.6) and are omitted from `.tableofcontents` (5.23).
+- **What may not stand inside `.footnotedef`.** Notes do not nest: a `.footnotedef` or `.footnote` inside a `.footnotedef` is ignored and kept as unknown (6). A `.tableofcontents` inside a `.footnotedef` is likewise ignored and kept; `.pagebreak` and `PageBreakBefore=True` are ignored for pagination (kept in the file, as in table cells). Document header directives (`.steamdoc`, `.producer`, `.title`, `.author`, `.organization`, `.keywords`, `.comment`) and definitions (`.styledef`, `.image`, and so on) belong outside `.footnotedef`.
+- **Placement and writing.** A `.footnotedef` is a definition (3.3) and may stand anywhere between paragraphs in the file, except inside a `.table` or between an `.input` of kind `TextArea` and its `.value` lines (5.22). A writer writes all `.footnotedef` blocks after the document's paragraphs and before `.image` blocks, in the order the notes are referenced in the document. Because the lines inside `.footnotedef` are ordinary text lines, plain-text extraction (2.7) naturally keeps note text at the end of the output.
+- **Includes and stylesheets.** A `.footnotedef` in an `.include` file is read with that file (5.18); a `.footnotedef` in a `.styles` file is not read (5.19).
+- **Missing or unused definitions.** A `.footnote` whose `ID` has no `.footnotedef` still displays its reference mark (with an empty or placeholder note body). A `.footnotedef` that no `.footnote` refers to is not displayed, and a reader SHOULD keep it so saving does not lose work.
+
+**Numbering and built-in styles.** Footnotes and endnotes keep separate automatic counters, numbered in document order (the order their `.footnote` references appear, including inside table cells in row order). Formatting follows `.pagestyle`'s `FootnoteFormat` (default `Decimal`: `1, 2, 3`), `EndnoteFormat` (default `LowerRoman`: `i, ii, iii`), and `FootnoteRestart` (`Document` default, or `Page` on paged output, 5.21). Reference marks in the text and before each note body are drawn in the character style `Footnote Reference` or `Endnote Reference` (typically superscript); note paragraphs without a `.style` use the paragraph style `Footnote` or `Endnote`. All four styles follow the implicitly-used style rule of 5.10 (written only if customized).
+
+```steam
+.footnote Offset=18, ID=fn1
+Sales rose sharply. this quarter.
+.footnote Offset=29, ID=en1, Kind=Endnote
+See the appendix for methods..
+
+.footnotedef ID=fn1
+.link Offset=4, Length=15, Target=https://example.com
+See the full report for details.
+.end Footnote
+.footnotedef ID=en1, Kind=Endnote
+Survey conducted in September 2026.
+.end Footnote
+```
+
+The first paragraph carries footnote `1` right after `sharply`, whose body holds a link on `the full report`. The second carries endnote `i` right after the sentence's period (the first `.` at offset 28 is the sentence period, and the second `.` at offset 29 is the object placeholder).
+
 ---
 
 ## 6. Reading defensively
@@ -2286,6 +2321,7 @@ what it cannot use. In particular:
   directives,** is kept as an unknown directive is (3.4), and lists
   nothing.
 - **An `.image` block with no `.end Image`** ends at the end of the file or at the first line that does not start with a single period (that is, any text line, including one that begins with `..`, 2.3), whichever comes first, so that it does not swallow the paragraphs after it.
+- **A `.footnotedef` block with no `.end Footnote`** ends at the end of the file, or directly before the next `.footnotedef` or `.image` directive, whichever comes first. A `.footnotedef` inside a `.table` or inside another `.footnotedef`, or a `.footnote` inside a `.footnotedef`, is ignored and kept as an unknown directive (3.4). A `.footnote` whose `ID` has no `.footnotedef` still displays its reference mark (5.24).
 - **A picture that cannot be decoded**, or that is missing, is shown as a labeled placeholder (`Alt`, the `.image`'s `Name`, or a linked picture's `Source`).
 - **A continuation mark with no text line after it** ends the paragraph
   with its line break kept, as though the empty line that should follow it
@@ -2381,7 +2417,7 @@ recovers.)
    counted in code points (2.6).
 7. **`FontSize`** is in points, as the original's examples were, and other
    lengths are in device-independent pixels unless they carry a unit (3.2).
-8. **New directives and keys**: every directive but `.style`, `.attribute` and `.object` is new: `.steamdoc`, `.producer`, `.paragraph`, `.link`, `.image`, `.end`, `.table`, `.cell`, `.styledef`, `.charstyledef`, `.tablestyledef`, `.title`, `.author`, `.organization`, `.keywords`, `.language`, `.comment`, `.note`, `.documentstyle`, `.border`, `.anchor`, `.horizontalrule`, `.include`, `.styles`, `.pagebreak`, `.pagestyle`, `.input`, `.value` and `.tableofcontents`. So are the `Bold`, `Italic`, `Underline`, `Strikethrough`, `UnderlineColor`, `SmallCaps`, `AllCaps`, `Hidden`, `Script`, `Language` and `CharStyle` keys of `.attribute`, and the object types `Image`, `CheckBox`, `HorizontalRule`, `PageBreak` and `Input`.
+8. **New directives and keys**: every directive but `.style`, `.attribute` and `.object` is new: `.steamdoc`, `.producer`, `.paragraph`, `.link`, `.image`, `.end`, `.table`, `.cell`, `.styledef`, `.charstyledef`, `.tablestyledef`, `.title`, `.author`, `.organization`, `.keywords`, `.language`, `.comment`, `.note`, `.documentstyle`, `.border`, `.anchor`, `.horizontalrule`, `.include`, `.styles`, `.pagebreak`, `.pagestyle`, `.input`, `.value`, `.tableofcontents`, `.footnote` and `.footnotedef`. So are the `Bold`, `Italic`, `Underline`, `Strikethrough`, `UnderlineColor`, `SmallCaps`, `AllCaps`, `Hidden`, `Script`, `Language` and `CharStyle` keys of `.attribute`, and the object types `Image`, `CheckBox`, `HorizontalRule`, `PageBreak`, `Input` and `Footnote`.
 9. **A version 1.0 file has no `.steamdoc` and no `.producer`.** A reader
    accepts it (5.1); a program that changes it and writes it back adds
    both.
@@ -2405,7 +2441,7 @@ EOL             = CR LF / LF / CR
                   ; CR LF is one line ending, not two
 
 line            = directive-line / text-line
-                  ; inside a block, a directive line is a data line
+                  ; inside a data block, a directive line is a data line
 directive-line  = "." [ not-period *uchar ]
                   ; a period not followed by another (2.3)
 text-line       = [ not-period *uchar / ".." *uchar ]
@@ -2442,13 +2478,21 @@ keyless         = 1*keyless-char
 quoted          = DQUOTE *( dq-char / 2DQUOTE ) DQUOTE
                 / "'" *( sq-char / "''" ) "'"
 
-block           = image-line EOL *( data-line EOL ) end-line
+block           = data-block / content-block
                   ; a run of lines (3.5)
+data-block      = image-line EOL *( data-line EOL ) end-image
 image-line      = "." "image" separator keyed
 data-line       = "." [ not-period *uchar ]
-                  ; any single-period line but an end-line (3.4, 3.5)
-end-line        = "." "end" separator end-name *WSP
-end-name        = "image" / DQUOTE "image" DQUOTE / "'" "image" "'"
+                  ; any single-period line but an end-image (3.4, 3.5)
+end-image       = "." "end" separator end-image-name *WSP
+end-image-name  = "image" / DQUOTE "image" DQUOTE / "'" "image" "'"
+                  ; positional value naming the block, any case (3.1)
+content-block   = footnote-line EOL *( line EOL ) end-footnote
+                  ; lines inside are ordinary STEAM lines (3.5, 5.24)
+footnote-line   = "." "footnotedef" separator keyed
+end-footnote    = "." "end" separator end-fn-name *WSP
+end-fn-name     = "footnote" / DQUOTE "footnote" DQUOTE
+                / "'" "footnote" "'"
                   ; positional value naming the block, any case (3.1)
 value-lines     = 1*( EOL "." "value" [ inert-sep inert ] )
                   ; directly after .input Kind=TextArea or
@@ -2536,13 +2580,17 @@ Reviewed by: .
 .style Heading 2
 House styles
 .style *
-The styles of this report, as its stylesheet shows them:
+.footnote Offset=25, ID=fn1
+The styles of this report., as its stylesheet shows them:
 .include house.styles.steam
 .style *
 .note Review figures with finance before sending.
 .custom A directive this specification does not define, kept in place.
 .border Side=T, Color=#D9DCE1, Style=Dashed
 The last paragraph.
+.footnotedef ID=fn1
+Styles may be overridden in the report itself.
+.end Footnote
 .image ID=swatch, Type=png, Name=swatch.png
 .iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAAXNSR0IArs4c6QAAAARnQU1BAACx
 .jwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAAXSURBVChTYzSY8OA/Ax7AhC6ADoaHAgC1cgKv
@@ -2681,6 +2729,7 @@ A reader that opens `report.steam` reads it as follows.
   `Next=*`, which `Heading 2` inherits, only tells an editor what Enter
   makes after a heading (5.3).
 - The `.note` line is an in-place file comment, kept where it stands (5.13), and the `.custom` line is a directive this specification does not define, also kept where it stands (3.4).
+- The `.footnote` reference places footnote `1` after `The styles of this report`, paired with the `.footnotedef` block before `.image` (5.24).
 - The picture `pics/banner.png` is linked, not held in the report: it is a
   fourth file, not shown here.
 
@@ -2768,7 +2817,8 @@ Reviewed by: .
 .style Heading 2
 House styles
 .style *
-The styles of this report, as its stylesheet shows them:
+.footnote Offset=25, ID=fn1
+The styles of this report., as its stylesheet shows them:
 .style Heading 1
 Heading 1
 .style Heading 2
@@ -2790,6 +2840,9 @@ Another cell
 .custom A directive this specification does not define, kept in place.
 .border Side=T, Color=#D9DCE1, Style=Dashed
 The last paragraph.
+.footnotedef ID=fn1
+Styles may be overridden in the report itself.
+.end Footnote
 .image ID=swatch, Type=png, Name=swatch.png
 .iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAAXNSR0IArs4c6QAAAARnQU1BAACx
 .jwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAAXSURBVChTYzSY8OA/Ax7AhC6ADoaHAgC1cgKv
@@ -2846,12 +2899,8 @@ required; it is what has been found to work.
   compares each paragraph's language with the one before and writes a
   `.language` only where it changes (5.13), as it writes `.style` only
   where the style changes.
-- **Objects.** A picture, a check box, a horizontal rule, a page break and
-  a form field can all be objects in the text, one position each (5.7). A
-  check box keeps whether it is checked with the document, not in whatever
-  control draws it; a click on it is a change to the document, and one
-  step to undo. A horizontal rule and a page break fill the width of the
-  text, and are written as `.horizontalrule` and `.pagebreak`.
+- **Objects.** A picture, a check box, a horizontal rule, a page break, a form field, and a footnote or endnote reference can all be objects in the text, one position each (5.7). A check box keeps whether it is checked with the document, not in whatever control draws it; a click on it is a change to the document, and one step to undo. A horizontal rule and a page break fill the width of the text, and are written as `.horizontalrule` and `.pagebreak`.
+- **Footnotes and endnotes.** An inline footnote or endnote reference (`.footnote`) pairs by `ID` with a `.footnotedef` ... `.end Footnote` content block whose paragraphs use the same paragraph model as the main document (5.24).
 - **Tables.** A table (its columns, rows, header rows, styles, column alignments and widths) and one paragraph or table per cell, each knowing its cell and optional span (`.cell`), are `.table`, `.cell` and the cells after them (5.9). Table styles are `.tablestyledef`.
 - **Units.** A model that measures in device-independent pixels (1/96
   inch) converts the sizes of fonts, which are in points, by 96 / 72.

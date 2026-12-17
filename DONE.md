@@ -589,3 +589,18 @@ Applied the user's decision (`9db5aa4`, as recommended: add `ReadOnly` and `Plac
 
 - **Checked:** Syntax block line lengths (<= 75 characters) and cross-references. No example changed.
 - **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
+
+
+## [DONE] Design footnotes and endnotes for STEAM 2.0
+
+Applied the user's decisions (`9db5aa4` and `b9013bf`, A1–A3: paired `.footnote` + `.footnotedef` ... `.end Footnote` content block, single directive pair with `Kind=Footnote|Endnote`, `.pagestyle` numbering keys, `Mark=text`, and built-in styles) across `Documents/steam-document-format.md` and `README.md`:
+
+- **Section 5.24 (`.footnote` and `.footnotedef`):** Specified inline `.footnote Offset=n, ID=name, Kind=Footnote|Endnote, Mark=text` (shorthand for `.object Type=Footnote`) paired with content block `.footnotedef ID=name, Kind=Footnote|Endnote` ... `.end Footnote`, including scope isolation (style, language, list counters, non-heading rule), forbidden nested constructs, placement/writer ordering (after paragraphs, before `.image`), plain-text extraction preservation, `.include`/`.styles` behavior, missing/unused definition handling, automatic numbering, built-in styles (`Footnote`, `Endnote`, `Footnote Reference`, `Endnote Reference`), and a complete example.
+- **Contents, 2.3, 3.3, 3.5, 5.7, 5.8, 5.9, 5.10, 5.19, 5.21, 6, 8.8:** Distinguished data blocks (`.image`) from content blocks (`.footnotedef`), added `Type=Footnote` and `.end Footnote`, allowed `.footnote` in table cells, added the four footnote/endnote styles to 5.10's write-if-modified exception, excluded `.footnotedef` from `.styles`, added `FootnoteFormat`, `EndnoteFormat`, and `FootnoteRestart` to `.pagestyle` (5.21), added defensive reading rules for unclosed/nested `.footnotedef` and missing `ID`s (6), and updated Section 8 item 8.
+- **Appendices A, B, C, and `README.md`:** Added `data-block` / `content-block` rules to Appendix A's ABNF, added `.footnote` and `.footnotedef` ... `.end Footnote` to Appendix B's `report.steam` and expanded document, added a Footnotes and endnotes bullet to Appendix C, and updated `README.md`'s Goals list.
+
+**Done** (Gemini 4 Neon High, 2026-12-17):
+
+- **Examples added/changed:** Added a footnote/endnote example in Section 5.24 and added `.footnote` + `.footnotedef` ... `.end Footnote` to Appendix B (`report.steam` and expanded document). `MaxWrite.Tests` read the specification, so tests inspecting Appendix B or all examples may change result.
+- **Checked:** All non-`steam` code-block lines are <= 75 characters (`0` violations), all section cross-references resolve (`0` broken), all new `Offset`/`Length` spans verified against decoded text (`0` mismatches), and British spelling / product-name scan clean.
+- **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).

@@ -48,9 +48,7 @@ and a chapter it includes, which between them use every directive.
 - **Human-readable and editable** in any text editor.
 - **Easy to get the plain text out:** skip the lines that start with a single period, undo
   the two escapes, and the text is what is left.
-- **Rich:** fonts, colors, paragraph, character and table styles, links, anchors, tables,
-  pictures, borders, page styles and breaks, form fields, a table of contents, and the
-  document's title, author and language.
+- **Rich:** fonts, colors, paragraph, character and table styles, links, anchors, tables, pictures, borders, page styles and breaks, form fields, a table of contents, footnotes and endnotes, and the document's title, author and language.
 - **Self-contained:** pictures and style definitions can be inside the file, so that one file
   is the whole document; a picture, a stylesheet or a chapter can also come from another file.
 - **Forward-compatible:** a reader keeps the directives it does not understand, so a file
