@@ -461,3 +461,13 @@ Updated Appendix A in `Documents/steam-document-format.md` to match the normativ
 
 - **Checked:** Appendix A ABNF lines (all <= 75 characters) and cross-references. No example changed.
 - **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
+
+
+## [DONE] Fix missing `Offset` in Section 5.7 CheckBox equivalence examples
+
+Added `Offset=0, ` to both inline `.object Type=CheckBox` equivalence examples in Section 5.7 of `Documents/steam-document-format.md` so they supply the required `Offset` key.
+
+**Done** (Gemini 4 Neon High, 2026-12-17):
+
+- **Checked:** Prose and cross-references (no fenced code-block example changed).
+- **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).

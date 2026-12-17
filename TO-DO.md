@@ -9,10 +9,6 @@ Title: TO-DO
 >
 ---
 
-## Fix missing `Offset` in Section 5.7 CheckBox equivalence examples
-
-In `Documents/steam-document-format.md`, Section 5.7 (line 1062) marks `Offset` as `(integer, required)` on `.object`, and Sections 3.1 (line 403) and 6 specify that a directive missing a required key is ignored and kept as unknown. Yet Section 5.7 (lines 1137–1138) writes `.object Type=CheckBox, Name=Agree, Checked=True` and `.object Type=CheckBox, Name=Agree` without `Offset`, treating them as equivalent to `.input Kind=CheckBox` (whose `Offset` defaults to `0`). Add `Offset=0, ` to both `.object` examples in lines 1137–1138 so they are valid `.object` directives.
-
 ## Clarify `.note`, `.cell`, `FontStyle=`, and `LineSpacing` interactions
 
 Fill small cross-reference and edge-case gaps introduced by the 2026-12-03 additions in `Documents/steam-document-format.md`:

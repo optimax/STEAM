@@ -1134,13 +1134,7 @@ state the next time it writes the file.
 .. Read it again
 ```
 
-A form's check box is the same object written as `.input Kind=CheckBox`
-(5.22). Its `Value` is the box's `Checked`, with the same default,
-`Unknown`. `.input Kind=CheckBox, Name=Agree, Value=True` and
-`.object Type=CheckBox, Name=Agree, Checked=True` are one box, checked;
-`.input Kind=CheckBox, Name=Agree` and `.object Type=CheckBox, Name=Agree`
-are one box, not answered yet. Either form may be written, and a writer
-writes a box in the form it was read in.
+A form's check box is the same object written as `.input Kind=CheckBox` (5.22). Its `Value` is the box's `Checked`, with the same default, `Unknown`. `.input Kind=CheckBox, Name=Agree, Value=True` and `.object Offset=0, Type=CheckBox, Name=Agree, Checked=True` are one box, checked; `.input Kind=CheckBox, Name=Agree` and `.object Offset=0, Type=CheckBox, Name=Agree` are one box, not answered yet. Either form may be written, and a writer writes a box in the form it was read in.
 
 #### Type `HorizontalRule`
 
