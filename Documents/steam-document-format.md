@@ -1,6 +1,6 @@
 # STEAM: Simple Text Embedding Advanced Markup
 
-**Format specification, version 2.0 — DRAFT** · 2026-12-02. Canonical file
+**Format specification, version 2.0 — DRAFT** · 2026-12-17. Canonical file
 extension: `.steam`.
 
 **Status: draft.** This specification is still being changed, and a later
@@ -155,10 +155,7 @@ the first is removed. Only the start of a line is affected.
 ...and then a pause.
 ```
 
-These are two paragraphs: `.5 of these were sold.` and
-`..and then a pause.`. A text line that begins with a single period
-followed by something else is not text: it is a directive line (section
-2.3).
+These are two paragraphs: `.5 of these were sold.` and `..and then a pause.`. A line that begins with a single period (not followed by a second period) is not text: it is a directive line (section 2.3).
 
 #### 2.5.2 A line break inside a paragraph
 
@@ -480,7 +477,7 @@ Directives come in six kinds.
 .style Heading 1
 .styledef Name=Heading 1, FontSize=20, FontStyle=B
 Quarterly report
-.style Normal
+.style *
 An ordinary paragraph.
 ```
 
@@ -671,14 +668,20 @@ for fruit in basket:
     cut(fruit)
 ```
 
-`Apples` and `Pears` are marked `●`, in the 24 pixels of their left
-margin. `Wash the fruit.` is numbered `1.` and `Cut it.` `2.`: each is
-numbered in the run of `List Number` paragraphs that it ends, so a
-paragraph of another style between them would start the count again. The
-items of each list stand close together, with 4 pixels above and below the
-list as a whole (`CollapseMargins`). The two lines of code are two
-paragraphs in one shaded box, padded only around the pair
-(`CollapsePadding`); the second keeps its leading spaces (2.5.3).
+`Apples` and `Pears` are marked `●`, in the 24 pixels of their left margin. `Wash the fruit.` is numbered `1.` and `Cut it.` `2.` at level `0`; a `ListKind=None` paragraph at level `0` (such as `Code` below) clears the list counters, whereas a nested sub-list (`ListLevel` greater than `0`) or a continuation paragraph (`ListKind=None` with `ListLevel` greater than `0`) keeps the outer counter active. The items of each list stand close together, with 4 pixels above and below the list as a whole (`CollapseMargins`). The two lines of code are two paragraphs in one shaded box, padded only around the pair (`CollapsePadding`); the second keeps its leading spaces (2.5.3).
+
+```steam
+.style List Number
+.paragraph ListStart=3
+Wash the fruit.
+.style List Bullet
+.paragraph ListLevel=1
+Use cold water.
+.style List Number
+Cut it.
+```
+
+Here `Wash the fruit.` is numbered `3.` (`ListStart=3`), `Use cold water.` is a nested bullet at level `1` (which leaves level `0`'s counter active), and `Cut it.` continues level `0` as `4.`.
 
 ### 4.3 How properties combine
 

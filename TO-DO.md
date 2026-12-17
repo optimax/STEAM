@@ -9,15 +9,6 @@ Title: TO-DO
 >
 ---
 
-## Fix stale draft date, `.style Normal` example, single-period wording, and list-numbering commentary
-
-Fix four stale or contradictory passages in `Documents/steam-document-format.md` left behind by earlier draft edits:
-
-- **Header date (line 3):** Update `2026-12-02` to the current revision date whenever the draft specification changes (the 2026-12-03 edits left it at `2026-12-02`).
-- **Single-period wording in Section 2.5.1 (line 159):** Currently reads "A text line that begins with a single period followed by something else is not text: it is a directive line (section 2.3)." This slightly contradicts Section 2.3 (line 114), which states that a line consisting of a single period `.` with nothing after it is also a directive line. Change to "A line that begins with a single period (not followed by a second period) is not text: it is a directive line (section 2.3)."
-- **Stale `.style Normal` example in Section 3.3 (line 483):** The example writes `.style Normal` before `An ordinary paragraph.`, which contradicts Section 5.10 (where `Normal` is an ordinary named style and `*` is the default style). Change `.style Normal` to `.style *`. (Leave `.style=Normal` in Section 5.3 line 856 alone, since that example explicitly illustrates the version 1.0 original form.)
-- **Stale list-numbering commentary in Section 4.2 (lines 675–677):** Currently reads "`Wash the fruit.` is numbered `1.` and `Cut it.` `2.`: each is numbered in the run of `List Number` paragraphs that it ends, so a paragraph of another style between them would start the count again." That contradicts the `ListLevel` rules directly above it (line 647), where a nested `Bullet` list at level `L+1` or a `ListKind=None` continuation paragraph (`ListLevel > 0`) of another style does not reset level `L`'s counter. Update the commentary to match line 647, and optionally add a short example illustrating `ListLevel`, `ListStart`, and `ListFormat`.
-
 ## Sync Appendix A grammar with Sections 2.1, 3.1, and 5.22
 
 Update Appendix A in `Documents/steam-document-format.md` so the ABNF matches the normative text:

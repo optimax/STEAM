@@ -431,3 +431,19 @@ Applied the user's decision (`1811b86`, Q1: (b) with `.note`) across `Documents/
 - **Examples changed:** Section 3.4 changed `.Note` to `.Reviewed`; Appendix B (`report.steam` and expanded document) changed the unknown directive to `.custom` and added `.note`. `MaxWrite.Tests` read the specification, so tests inspecting Section 3.4 or Appendix B may change result.
 - **Checked:** Full automated verification run below (directive coverage across all 32 directives, section cross-references, code-block line lengths <= 75 characters, and all `steam` example offsets/lengths).
 - **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
+
+
+## [DONE] Fix stale draft date, `.style Normal` example, single-period wording, and list-numbering commentary
+
+Fixed four stale or contradictory passages in `Documents/steam-document-format.md`:
+
+- **Header date:** Updated from `2026-12-02` to `2026-12-17`.
+- **Section 2.5.1:** Changed single-period wording to "A line that begins with a single period (not followed by a second period) is not text: it is a directive line (section 2.3)", matching Section 2.3's rule for bare `.` lines.
+- **Section 3.3 example:** Replaced `.style Normal` with `.style *` so it matches Section 5.10's default style rule (leaving Section 5.3's version 1.0 `.style=Normal` example untouched).
+- **Section 4.2 commentary and example:** Updated the commentary for `Wash the fruit.` and `Cut it.` to match the `ListLevel` counter rules, and added a concise nested/restarted list example showing `ListStart` and `ListLevel`.
+
+**Done** (Gemini 4 Neon High, 2026-12-17):
+
+- **Examples changed/added:** Section 3.3 changed `.style Normal` to `.style *`; Section 4.2 added an 8-line nested-list example. `MaxWrite.Tests` read the specification, so tests inspecting those examples may change result.
+- **Checked:** Code-block line lengths (<= 75 characters) and cross-references.
+- **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
