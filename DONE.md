@@ -556,3 +556,13 @@ Recorded the user's decision (`9db5aa4`, defer as recommended): `TabStops` is de
 
 - **Checked:** Specification unchanged.
 - **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
+
+
+## [DONE] Proposal: Add `svg` as a recognized `.image` type (Sections 5.8 and 7)
+
+Applied the user's decision (`9db5aa4`, as recommended) to Sections 5.8 and 7 of `Documents/steam-document-format.md`: added `svg` to `.image`'s recognized `Type` values (with placeholder fallback on platforms without an SVG renderer) and added a Section 7 security requirement that readers MUST disable script execution and external resource fetches (including XML external entities) and render SVG strictly as static graphics.
+
+**Done** (Gemini 4 Neon High, 2026-12-17):
+
+- **Checked:** Cross-references and examples (unchanged). No example changed.
+- **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).

@@ -1167,7 +1167,7 @@ self-contained. It is a block (3.5).
 - **ID** (name, required): what `.object` calls the picture. It is unique
   among the pictures of a file; if it appears twice, the first definition
   is used.
-- **Type** (name): the format of the data: `png`, `jpeg`, `gif`, `bmp`, `tiff` or `webp`. A reader SHOULD also accept `jpg` and `tif`, and SHOULD recognize the format from the data itself when Type is missing or wrong. A reader on a platform that cannot decode a format shows the picture as a labeled placeholder (6).
+- **Type** (name): the format of the data: `png`, `jpeg`, `gif`, `bmp`, `tiff`, `webp` or `svg`. A reader SHOULD also accept `jpg` and `tif`, and SHOULD recognize the format from the data itself when Type is missing or wrong. A reader on a platform that cannot decode a format shows the picture as a labeled placeholder (6). For `svg`, readers MUST render in static, non-interactive mode with scripts and external resource loading disabled (section 7).
 - **Name** (text): the picture's original file name. Informational.
 
 The **data** is the picture file's bytes in base64 (the standard alphabet
@@ -2321,10 +2321,7 @@ Title
 A STEAM file may come from anywhere, so a reader SHOULD treat it as
 untrusted.
 
-- **Pictures** are decoded by the platform's image decoders, with all their
-  history of defects. A reader SHOULD decode with a current decoder, cap
-  the size it accepts, and decode a picture only when it is about to be
-  drawn, never for its size alone (a picture's size is in its header).
+- **Pictures** are decoded by the platform's image decoders, with all their history of defects. A reader SHOULD decode with a current decoder, cap the size it accepts, and decode a picture only when it is about to be drawn, never for its size alone (a picture's size is in its header). For **SVG** pictures (`Type=svg` or linked `.svg` files, 5.7 and 5.8), a reader MUST disable script execution and external resource fetches (such as remote stylesheets, images, or XML external entities) and render the SVG strictly as static graphics.
 - **Linked pictures** (`Source`) name a file, and the file may be on a
   network share, or a device, or a path outside the document's folder.
   Opening it can leak a credential (a Windows share authenticates as the

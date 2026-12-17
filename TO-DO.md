@@ -9,22 +9,6 @@ Title: TO-DO
 >
 ---
 
-## Proposal: Add `svg` as a recognized `.image` type (Sections 5.8 and 7)
-
-Section 5.8 (line 1173) recognizes six raster formats (`png`, `jpeg`, `gif`, `bmp`, `tiff`, `webp`) and no vector format. Technical documents, diagrams, and crisp icons increasingly rely on SVG (either base64-encoded inside `.image Type=svg` or linked via `Source=diagram.svg`).
-
-What is being decided: whether to include `svg` in Section 5.8's `.image` types alongside a Section 7 security requirement (readers MUST disable scripts and external resource loads when rendering SVG).
-
-**Should `svg` be added to the recognized `Type` list of `.image` in Section 5.8 (with non-interactive/static rendering required in Section 7, and placeholder fallback on platforms without SVG support)?**
-
-Choices:
-- Add `svg` to `.image` `Type` with a static-only security rule in Section 7 (matching `webp`'s optional-decoder fallback to a labeled placeholder).
-- Defer `svg` to version 2.1 (a reader today can already preserve `.image Type=svg` and show a placeholder).
-
-Recommendation: Add `svg` now with the explicit Section 7 security requirement, because documenting static-only rendering upfront prevents insecure implementations once SVG images appear in STEAM files. Until answered, keep the current six raster types.
-
-A: Add svg, as recommended.
-
 ## Proposal: Add `OmitFromTOC` paragraph property (Sections 4.2 and 5.23)
 
 Currently, if a document has a styled heading (such as a cover title, preface, or appendix label) that should stay a heading for styling, outline navigation, and `#heading-name` links, the only way to exclude it from `.tableofcontents` is `.paragraph OutlineLevel=0` (which removes it from the outline and strips its heading name) or placing it immediately before `.tableofcontents`.
