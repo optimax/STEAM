@@ -576,3 +576,16 @@ Applied the user's decision (`9db5aa4`, as recommended) to Sections 4.2, 5.6, an
 
 - **Checked:** Cross-references and examples (unchanged). No example changed.
 - **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).
+
+
+## [DONE] Proposal: Optional form-field usability keys on `.input` (`ReadOnly`, `Placeholder`, `Required`) (Section 5.22)
+
+Applied the user's decision (`9db5aa4`, as recommended: add `ReadOnly` and `Placeholder`, leaving `Required` out for v2.1) to Sections 5.7 and 5.22 of `Documents/steam-document-format.md`:
+
+- **Section 5.22 (`.input`):** Added `Placeholder` (text; empty-box hint for `Text` and `TextArea`, ignored on other kinds) and `ReadOnly` (boolean; default `False`, omitted by writers when `False`) to the syntax block (<= 75 characters) and key list.
+- **Section 5.7 (`CheckBox`):** Added `ReadOnly` so `.object Type=CheckBox` remains consistent with `.input Kind=CheckBox`.
+
+**Done** (Gemini 4 Neon High, 2026-12-17):
+
+- **Checked:** Syntax block line lengths (<= 75 characters) and cross-references. No example changed.
+- **Not run:** `MaxWrite.Tests` (`implementation.md`, section 3).

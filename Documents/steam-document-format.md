@@ -1122,6 +1122,7 @@ the one a task list item begins with.
 - **Width**, **Height** (lengths, greater than `0`): the size the box is laid out at. By default it is the application's own check box.
 - **VerticalAlign** (enumeration): as for an image, but `Middle` is the
   default, which sits the box in the middle of the lowercase letters.
+- **ReadOnly** (boolean; default `False`): whether the check box is locked against user toggling (5.22). A writer leaves it out when `False`.
 - **ToolTip** (text): shown when the pointer rests on the box.
 
 The state belongs to the document: an application that lets the reader
@@ -2128,7 +2129,7 @@ belongs to the document, and is written the next time the file is.
 .input Offset=n, Kind=Text|TextArea|CheckBox|Choice, Name=text,
        Value=text, Width=length, Height=length,
        VerticalAlign=Baseline|Middle|Top, Lines=n, Choices=text,
-       ToolTip=text
+       Placeholder=text, ReadOnly=True|False, ToolTip=text
 .value text
 ```
 
@@ -2156,6 +2157,8 @@ out when it is `0`.
 - **VerticalAlign** (`Baseline`, `Middle` or `Top`): where the field sits on its line relative to the surrounding text, as for an image or check box (5.7); `Middle` is the default for `CheckBox`, and an application may ignore it for kinds where it does not apply.
 - **Lines** (integer, greater than `0`): how many lines a text area shows; `3` if the key is left out. Its value may have more.
 - **Choices** (text): a list's choices, separated by `|`. A `|` that is part of a choice is written as the field `{{Bar}}`, in any case and with optional spaces or tabs inside the braces, as in a header (5.21). It is the only field a choice has: any other text between double braces is part of the choice, and there is no escape for a literal `{{Bar}}`. A writer writes `{{Bar}}` for every `|` in a choice. The choice made, in `Value`, is written as it reads, with `|` itself.
+- **Placeholder** (text): hint text shown inside a `Text` or `TextArea` field when its value is empty. Left out, no placeholder. Ignored on other kinds.
+- **ReadOnly** (boolean; default `False`): when `True`, the field's value is displayed but cannot be edited by the reader (for example, in a finalized form). A writer leaves it out when `False`.
 - **ToolTip** (text): shown when the pointer rests on the field.
 
 A check box field is the same object as a check box (5.7). Its Value is the

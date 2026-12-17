@@ -9,23 +9,6 @@ Title: TO-DO
 >
 ---
 
-## Proposal: Optional form-field usability keys on `.input` (`ReadOnly`, `Placeholder`, `Required`) (Section 5.22)
-
-Section 5.22 defines `.input` (`Text`, `TextArea`, `CheckBox`, `Choice`) with `Name`, `Value`, `Width`, `Height`, `VerticalAlign`, `Lines`, `Choices`, and `ToolTip`, but has no way to mark a filled form field as locked (`ReadOnly`), show empty-box hint text (`Placeholder`), or mark a field as mandatory (`Required`).
-
-What is being decided: whether to add these optional keys to `.input` in version 2.0 or defer them to version 2.1.
-
-**Should `.input` (Section 5.22) add optional `ReadOnly` (boolean; default `False`), `Placeholder` (text; for `Text` and `TextArea`), and `Required` (boolean; default `False`) keys in version 2.0?**
-
-Choices:
-- Add all three (`ReadOnly`, `Placeholder`, `Required`) as optional keys on `.input` in version 2.0.
-- Add only `ReadOnly` (useful when saving a finalized form) and defer `Placeholder`/`Required`.
-- Defer all three to version 2.1 (they are cleanly additive minor-version keys).
-
-Recommendation: Add `ReadOnly` and `Placeholder` in version 2.0 (or defer all three to v2.1 if form features are already frozen for v2.0), since both are small, universal form-field properties that require no structural changes. Until answered, leave `.input` unchanged.
-
-A: Add, as recommended.
-
 ## Proposal: Footnotes and endnotes — design for version 2.0 or defer to version 2.1+?
 
 STEAM 2.0 now covers styles, tables with merged cells, lists, headers/footers, page breaks, forms, anchors, TOCs, includes, and RTL text. Footnotes/endnotes are the main remaining standard word-processor feature absent from the specification. Adding them cleanly (for example an inline `.object Type=Footnote` / `.footnote` shorthand paired with footnote body paragraphs or a block) is a non-trivial structural addition.
