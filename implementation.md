@@ -31,7 +31,7 @@ programs need from the specification comes here as tasks in `TO-DO.md`.
 |---|---|
 | `Documents/steam-document-format.md` | The specification |
 | `README.md` | What STEAM is, a first example, its goals, the specification's parts, its versions and its implementations |
-| `TO-DO.md`, `DONE.md` | The tasks, open and done, processed as `TO-DO-INSTRUCTIONS.md` says |
+| `TO-DO.md`, `DONE.md` | The tasks, open and done, processed as `AGENTS.md`, section 19, says |
 | `AGENTS.md` | The general rules for agents |
 | `implementation.md` | This file |
 | `HANDOFF.md` | The state of the work, when there is unfinished work |
@@ -220,5 +220,5 @@ There is nothing to build or publish here. After changing a document, check it a
 
 # 9. Working the TO-DO
 
-- The parts of a task too large to land in one piece are defined in a document of its own in `Documents` (`TO-DO-INSTRUCTIONS.md`, "Large Tasks").
-- A guess never changes what the specification has already settled, or settles a decision about the format that is the user's: ask about those (`TO-DO-INSTRUCTIONS.md`, "Proceed Autonomously").
+- The parts of a task too large to land in one piece are defined in a document of its own in `Documents` (`AGENTS.md`, section 19, "Large Tasks").
+- A guess never changes what the specification has already settled, or settles a decision about the format that is the user's: ask about those (`AGENTS.md`, section 19, "Proceed Autonomously").
